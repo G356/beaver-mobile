@@ -2,7 +2,7 @@ import { getLocal, removeLocal } from "../local"
 import { v4 as uuidv4 } from 'uuid';
 import { useInitStore } from '@/pinia/init/init';
 import Logger from '@/logger/logger';
-import { getCommonHeader } from "../common";
+import { getCommonHeader } from '../common'
 
 const logger = new Logger("ajax");
 
@@ -27,14 +27,14 @@ export interface IRequestConfig {
 
 export const request = <T>  (config: IRequestConfig): Promise<IResponseSuccessData<T>> => {
   return new Promise((resolve, reject) => {
+    void (async () => {
     const requestId = uuidv4();
-    
-    // 记录请求开始
+    const commonHeader = await getCommonHeader()
     const requestConfig = {
       requestId,
       ...config?.header || {},
       'content-type': 'application/json;charset=UTF-8', 
-      ...getCommonHeader()
+      ...commonHeader
     };
 
     uni.request({
@@ -89,16 +89,7 @@ export const request = <T>  (config: IRequestConfig): Promise<IResponseSuccessDa
         } as IResponseErrorData);
       }
     });
+    })()
   });
 };
 
-// 模拟接口函数
-export const mockRequest = <T>(_config: IRequestConfig): Promise<IResponseSuccessData<T>> => {
-  return new Promise((resolve) => {
-    resolve({
-      code: 0,
-      msg: "success",
-      result: {} as T
-    });
-  });
-};

@@ -54,10 +54,9 @@ export class ChatSender {
         nickname: this.userStore.userInfo.nickName
       },
       create_at: new Date().toISOString(),
-      status: 0 // 使用数字状态
+      status: 0,
     };
 
-    // 添加到本地消息列表
     this.addLocalMessage(message, messageId, MessageStatus.SENDING, pendingMessages);
     
     // 通过 WebSocket 发送消息
@@ -72,12 +71,22 @@ export class ChatSender {
    * @param {Map<string, IMessage>} pendingMessages - 待确认消息列表
    */
   async resendMessage(messageId: string, pendingMessages: Map<string, IMessage>): Promise<void> {
-    const message = pendingMessages.get(messageId);
+    let message = pendingMessages.get(messageId);
     if (!message) {
-      throw new Error('Message not found in pending list');
+      const store = this.messageStore;
+      for (const [, list] of store.chatHistory) {
+        const hit = list.find(m => m.messageId === messageId);
+        if (hit) {
+          message = hit;
+          pendingMessages.set(messageId, hit);
+          break;
+        }
+      }
     }
-
-    // 重新发送
+    if (!message) {
+      throw new Error('Message not found');
+    }
+    this.messageStore.updateMessageSendStatus(messageId, MessageStatus.SENDING);
     this.sendToWebSocket(message, messageId);
   }
 
@@ -119,6 +128,11 @@ export class ChatSender {
           type: MessageType.EMOJI,
           emojiMsg: { fileName: content.fileName, emojiId: content.emojiId, packageId: content.packageId }
         };
+      case MessageType.REPLY:
+        return {
+          type: MessageType.REPLY,
+          replyMsg: content,
+        };
       default:
         return {
           type: MessageType.TEXT,
@@ -146,8 +160,7 @@ export class ChatSender {
     // 添加到待确认列表
     pendingMessages.set(messageId, message);
     
-    // 更新消息状态
-    this.messageStore.updateMessageStatus(message.id, status);
+    this.messageStore.updateMessageSendStatus(messageId, status);
   }
 
   /**
@@ -185,7 +198,7 @@ export class ChatSender {
       });
     } catch (error) {
       // 发送失败
-      this.messageStore.updateMessageStatus(message.id, MessageStatus.FAILED);
+      this.messageStore.updateMessageSendStatus(messageId, MessageStatus.FAILED);
       console.error('WebSocket 发送消息异常:', error);
     }
   }

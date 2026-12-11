@@ -68,4 +68,18 @@ export interface IPageChatState {
    *  @description: 导航栏高度 (rpx单位)
    */
   navBarHeight: number;
+
+  /**
+   * @description: 正在回复的消息（对齐 Flutter replyingMessage）
+   */
+  replyTarget: {
+    messageId: string
+    senderName: string
+    originMsg: Record<string, unknown>
+  } | null;
+
+  /** 多选模式（对标 Flutter ChatStatus.multiSelect） */
+  multiSelectMode: boolean;
+
+  selectedMessageIds: string[];
 }

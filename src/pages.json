@@ -1,7 +1,7 @@
 {
 	"pages": [
 		{
-			"path": "pages/home/home",
+			"path": "pages/chat/list/list",
 			"style": {
 				"enablePullDownRefresh": false,
 				"backgroundTextStyle": "dark",
@@ -9,7 +9,7 @@
 			}
 		},
 		{
-			"path": "pages/guide/guide",
+			"path": "pages/auth/guide/guide",
 			"style": {
 				"enablePullDownRefresh": false,
 				"backgroundTextStyle": "dark",
@@ -17,7 +17,7 @@
 			}
 		},
 		{
-			"path": "pages/searchFriend/searchFriend",
+			"path": "pages/contact/search/search",
 			"style": {
 				"enablePullDownRefresh": false,
 				"backgroundTextStyle": "dark",
@@ -25,14 +25,57 @@
 			}
 		},
 		{
-			"path": "pages/detail/detail",
+			"path": "pages/contact/detail/detail",
 			"style": {
 				"navigationBarTitleText": "",
 				"enablePullDownRefresh": false
 			}
 		},
 		{
-			"path": "pages/chat/chat",
+			"path": "pages/chat/forwardPicker/forwardPicker",
+			"style": {
+				"navigationStyle": "custom"
+			}
+		},
+		{
+			"path": "pages/chat/forwardDetail/forwardDetail",
+			"style": {
+				"navigationStyle": "custom"
+			}
+		},
+		{
+			"path": "pages/calls/room/room",
+			"style": {
+				"navigationStyle": "custom"
+			}
+		},
+		{
+			"path": "pages/calls/incoming/incoming",
+			"style": {
+				"navigationStyle": "custom"
+			}
+		},
+		{
+			"path": "pages/calls/list/list",
+			"style": {
+				"navigationStyle": "custom"
+			}
+		},
+		{
+			"path": "pages/emoji/shop/shop",
+			"style": {
+				"navigationStyle": "custom"
+			}
+		},
+		{
+			"path": "pages/emoji/detail/detail",
+			"style": {
+				"navigationStyle": "custom",
+				"backgroundColor": "#000000"
+			}
+		},
+		{
+			"path": "pages/chat/detail/detail",
 			"style": {
 				"navigationBarTitleText": "",
 				"enablePullDownRefresh": false,
@@ -40,21 +83,41 @@
 			}
 		},
 		{
-			"path": "pages/agreement/agreement",
+			"path": "pages/chat/setting/private/private",
+			"style": {
+				"navigationStyle": "custom"
+			}
+		},
+		{
+			"path": "pages/chat/setting/group/group",
+			"style": {
+				"navigationStyle": "custom"
+			}
+		},
+		{
+			"path": "pages/setting/agreement/agreement",
 			"style": {
 				"navigationBarTitleText": "agreement",
 				"enablePullDownRefresh": false
 			}
 		},
 		{
-			"path": "pages/privacy/privacy",
+			"path": "pages/setting/privacy/privacy",
 			"style": {
 				"navigationBarTitleText": "privacy",
 				"enablePullDownRefresh": false
 			}
 		},
 		{
-			"path": "pages/new-friends/new-friends",
+			"path": "pages/contact/add/add",
+			"style": {
+				"enablePullDownRefresh": false,
+				"backgroundTextStyle": "dark",
+				"onReachBottomDistance": 0
+			}
+		},
+		{
+			"path": "pages/contact/newFriends/new-friends",
 			"style": {
 				"navigationBarTitleText": "new-friends",
 				"enablePullDownRefresh": false,
@@ -62,7 +125,7 @@
 			}
 		},
 		{
-			"path": "pages/register/register",
+			"path": "pages/auth/register/register",
 			"style": {
 				"navigationBarTitleText": "register",
 				"enablePullDownRefresh": false,
@@ -70,14 +133,7 @@
 			}
 		},
 		{
-			"path": "pages/login/login",
-			"style": {
-				"navigationBarTitleText": "login",
-				"enablePullDownRefresh": false,
-				"disableScroll": true
-			}
-		},{
-			"path": "pages/about/about",
+			"path": "pages/auth/login/login",
 			"style": {
 				"navigationBarTitleText": "login",
 				"enablePullDownRefresh": false,
@@ -85,7 +141,15 @@
 			}
 		},
 		{
-			"path": "pages/forget/forget",
+			"path": "pages/setting/about/about",
+			"style": {
+				"navigationBarTitleText": "about",
+				"enablePullDownRefresh": false,
+				"disableScroll": true
+			}
+		},
+		{
+			"path": "pages/auth/forget/forget",
 			"style": {
 				"navigationBarTitleText": "forget",
 				"enablePullDownRefresh": false,
@@ -93,7 +157,7 @@
 			}
 		},
 		{
-			"path": "pages/friend/friend",
+			"path": "pages/contact/list/list",
 			"style": {
 				"enablePullDownRefresh": false,
 				"backgroundTextStyle": "dark",
@@ -101,7 +165,7 @@
 			}
 		},
 		{
-			"path": "pages/feedback/feedback",
+			"path": "pages/setting/feedback/feedback",
 			"style": {
 				"enablePullDownRefresh": false,
 				"backgroundTextStyle": "dark",
@@ -109,7 +173,7 @@
 			}
 		},
 		{
-			"path": "pages/groupMember/groupMember",
+			"path": "pages/group/member/member",
 			"style": {
 				"enablePullDownRefresh": false,
 				"backgroundTextStyle": "dark",
@@ -117,7 +181,7 @@
 			}
 		},
 		{
-			"path": "pages/groupConfig/groupConfig",
+			"path": "pages/group/config/config",
 			"style": {
 				"enablePullDownRefresh": false,
 				"backgroundTextStyle": "dark",
@@ -125,7 +189,7 @@
 			}
 		},
 		{
-			"path": "pages/setting/setting",
+			"path": "pages/group/join/join",
 			"style": {
 				"enablePullDownRefresh": false,
 				"backgroundTextStyle": "dark",
@@ -133,16 +197,7 @@
 			}
 		},
 		{
-			"path": "pages/theme/theme",
-			"style": {
-				"enablePullDownRefresh": false,
-				"backgroundTextStyle": "dark",
-				"onReachBottomDistance": 0
-			}
-		},
-
-		{
-			"path": "pages/mine/mine",
+			"path": "pages/setting/accountSecurity/accountSecurity",
 			"style": {
 				"enablePullDownRefresh": false,
 				"backgroundTextStyle": "dark",
@@ -150,7 +205,7 @@
 			}
 		},
 		{
-			"path": "pages/createGroup/createGroup",
+			"path": "pages/setting/accountSecurity/changePassword/changePassword",
 			"style": {
 				"enablePullDownRefresh": false,
 				"backgroundTextStyle": "dark",
@@ -158,7 +213,7 @@
 			}
 		},
 		{
-			"path": "pages/profile/profile",
+			"path": "pages/setting/main/setting",
 			"style": {
 				"enablePullDownRefresh": false,
 				"backgroundTextStyle": "dark",
@@ -166,7 +221,7 @@
 			}
 		},
 		{
-			"path": "pages/qrcode/qrcode",
+			"path": "pages/setting/theme/theme",
 			"style": {
 				"enablePullDownRefresh": false,
 				"backgroundTextStyle": "dark",
@@ -174,7 +229,7 @@
 			}
 		},
 		{
-			"path": "pages/groupList/groupList",
+			"path": "pages/user/mine/mine",
 			"style": {
 				"enablePullDownRefresh": false,
 				"backgroundTextStyle": "dark",
@@ -182,7 +237,7 @@
 			}
 		},
 		{
-			"path": "pages/userConfig/userConfig",
+			"path": "pages/group/create/create",
 			"style": {
 				"enablePullDownRefresh": false,
 				"backgroundTextStyle": "dark",
@@ -190,7 +245,7 @@
 			}
 		},
 		{
-			"path": "pages/moment/moment",
+			"path": "pages/user/profile/profile",
 			"style": {
 				"enablePullDownRefresh": false,
 				"backgroundTextStyle": "dark",
@@ -198,7 +253,7 @@
 			}
 		},
 		{
-			"path": "pages/postMoment/postMoment",
+			"path": "pages/user/qrcode/qrcode",
 			"style": {
 				"enablePullDownRefresh": false,
 				"backgroundTextStyle": "dark",
@@ -206,7 +261,39 @@
 			}
 		},
 		{
-			"path": "pages/update/update",
+			"path": "pages/group/list/list",
+			"style": {
+				"enablePullDownRefresh": false,
+				"backgroundTextStyle": "dark",
+				"onReachBottomDistance": 0
+			}
+		},
+		{
+			"path": "pages/user/config/config",
+			"style": {
+				"enablePullDownRefresh": false,
+				"backgroundTextStyle": "dark",
+				"onReachBottomDistance": 0
+			}
+		},
+		{
+			"path": "pages/moment/list/list",
+			"style": {
+				"enablePullDownRefresh": false,
+				"backgroundTextStyle": "dark",
+				"onReachBottomDistance": 0
+			}
+		},
+		{
+			"path": "pages/moment/post/post",
+			"style": {
+				"enablePullDownRefresh": false,
+				"backgroundTextStyle": "dark",
+				"onReachBottomDistance": 0
+			}
+		},
+		{
+			"path": "pages/setting/update/update",
 			"style": {
 				"navigationBarTitleText": "检查更新",
 				"enablePullDownRefresh": false,
@@ -215,9 +302,145 @@
 			}
 		},
 		{
-			"path": "pages/disclaimer/disclaimer",
+			"path": "pages/setting/disclaimer/disclaimer",
 			"style": {
 				"navigationBarTitleText": "项目声明",
+				"enablePullDownRefresh": false,
+				"backgroundTextStyle": "dark",
+				"onReachBottomDistance": 0
+			}
+		},
+		{
+			"path": "pages/ai/home/ai",
+			"style": {
+				"enablePullDownRefresh": false,
+				"backgroundTextStyle": "dark",
+				"onReachBottomDistance": 0
+			}
+		},
+		{
+			"path": "pages/workbench/home/workbench",
+			"style": {
+				"enablePullDownRefresh": false,
+				"backgroundTextStyle": "dark",
+				"onReachBottomDistance": 0
+			}
+		},
+		{
+			"path": "pages/notification/inbox/inbox",
+			"style": {
+				"enablePullDownRefresh": false,
+				"backgroundTextStyle": "dark",
+				"onReachBottomDistance": 0
+			}
+		},
+		{
+			"path": "pages/circle/list/list",
+			"style": {
+				"enablePullDownRefresh": false,
+				"backgroundTextStyle": "dark",
+				"onReachBottomDistance": 0
+			}
+		},
+		{
+			"path": "pages/circle/feed/feed",
+			"style": {
+				"enablePullDownRefresh": false,
+				"backgroundTextStyle": "dark",
+				"onReachBottomDistance": 0
+			}
+		},
+		{
+			"path": "pages/circle/post/post",
+			"style": {
+				"enablePullDownRefresh": false,
+				"backgroundTextStyle": "dark",
+				"onReachBottomDistance": 0
+			}
+		},
+		{
+			"path": "pages/circle/detail/detail",
+			"style": {
+				"enablePullDownRefresh": false,
+				"backgroundTextStyle": "dark",
+				"onReachBottomDistance": 0
+			}
+		},
+		{
+			"path": "pages/circle/join/join",
+			"style": {
+				"enablePullDownRefresh": false,
+				"backgroundTextStyle": "dark",
+				"onReachBottomDistance": 0
+			}
+		},
+		{
+			"path": "pages/circle/create/create",
+			"style": {
+				"enablePullDownRefresh": false,
+				"backgroundTextStyle": "dark",
+				"onReachBottomDistance": 0
+			}
+		},
+		{
+			"path": "pages/common/selectFriend/selectFriend",
+			"style": {
+				"enablePullDownRefresh": false,
+				"backgroundTextStyle": "dark",
+				"onReachBottomDistance": 0
+			}
+		},
+		{
+			"path": "pages/circle/setting/setting",
+			"style": {
+				"enablePullDownRefresh": false,
+				"backgroundTextStyle": "dark",
+				"onReachBottomDistance": 0
+			}
+		},
+		{
+			"path": "pages/moment/detail/detail",
+			"style": {
+				"enablePullDownRefresh": false,
+				"backgroundTextStyle": "dark",
+				"onReachBottomDistance": 0
+			}
+		},
+		{
+			"path": "pages/moment/messages/messages",
+			"style": {
+				"enablePullDownRefresh": false,
+				"backgroundTextStyle": "dark",
+				"onReachBottomDistance": 0
+			}
+		},
+		{
+			"path": "pages/contact/robots/robots",
+			"style": {
+				"enablePullDownRefresh": false,
+				"backgroundTextStyle": "dark",
+				"onReachBottomDistance": 0
+			}
+		},
+		{
+			"path": "pages/workbench/webview/webview",
+			"style": {
+				"enablePullDownRefresh": false,
+				"backgroundTextStyle": "dark",
+				"onReachBottomDistance": 0
+			}
+		},
+		{
+			"path": "pages/setting/openSource/openSource",
+			"style": {
+				"enablePullDownRefresh": false,
+				"backgroundTextStyle": "dark",
+				"onReachBottomDistance": 0
+			}
+		},
+		{
+			"path": "pages/setting/accountSecurity/devices/devices",
+			"style": {
 				"enablePullDownRefresh": false,
 				"backgroundTextStyle": "dark",
 				"onReachBottomDistance": 0
@@ -231,6 +454,7 @@
 		"backgroundColor": "#F8F8F8"
 	},
 	"tabBar": {
+		"custom": true,
 		"color": "#B2BEC3",
 		"selectedColor": "#FF7D45",
 		"borderStyle": "black",
@@ -238,25 +462,31 @@
 		"iconWidth": "22px",
 		"list": [
 			{
-				"pagePath": "pages/home/home",
+				"pagePath": "pages/chat/list/list",
 				"iconPath": "static/tarBar/new-chat.png",
 				"selectedIconPath": "static/tarBar/new-chat-active.png",
 				"text": "消息"
 			},
 			{
-				"pagePath": "pages/friend/friend",
+				"pagePath": "pages/contact/list/list",
 				"iconPath": "static/tarBar/new-friend.png",
 				"selectedIconPath": "static/tarBar/new-friend-active.png",
-				"text": "好友"
+				"text": "通讯录"
 			},
 			{
-				"pagePath": "pages/moment/moment",
-				"iconPath": "static/tarBar/moment.png",
-				"selectedIconPath": "static/tarBar/moment-active.png",
-				"text": "朋友圈"
+				"pagePath": "pages/ai/home/ai",
+				"iconPath": "static/tarBar/ai.png",
+				"selectedIconPath": "static/tarBar/ai-active.png",
+				"text": "AI"
 			},
 			{
-				"pagePath": "pages/mine/mine",
+				"pagePath": "pages/workbench/home/workbench",
+				"iconPath": "static/tarBar/workbench.png",
+				"selectedIconPath": "static/tarBar/workbench-active.png",
+				"text": "工作台"
+			},
+			{
+				"pagePath": "pages/user/mine/mine",
 				"iconPath": "static/tarBar/new-mine.png",
 				"selectedIconPath": "static/tarBar/new-mine-active.png",
 				"text": "我的"

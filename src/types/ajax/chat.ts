@@ -6,20 +6,29 @@ export interface ITextMsg {
 // 文件消息
 export interface IFileMsg {
   fileName: string;
+  fileUrl?: string;
+  size?: number;
+  mimeType?: string;
 }
 
 // 语音消息
 export interface IVoiceMsg {
   fileName: string;
+  fileUrl?: string;
   duration: number;
+  size?: number;
 }
 
 // 视频消息
 export interface IVideoMsg {
   fileName: string;
+  fileUrl?: string;
   width: number;
   height: number;
   duration: number;
+  thumbnailUrl?: string;
+  thumbnailFileName?: string;
+  size?: number;
 }
 
 // 图片消息
@@ -41,6 +50,45 @@ export interface IReplyMsg {
   replyToMessageId: string;
   replyToContent: string;
   replyToSender: string;
+  originMsg?: Record<string, unknown>;
+  replyMsg?: IMsg;
+}
+
+export interface INotificationMsg {
+  type: number;
+  actors: string[];
+}
+
+export interface IForwardMsg {
+  title: string;
+  recordId: string;
+  count: number;
+}
+
+export interface ICallMsg {
+  roomId?: string;
+  callType?: number;
+  status?: number;
+  duration?: number;
+}
+
+export interface IMarkdownMsg {
+  title?: string;
+  content: string;
+}
+
+export interface IAudioFileMsg {
+  fileName?: string;
+  fileUrl?: string;
+  size?: number;
+  duration?: number;
+}
+
+export interface ICardMsg {
+  cardType: number;
+  id: string;
+  expireAt?: number;
+  inviteToken?: string;
 }
 
 // 消息
@@ -53,6 +101,12 @@ export interface IMsg {
   voiceMsg?: IVoiceMsg;
   emojiMsg?: IEmojiMsg;
   replyMsg?: IReplyMsg;
+  notificationMsg?: INotificationMsg;
+  forwardMsg?: IForwardMsg;
+  callMsg?: ICallMsg;
+  markdownMsg?: IMarkdownMsg;
+  audioFileMsg?: IAudioFileMsg;
+  cardMsg?: ICardMsg;
 }
 
 // 发送消息请求
@@ -82,6 +136,7 @@ export interface IConversationInfoRes {
   is_top: boolean;
   conversationId: string;
   chatType: number;
+  unreadCount?: number;
 }
 
 // 最近聊天列表响应
@@ -117,6 +172,12 @@ export interface IChatHistoryReq {
 }
 
 // 消息
+/** 本地发送状态：0 发送中 1 已发送 2 失败 */
+export type IMessageLocalStatus = 0 | 1 | 2;
+
+/** 服务端消息状态：1 正常 2 已撤回 3 已编辑 */
+export type IMessageServerStatus = 1 | 2 | 3;
+
 export interface IMessage {
   id: number;
   messageId: string;
@@ -124,7 +185,9 @@ export interface IMessage {
   msg: IMsg;
   sender: ISender;
   create_at: string;
-  status: number;
+  status: IMessageLocalStatus;
+  serverMsgStatus?: IMessageServerStatus;
+  msgPreview?: string;
 }
 
 // 聊天记录响应
@@ -149,6 +212,13 @@ export interface IPinnedChatReq {
 
 // 置顶聊天响应
 export interface IPinnedChatRes {}
+
+export interface IMuteChatReq {
+  conversationId: string
+  isMuted: boolean
+}
+
+export interface IMuteChatRes {}
 
 // 编辑消息请求
 export interface IEditMessageReq {

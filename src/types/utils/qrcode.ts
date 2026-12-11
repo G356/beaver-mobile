@@ -16,7 +16,8 @@ export interface AddFriendPayload {
  * 加入群聊的payload格式
  */
 export interface JoinGroupPayload {
-  groupId: string;
+  groupId?: string;
+  inviteCode?: string;
 }
 
 /**

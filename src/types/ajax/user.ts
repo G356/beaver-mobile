@@ -7,7 +7,7 @@ export interface IUserInfoReq {}
 export interface IUserInfoRes {
   userId: string;
   nickName: string;
-  fileName: string; // 修正：服务器端是fileName不是avatar
+  fileName: string;
   abstract: string;
   
   phone?: string;

@@ -112,7 +112,7 @@ export const useWsStore = defineStore('useWsStore', {
           // 通过群id获取群信息，并且追加到群列表中
           groupStore.updateGroupInfo(content.data.body.conversationId)
           // 通过会话id获取会话信息，并且追加到会话列表中
-          conversationStore.updateConversationListByFriendId(content.data.conversationId)
+          void conversationStore.refreshFromServer()
           break;
         }
         case "group_update": {
@@ -143,13 +143,13 @@ export const useWsStore = defineStore('useWsStore', {
         case "friend_request_receive": {
           // 更新好友信息
           await friendStore.updateFriendInfo(content.data.body.userId);
-          await conversationStore.updateConversationListByFriendId(content.data.conversationId);
+          await conversationStore.refreshFromServer();
           break;
         }
         case "user_valid_type_update": {
           // 更新好友状态后刷新会话列表
           await friendStore.updateFriendInfo(content.data.body.sender.userId);
-          await conversationStore.initRecentChatApi();
+          await conversationStore.refreshFromServer();
           break;
         }
       }

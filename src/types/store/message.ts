@@ -1,47 +1,62 @@
-// 消息状态枚举
+/**
+ * Copyright (c) 2024-2026 Beaver IM Team
+ * SPDX-License-Identifier: MIT
+ * Project: beaver-uniapp
+ * https://github.com/beaver-im/beaver-uniapp
+ *
+ * 中文：
+ * 本文件为海狸 IM（Beaver IM）开源项目源代码。
+ * 版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
+ * 禁止删除、篡改或替换本文件头部版权与许可声明。
+ * 使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
+ *
+ * English:
+ * This file is part of the Beaver IM open-source project.
+ * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
+ * Do not remove, alter, or replace this copyright and license header.
+ * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
+ */
+
+/** 与桌面端 / Flutter MessageType 数值一致 */
+export enum MessageType {
+  TEXT = 1,
+  IMAGE = 2,
+  VIDEO = 3,
+  FILE = 4,
+  VOICE = 5,
+  EMOJI = 6,
+  NOTIFICATION = 7,
+  AUDIO_FILE = 8,
+  CALL = 9,
+  WITHDRAW = 10,
+  REPLY = 11,
+  FORWARD = 12,
+  MARKDOWN = 13,
+  LINK = 14,
+  CLOUD_DOC = 15,
+  CARD = 16,
+}
+
 export enum MessageStatus {
   SENDING = 'sending',
   SENT = 'sent',
   FAILED = 'failed',
-  RECEIVED = 'received'
+  RECEIVED = 'received',
 }
 
-// 消息类型枚举
-export enum MessageType {
-  TEXT = 1,
-  IMAGE = 2,
-  VOICE = 3,
-  VIDEO = 4,
-  FILE = 5,
-  EMOJI = 6
-}
-
-/**
- * @description: 消息缓存项
- */
 export interface IMessageCacheItem {
-  timestamp: number;
-  messages: any[]; // 使用 API 类型 IMessage
+  timestamp: number
+  messages: any[]
 }
 
-/**
- * @description: 消息 Store 状态
- */
 export interface IMessageStoreState {
-  /** 聊天记录缓存，key为会话ID */
-  chatHistory: Map<string, any[]>; // 使用 API 类型 IMessage[]
-  /** 消息发送状态缓存，key为消息ID */
-  messageSendingStatus: Map<string, MessageStatus>;
-  /** 消息缓存，用于优化加载性能 */
-  messageCache: Map<string, IMessageCacheItem>;
-  /** 消息加载状态，用于控制加载动画 */
-  loadingStates: Map<string, boolean>;
+  chatHistory: Map<string, any[]>
+  messageSendingStatus: Map<string, MessageStatus>
+  messageCache: Map<string, IMessageCacheItem>
+  loadingStates: Map<string, boolean>
 }
 
-/**
- * @description: 最后消息信息
- */
 export interface ILastMessage {
-  content: string;
-  timestamp: string;
-} 
+  content: string
+  timestamp: string
+}

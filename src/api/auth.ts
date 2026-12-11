@@ -1,221 +1,119 @@
+/**
+ * Copyright (c) 2024-2026 Beaver IM Team
+ * SPDX-License-Identifier: MIT
+ * Project: beaver-uniapp
+ * https://github.com/beaver-im/beaver-uniapp
+ *
+ * 中文：
+ * 本文件为海狸 IM（Beaver IM）开源项目源代码。
+ * 版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
+ * 禁止删除、篡改或替换本文件头部版权与许可声明。
+ * 使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
+ *
+ * English:
+ * This file is part of the Beaver IM open-source project.
+ * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
+ * Do not remove, alter, or replace this copyright and license header.
+ * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
+ */
 
 import { request } from '@/utils/request/request'
-import { baseUrl } from '@/env.json'
-import type { 
-  IPhoneLoginReq, 
+import { getBaseUrl } from '@/common/config/env'
+import { getLocal } from '@/utils/local'
+import type {
+  IPhoneLoginReq,
   IPhoneLoginRes,
-  IEmailPasswordLoginReq, 
-  IEmailPasswordLoginRes, 
-  IEmailRegisterReq, 
-  IEmailRegisterRes, 
-  IGetEmailCodeReq, 
+  IEmailPasswordLoginReq,
+  IEmailPasswordLoginRes,
+  IEmailRegisterReq,
+  IEmailRegisterRes,
+  IGetEmailCodeReq,
   IGetEmailCodeRes,
-  IPhoneRegisterReq,
-  IPhoneRegisterRes,
-  ILogoutReq,
   ILogoutRes,
-  IRefreshTokenReq,
-  IRefreshTokenRes,
-  IGetUserSessionsReq,
-  IGetUserSessionsRes,
-  ITerminateSessionReq,
-  ITerminateSessionRes,
-  IGetPhoneCodeReq,
-  IGetPhoneCodeRes,
-  IEmailLoginReq,
-  IEmailLoginRes
+  IResetPasswordReq,
+  IResetPasswordRes,
 } from '@/types/ajax/auth'
-import { getLocal, removeLocal } from '@/utils/local'
-import { useInitStore } from '@/pinia/init/init'
-import { v4 as uuidv4 } from 'uuid'
 
-// 获取设备ID
-const getDeviceId = (): string => {
-  let deviceId = uni.getStorageSync('uni_device_id');
-  if (!deviceId) {
-    deviceId = uuidv4();
-    uni.setStorageSync('uni_device_id', deviceId);
-  }
-  return deviceId;
-};
+const base = () => getBaseUrl()
 
-/**
- * @description: 手机号登录
- */
-export const phoneLoginApi = (data: IPhoneLoginReq) => {
-  return request<IPhoneLoginRes>({
+export const phoneLoginApi = (data: IPhoneLoginReq) =>
+  request<IPhoneLoginRes>({
     method: 'POST',
     data,
-    url: `${baseUrl}/api/auth/phone_login`
+    url: `${base()}/beaver/api/account/auth_public/v1/phone_login`,
   })
-}
 
-/**
- * @description: 邮箱密码登录
- */
-export const emailPasswordLoginApi = (data: IEmailPasswordLoginReq) => {
-  return request<IEmailPasswordLoginRes>({
+export const emailPasswordLoginApi = (data: IEmailPasswordLoginReq) =>
+  request<IEmailPasswordLoginRes>({
     method: 'POST',
     data,
-    url: `${baseUrl}/api/auth/email_password_login`
+    url: `${base()}/beaver/api/account/auth_public/v1/email_password_login`,
   })
-}
 
-/**
- * @description: 用户认证
- */
-export const authenticationApi = () => {
-  return new Promise((resolve, reject) => {
-    const token = getLocal('token');
-
-    uni.request({
-      method: 'GET',
-      url: `${baseUrl}/api/auth/authentication`,
-      header: {
-        'token': token || '',
-        'DeviceId': getDeviceId(),
-      },
-      success: (res: any) => {
-        const data = res.data;
-        // 如果返回码为1，说明token已失效
-        if (data.code === 1) {
-          const initStore = useInitStore();
-          removeLocal('token');
-
-          initStore.resetApp();
-          
-          // 检查当前页面路径，避免重复导航
-          const pages = getCurrentPages();
-          const currentPage = pages[pages.length - 1];
-          const currentPath = currentPage?.route;
-          
-          if (currentPath !== 'pages/login/login') {
-            uni.reLaunch({
-              url: '/pages/login/login'
-            });
-          }
-        }
-        
-        resolve(data);
-      },
-      fail: (err: UniApp.GeneralCallbackResult) => {
-         // 网络错误也当作token失效处理
-         console.error('Network error during authentication:', err);
-         const initStore = useInitStore();
-         removeLocal('token');
-         initStore.resetApp();
-         
-         // 检查当前页面路径，避免重复导航
-         const pages = getCurrentPages();
-         const currentPage = pages[pages.length - 1];
-         const currentPath = currentPage?.route;
-         
-         if (currentPath !== 'pages/login/login') {
-           uni.reLaunch({
-             url: '/pages/login/login'
-           });
-         }
-         reject(new Error('Network error'));
-      }
-    });
-  });
-}
-
-/**
- * @description: 手机号注册
- */
-export const phoneRegisterApi = (data: IPhoneRegisterReq) => {
-  return request<IPhoneRegisterRes>({
-    method: 'POST',
-    data,
-    url: `${baseUrl}/api/auth/phone_register`
-  })
-}
-
-/**
- * @description: 邮箱注册
- */
-export const emailRegisterApi = (data: IEmailRegisterReq) => {
-  return request<IEmailRegisterRes>({
-    method: 'POST',
-    data,
-    url: `${baseUrl}/api/auth/email_register`
-  })
-}
-
-/**
- * @description: 用户登出
- */
-export const logoutApi = (data: ILogoutReq) => {
-  return request<ILogoutRes>({
-    method: 'POST',
-    data,
-    url: `${baseUrl}/api/auth/logout`
-  })
-}
-
-/**
- * @description: 刷新Token
- */
-export const refreshTokenApi = (data: IRefreshTokenReq) => {
-  return request<IRefreshTokenRes>({
-    method: 'POST',
-    data,
-    url: `${baseUrl}/api/auth/refresh_token`
-  })
-}
-
-/**
- * @description: 获取用户会话列表
- */
-export const getUserSessionsApi = (data: IGetUserSessionsReq) => {
-  return request<IGetUserSessionsRes>({
+export const authenticationApi = () =>
+  request<Record<string, never>>({
     method: 'GET',
-    data,
-    url: `${baseUrl}/api/auth/sessions`
+    url: `${base()}/beaver/api/account/auth_public/v1/authentication`,
   })
-}
 
-/**
- * @description: 终止会话
- */
-export const terminateSessionApi = (data: ITerminateSessionReq) => {
-  return request<ITerminateSessionRes>({
+export const getEmailCodeApi = (data: IGetEmailCodeReq) =>
+  request<IGetEmailCodeRes>({
     method: 'POST',
     data,
-    url: `${baseUrl}/api/auth/terminate_session`
+    url: `${base()}/beaver/api/account/auth_public/v1/emailcode`,
   })
-}
 
-/**
- * @description: 获取手机验证码
- */
-export const getPhoneCodeApi = (data: IGetPhoneCodeReq) => {
-  return request<IGetPhoneCodeRes>({
+export const emailRegisterApi = (data: IEmailRegisterReq) =>
+  request<IEmailRegisterRes>({
     method: 'POST',
     data,
-    url: `${baseUrl}/api/auth/phonecode`
+    url: `${base()}/beaver/api/account/auth_public/v1/email_register`,
   })
-}
 
-/**
- * @description: 获取邮箱验证码
- */
-export const getEmailCodeApi = (data: IGetEmailCodeReq) => {
-  return request<IGetEmailCodeRes>({
+export const logoutApi = () =>
+  request<ILogoutRes>({
+    method: 'POST',
+    data: {},
+    url: `${base()}/beaver/api/account/auth/v1/logout`,
+  })
+
+export const resetPasswordApi = (data: IResetPasswordReq) =>
+  request<IResetPasswordRes>({
     method: 'POST',
     data,
-    url: `${baseUrl}/api/auth/emailcode`
+    url: `${base()}/beaver/api/account/auth_public/v1/reset_password`,
   })
+
+export interface IDeviceInfo {
+  deviceId: string
+  deviceType: string
+  deviceOs: string
+  deviceModel: string
+  deviceOsVersion: string
+  deviceName: string
+  lastLoginTime: string
+  isOnline: boolean
+  lastLoginIp: string
 }
 
-/**
- * @description: 邮箱登录
- */
-export const emailLoginApi = (data: IEmailLoginReq) => {
-  return request<IEmailLoginRes>({
+export const getDevicesApi = () =>
+  request<{ devices: IDeviceInfo[] }>({
+    method: 'GET',
+    url: `${base()}/beaver/api/account/auth/v1/devices`,
+  })
+
+export const kickDeviceApi = (data: { deviceId: string }) =>
+  request<Record<string, never>>({
     method: 'POST',
     data,
-    url: `${baseUrl}/api/auth/email_login`
+    url: `${base()}/beaver/api/account/auth/v1/kick_device`,
   })
+
+export const checkAuthOrRedirect = async () => {
+  const token = getLocal('token')
+  if (!token) {
+    return false
+  }
+  const res = await authenticationApi()
+  return res.code === 0
 }

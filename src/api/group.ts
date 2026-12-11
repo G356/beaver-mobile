@@ -1,239 +1,139 @@
+/**
+ * Copyright (c) 2024-2026 Beaver IM Team
+ * SPDX-License-Identifier: MIT
+ * Project: beaver-uniapp
+ * https://github.com/beaver-im/beaver-uniapp
+ *
+ * 中文：
+ * 本文件为海狸 IM（Beaver IM）开源项目源代码。
+ * 版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
+ * 禁止删除、篡改或替换本文件头部版权与许可声明。
+ * 使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
+ *
+ * English:
+ * This file is part of the Beaver IM open-source project.
+ * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
+ * Do not remove, alter, or replace this copyright and license header.
+ * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
+ */
+
 import { request } from '@/utils/request/request'
-import { baseUrl } from '@/env.json'
+import { getBaseUrl } from '@/common/config/env'
+import type {
+  IGroupSyncReq,
+  IGroupSyncRes,
+  IGroupMemberSyncReq,
+  IGroupMemberSyncRes,
+  IGroupJoinRequestSyncReq,
+  IGroupJoinRequestSyncRes,
+} from '@/types/api/group'
 import type {
   IGroupCreateReq,
   IGroupCreateRes,
-  IGroupDeleteReq,
-  IGroupDeleteRes,
-  IGroupMemberRemoveReq,
-  IGroupMemberRemoveRes,
   IGroupMemberAddReq,
-  IGroupMemberAddRes,
-  IGroupMineReq,
-  IGroupMineRes,
+  IGroupMemberRemoveReq,
+  IGroupDeleteReq,
+  IGroupQuitReq,
+  IGroupInfoReq,
+  IGroupInfoRes,
   IUpdateGroupInfoReq,
   IUpdateGroupInfoRes,
-  IGroupMemberListReq,
-  IGroupMemberListRes,
-  IUpdateMemberRoleReq,
-  IUpdateMemberRoleRes,
-  IGroupAnnouncementReq,
-  IGroupAnnouncementRes,
-  IGroupInviteReq,
-  IGroupInviteRes,
   IGroupJoinReq,
   IGroupJoinRes,
-  IGroupSettingsReq,
-  IGroupSettingsRes,
-  IGroupMuteReq,
-  IGroupMuteRes,
-  IGroupQuitReq,
-  IGroupQuitRes,
-  ITransferOwnerReq,
-  ITransferOwnerRes,
-  IGroupMuteListReq,
-  IGroupMuteListRes,
-  IUpdateDisplayNameReq,
-  IUpdateDisplayNameRes,
-  IGroupInfoReq,
-  IGroupInfoRes
+  IResolveGroupInviteReq,
+  IResolveGroupInviteRes,
+  IGroupJoinRequestHandleReq,
+  IGroupJoinRequestHandleRes,
 } from '@/types/ajax/group'
 
-/**
- * @description: 创建群组
- */
-export const groupCreateApi = (data: IGroupCreateReq) => {
-  return request<IGroupCreateRes>({
+const base = () => getBaseUrl()
+
+export const groupSyncApi = (data: IGroupSyncReq) =>
+  request<IGroupSyncRes>({
     method: 'POST',
     data,
-    url: `${baseUrl}/api/group/create`
+    url: `${base()}/beaver/api/relation/group/v1/sync`,
   })
-}
 
-/**
- * @description: 删除群组
- */
-export const groupDeleteApi = (data: IGroupDeleteReq) => {
-  return request<IGroupDeleteRes>({
-    method: 'DELETE',
-    data,
-    url: `${baseUrl}/api/group/delete/${data.groupId}`
-  })
-}
-
-/**
- * @description: 移除群成员
- */
-export const groupMemberRemoveApi = (data: IGroupMemberRemoveReq) => {
-  return request<IGroupMemberRemoveRes>({
+export const groupMemberSyncApi = (data: IGroupMemberSyncReq) =>
+  request<IGroupMemberSyncRes>({
     method: 'POST',
     data,
-    url: `${baseUrl}/api/group/memberRemove`
+    url: `${base()}/beaver/api/relation/group/v1/member_sync`,
   })
-}
 
-/**
- * @description: 添加群成员
- */
-export const groupMemberAddApi = (data: IGroupMemberAddReq) => {
-  return request<IGroupMemberAddRes>({
+export const groupJoinRequestSyncApi = (data: IGroupJoinRequestSyncReq) =>
+  request<IGroupJoinRequestSyncRes>({
     method: 'POST',
     data,
-    url: `${baseUrl}/api/group/memberAdd`
+    url: `${base()}/beaver/api/relation/group/v1/join_request_sync`,
   })
-}
 
-/**
- * @description: 退出群组
- */
-export const quitGroupApi = (data: IGroupQuitReq) => {
-  return request<IGroupQuitRes>({
+export const createGroupApi = (data: IGroupCreateReq) =>
+  request<IGroupCreateRes>({
     method: 'POST',
     data,
-    url: `${baseUrl}/api/group/quit`
+    url: `${base()}/beaver/api/relation/group/v1/create`,
   })
-}
 
-/**
- * @description: 更新群组信息
- */
-export const updateGroupInfoApi = (data: IUpdateGroupInfoReq) => {
-  return request<IUpdateGroupInfoRes>({
+export const addGroupMemberApi = (data: IGroupMemberAddReq) =>
+  request<Record<string, never>>({
     method: 'POST',
     data,
-    url: `${baseUrl}/api/group/update`
+    url: `${base()}/beaver/api/relation/group/v1/member_add`,
   })
-}
 
-/**
- * @description: 获取群组信息
- */
-export const groupInfoApi = (data: IGroupInfoReq) => {
-  return request<IGroupInfoRes>({
+export const removeGroupMemberApi = (data: IGroupMemberRemoveReq) =>
+  request<Record<string, never>>({
     method: 'POST',
     data,
-    url: `${baseUrl}/api/group/groupInfo`
+    url: `${base()}/beaver/api/relation/group/v1/member_remove`,
   })
-}
 
-/**
- * @description: 获取我加入的群组列表
- */
-export const groupMineApi = (data: IGroupMineReq) => {
-  return request<IGroupMineRes>({
+export const deleteGroupApi = (data: IGroupDeleteReq) =>
+  request<Record<string, never>>({
     method: 'POST',
     data,
-    url: `${baseUrl}/api/group/group_mine`
+    url: `${base()}/beaver/api/relation/group/v1/delete`,
   })
-}
 
-/**
- * @description: 获取群成员列表
- */
-export const getGroupMembersApi = (data: IGroupMemberListReq) => {
-  return request<IGroupMemberListRes>({
+export const quitGroupApi = (data: IGroupQuitReq) =>
+  request<Record<string, never>>({
     method: 'POST',
     data,
-    url: `${baseUrl}/api/group/members`
+    url: `${base()}/beaver/api/relation/group/v1/quit`,
   })
-}
 
-/**
- * @description: 更新群成员角色
- */
-export const updateMemberRoleApi = (data: IUpdateMemberRoleReq) => {
-  return request<IUpdateMemberRoleRes>({
+export const getGroupInfoApi = (data: IGroupInfoReq) =>
+  request<IGroupInfoRes>({
     method: 'POST',
     data,
-    url: `${baseUrl}/api/group/member/role`
+    url: `${base()}/beaver/api/relation/group/v1/info`,
   })
-}
 
-/**
- * @description: 更新群公告
- */
-export const updateAnnouncementApi = (data: IGroupAnnouncementReq) => {
-  return request<IGroupAnnouncementRes>({
+export const updateGroupInfoApi = (data: IUpdateGroupInfoReq) =>
+  request<IUpdateGroupInfoRes>({
     method: 'POST',
     data,
-    url: `${baseUrl}/api/group/announcement`
+    url: `${base()}/beaver/api/relation/group/v1/update`,
   })
-}
 
-/**
- * @description: 邀请新成员
- */
-export const inviteMembersApi = (data: IGroupInviteReq) => {
-  return request<IGroupInviteRes>({
+export const joinGroupApi = (data: IGroupJoinReq) =>
+  request<IGroupJoinRes>({
     method: 'POST',
     data,
-    url: `${baseUrl}/api/group/invite`
+    url: `${base()}/beaver/api/relation/group/v1/join`,
   })
-}
 
-/**
- * @description: 申请加入群组
- */
-export const joinGroupApi = (data: IGroupJoinReq) => {
-  return request<IGroupJoinRes>({
-    method: 'POST',
-    data,
-    url: `${baseUrl}/api/group/join`
-  })
-}
-
-/**
- * @description: 更新群组设置
- */
-export const updateSettingsApi = (data: IGroupSettingsReq) => {
-  return request<IGroupSettingsRes>({
-    method: 'POST',
-    data,
-    url: `${baseUrl}/api/group/settings`
-  })
-}
-
-/**
- * @description: 群禁言
- */
-export const groupMuteApi = (data: IGroupMuteReq) => {
-  return request<IGroupMuteRes>({
-    method: 'POST',
-    data,
-    url: `${baseUrl}/api/group/mute`
-  })
-}
-
-/**
- * @description: 转让群主
- */
-export const transferOwnerApi = (data: ITransferOwnerReq) => {
-  return request<ITransferOwnerRes>({
-    method: 'POST',
-    data,
-    url: `${baseUrl}/api/group/transfer`
-  })
-}
-
-/**
- * @description: 群成员禁言列表
- */
-export const groupMuteListApi = (data: IGroupMuteListReq) => {
-  return request<IGroupMuteListRes>({
+export const resolveGroupInviteApi = (data: IResolveGroupInviteReq) =>
+  request<IResolveGroupInviteRes>({
     method: 'GET',
-    data,
-    url: `${baseUrl}/api/group/mute/list`
+    url: `${base()}/beaver/api/relation/group/v1/invite_code?code=${encodeURIComponent(data.code)}`,
   })
-}
 
-/**
- * @description: 修改群内显示名称
- */
-export const updateDisplayNameApi = (data: IUpdateDisplayNameReq) => {
-  return request<IUpdateDisplayNameRes>({
+export const handleGroupJoinRequestApi = (data: IGroupJoinRequestHandleReq) =>
+  request<IGroupJoinRequestHandleRes>({
     method: 'POST',
     data,
-    url: `${baseUrl}/api/group/member/displayName`
+    url: `${base()}/beaver/api/relation/group/v1/join_request_handle`,
   })
-}
-

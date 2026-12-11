@@ -1,3 +1,7 @@
+<template>
+  <incomingCallBanner />
+</template>
+
 <script lang="ts">
 import { onLaunch, onShow, onHide } from "@dcloudio/uni-app";
 import { getLocal } from './utils/local';
@@ -7,9 +11,10 @@ import { useThemeStore } from '@/pinia/theme/theme'
 import { track } from '@/logger/track'
 import { reportVersionApi } from '@/api/update'
 import Logger from '@/logger/logger'
-import { showToast } from '@/component/toast'
+import incomingCallBanner from '@/components/incomingCallBanner.vue'
 
 export default {
+  components: { incomingCallBanner },
 	setup() {
 		const logger = new Logger('应用启动');		
 		onLaunch( async () => {
@@ -45,7 +50,7 @@ export default {
 			
 			if (!getLocal('token')) {				
 				uni.reLaunch({
-					url: 'pages/login/login'
+					url: '/pages/auth/login/login'
 				});
 				return
 			} else {

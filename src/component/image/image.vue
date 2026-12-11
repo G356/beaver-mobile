@@ -13,7 +13,7 @@
 
 <script lang="ts">
 import { ref, watch, computed } from 'vue';
-import { getFile} from '@/cache/file';
+import { getFile } from '@/utils/mediaCache/file';
 import { previewOnlineFileApi } from '@/api/file';
 
 export default {

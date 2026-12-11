@@ -1,216 +1,62 @@
-import { defineStore } from 'pinia';
-import { conversationInfoApi, recentChatListApi } from '@/api/chat';
-import type { IChatInfo } from '@/types/ajax/chat';
+import { defineStore } from 'pinia'
+import type { IConversationInfoRes } from '@/types/ajax/chat'
+import { DsStore } from '@/storage/dsStore'
+import { syncManager } from '@/core/datasync/manager'
 
-import { useFriendStore } from '../friend/friend';
-import { useGroupStore } from '../group/group';
-
-/**
- * @description: 会话管理
- */
 export const useConversationStore = defineStore('useConversationStore', {
   state: () => ({
-    /**
-     * @description: 最近会话列表
-     */
-    _recentChatList: [] as IChatInfo[],
-    /**
-     * @description: 当前选中的会话ID
-     */
-    currentChatId: null as string | null
+    _recentChatList: [] as IConversationInfoRes[],
+    currentChatId: null as string | null,
   }),
 
   getters: {
     getRecentChatList: (state) => () => {
-      return state._recentChatList.sort((a, b) => {
-        // 置顶的排在前面
-        if (a.is_top !== b.is_top) return b.is_top ? 1 : -1;
-        // 按最后消息时间排序
-        return new Date(b.update_at).getTime() - new Date(a.update_at).getTime();
-      }).map(recentChatInfo => {
-        // 判断是不是群组
-        const groupStore = useGroupStore();
-        
-        if (recentChatInfo.chatType === 1) {
-          // 私聊，直接返回
-          return recentChatInfo;
-        } else {
-          // 群聊，更新群组信息
-          const groupInfo = groupStore.getGroupById(recentChatInfo.conversationId);
-          if (groupInfo) {
-            return {
-              ...recentChatInfo,
-              nickname: groupInfo.title,
-              fileName: groupInfo.fileName
-            };
-          }
+      return [...state._recentChatList].sort((a, b) => {
+        if (a.is_top !== b.is_top) {
+          return b.is_top ? 1 : -1
         }
-        
-        return recentChatInfo;
-      });
+        return new Date(b.update_at).getTime() - new Date(a.update_at).getTime()
+      })
     },
-      
-    /**
-     * @description: 获取会话信息
-     * @param {string} conversationId - 会话ID
-     * @return {IChatInfo | null} 会话信息
-     */
+
     getConversationInfo: (state) => (conversationId: string) => {
-      // 先从最近会话列表中查找
-      const conversation = state._recentChatList.find(
-        chat => chat.conversationId === conversationId
-      );
-      
-      if (conversation) {
-        return conversation;
-      }
-      
-      // 如果在最近会话列表中找不到，则从好友列表或群组列表中获取基本信息
-      const friendStore = useFriendStore();
-      const groupStore = useGroupStore();
-      
-      // 尝试从好友列表中获取
-      const friendInfo = friendStore.getFriendByConversationId(conversationId);
-      if (friendInfo) {
-        return {
-          conversationId: friendInfo.conversationId,
-          fileName: friendInfo.fileName,
-          nickname: friendInfo.nickname,
-          update_at: new Date().toISOString(),
-          is_top: false,
-          msg_preview: '',
-          chatType: 1
-        } as IChatInfo;
-      }
-      
-      // 尝试从群组列表中获取
-      const groupInfo = groupStore.getGroupById(conversationId);
-      if (groupInfo) {
-        return {
-          conversationId: groupInfo.conversationId,
-          fileName: groupInfo.fileName,
-          nickname: groupInfo.title,
-          update_at: new Date().toISOString(),
-          is_top: false,
-          msg_preview: '',
-          chatType: 2
-        } as IChatInfo;
-      }
-      
-      return null;
-    }
+      return state._recentChatList.find(chat => chat.conversationId === conversationId) || null
+    },
   },
 
   actions: {
     reset() {
-      this._recentChatList = [];
-      this.currentChatId = null;
+      this._recentChatList = []
+      this.currentChatId = null
     },
 
-    /**
-     * @description: 获取最近会话列表
-     */
-    async initRecentChatApi() {
-      try {
-        const res = await recentChatListApi({});
-        if (res.code === 0) {
-          // 直接使用API返回的数据
-          this._recentChatList = (res.result.list || []);
-        }
-      } catch (error) {
-        console.error('Failed to fetch recent chats:', error);
-        throw error;
-      }
+    loadFromLocal() {
+      this._recentChatList = DsStore.buildConversationListForUi()
     },
 
-    updateConversationListByFriendId(conversationId: string) {
-      conversationInfoApi({ conversationId })
-        .then(res => {
-          if (res.code === 0 && res.result) {
-            const conversationInfo = res.result;
-            
-            // Check if the conversation already exists in the list
-            const existingIndex = this._recentChatList.findIndex(
-              chat => chat.conversationId === conversationInfo.conversationId
-            );
-            
-            if (existingIndex !== -1) {
-              // Update existing conversation
-              this._recentChatList[existingIndex] = {
-                ...this._recentChatList[existingIndex],
-                ...conversationInfo
-              };
-            } else {
-              // Add new conversation to the top of the list
-              this._recentChatList.unshift(conversationInfo);
-            }
-          } else {
-            console.error('Failed to get conversation info:', res.msg);
-          }
-        })
-        .catch(error => {
-          console.error('Error fetching conversation info:', error);
-        });
+    async refreshFromServer() {
+      await syncManager.autoSync({ isBackground: true })
+      this.loadFromLocal()
     },
 
-    /**
-     * @description: 更新会话基本信息
-     */
-    updateBaseInfo(data: IChatInfo) {
-      const index = this._recentChatList.findIndex(
-        item => item.conversationId === data.conversationId
-      );
-      
-      if (index !== -1) {
-        this._recentChatList[index] = {
-          ...this._recentChatList[index],
-          ...data
-        };
-      } else {
-        // 数组第一项追加
-        this._recentChatList.unshift(data);
-      }
-    },
-
-    /**
-     * @description: 设置当前会话
-     */
     setCurrentChat(conversationId: string) {
-      this.currentChatId = conversationId;
-      // 清除未读计数 - 注意：API 类型中没有 unread_count 字段
-      // 如果需要未读计数功能，需要在 API 类型中添加该字段
+      this.currentChatId = conversationId
     },
 
-    /**
-     * @description: 切换会话置顶状态
-     */
-    toggleTopChat(conversationId: string) {
-      const chatIndex = this._recentChatList.findIndex(
-        chat => chat.conversationId === conversationId
-      );
-      if (chatIndex !== -1) {
-        this._recentChatList[chatIndex].is_top = !this._recentChatList[chatIndex].is_top;
-        // 重新排序列表，确保置顶的会话在前面
-        this._recentChatList.sort((a, b) => {
-          // 置顶的排在前面
-          if (a.is_top !== b.is_top) return b.is_top ? 1 : -1;
-          // 按最后消息时间排序
-          return new Date(b.update_at).getTime() - new Date(a.update_at).getTime();
-        });
+    updateLastMessage(conversationId: string, message: { content: string; timestamp: string }) {
+      const idx = this._recentChatList.findIndex(c => c.conversationId === conversationId)
+      if (idx !== -1) {
+        this._recentChatList[idx].msg_preview = message.content
+        this._recentChatList[idx].update_at = message.timestamp
       }
+      this.loadFromLocal()
     },
 
-    /**
-     * @description: 更新最后一条消息
-     */
-    updateLastMessage(conversationId: string, message: { content: string, timestamp: string }) {
-      const chatIndex = this._recentChatList.findIndex(
-        chat => chat.conversationId === conversationId
-      );
-      if (chatIndex !== -1) {
-        this._recentChatList[chatIndex].msg_preview = message.content;
-        this._recentChatList[chatIndex].update_at = message.timestamp;
+    toggleTopLocal(conversationId: string) {
+      const idx = this._recentChatList.findIndex(c => c.conversationId === conversationId)
+      if (idx !== -1) {
+        this._recentChatList[idx].is_top = !this._recentChatList[idx].is_top
       }
     },
   },
-});
+})

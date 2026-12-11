@@ -8,6 +8,9 @@ import { ChatReceiver } from './receivers/chat-receiver';
 import { FriendReceiver } from './receivers/friend-receiver';
 import { GroupReceiver } from './receivers/group-receiver';
 import { UserReceiver } from './receivers/user-receiver';
+import { SystemNotificationReceiver } from './receivers/system-notification-receiver';
+import { CallReceiver } from './receivers/call-receiver';
+import { MessageMediaWsReceiver } from './receivers/message-media-receiver';
 
 /**
  * @description: 消息管理器 - 负责消息的发送、接收和状态管理
@@ -18,6 +21,9 @@ class MessageManager {
   private friendReceiver = new FriendReceiver();
   private groupReceiver = new GroupReceiver();
   private userReceiver = new UserReceiver();
+  private systemNotificationReceiver = new SystemNotificationReceiver();
+  private callReceiver = new CallReceiver();
+  private messageMediaWsReceiver = new MessageMediaWsReceiver();
   
   private pendingMessages = new Map<string, IMessage>(); // 待确认的消息
 
@@ -75,6 +81,12 @@ class MessageManager {
         break;
       case WsCommand.USER_PROFILE:
         this.userReceiver.handleUserProfile(wsMessage);
+        break;
+      case WsCommand.SYSTEM_NOTIFICATION:
+        this.systemNotificationReceiver.handleSystemNotification(wsMessage);
+        break;
+      case WsCommand.CALL:
+        this.callReceiver.handleCallMessage(wsMessage.content);
         break;
       case WsCommand.HEARTBEAT:
         console.log('收到心跳消息');

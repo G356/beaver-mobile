@@ -1,5 +1,5 @@
 import { getLocal } from "@/utils/local";
-import { ws } from '@/env.json'
+import { getWsUrl } from '@/common/config/env'
 import type { IWsMessage } from '@/types/ws/command';
 import Logger from '@/logger/logger';
 
@@ -124,7 +124,7 @@ class WsManager {
     return new Promise((resolve, reject) => {
       try {
         uni.connectSocket({
-          url: `${ws}?token=${token}`,
+          url: `${getWsUrl()}?token=${encodeURIComponent(token)}`,
           method: 'GET',
           success: () => {
             console.log('WebSocket 连接请求成功');

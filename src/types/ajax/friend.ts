@@ -33,6 +33,7 @@ export interface IFriendInfo {
   conversationId: string;
   email: string;
   source?: string; // 好友关系来源：email/qrcode
+  userType?: number; // 1 普通用户 2 bot 3 robot
 }
 
 // 好友列表请求
@@ -79,6 +80,11 @@ export interface ISearchRes {
   isFriend: boolean;
   conversationId: string;
   email: string;
+}
+
+export interface IValiFriendReq {
+  verifyId: string
+  status: number
 }
 
 // 好友验证状态请求

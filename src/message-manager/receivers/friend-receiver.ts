@@ -41,7 +41,7 @@ export class FriendReceiver {
    */
   private handleFriendRequest(requestData: any) {
     console.log('处理好友请求:', requestData);
-    this.friendStore.updateFriendInfo(requestData.userId);
+    void this.friendStore.refreshFromServer();
   }
 
   /**
@@ -50,7 +50,7 @@ export class FriendReceiver {
    */
   private handleFriendAddSuccess(successData: any) {
     console.log('处理好友添加成功:', successData);
-    this.friendStore.initFriendApi();
+    void this.friendStore.refreshFromServer();
   }
 
   /**
@@ -59,6 +59,6 @@ export class FriendReceiver {
    */
   private handleFriendDelete(deleteData: any) {
     console.log('处理好友删除:', deleteData);
-    this.friendStore.initFriendApi();
+    void this.friendStore.refreshFromServer();
   }
 } 

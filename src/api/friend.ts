@@ -1,123 +1,86 @@
+/**
+ * Copyright (c) 2024-2026 Beaver IM Team
+ * SPDX-License-Identifier: MIT
+ * Project: beaver-uniapp
+ * https://github.com/beaver-im/beaver-uniapp
+ *
+ * 中文：
+ * 本文件为海狸 IM（Beaver IM）开源项目源代码。
+ * 版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
+ * 禁止删除、篡改或替换本文件头部版权与许可声明。
+ * 使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
+ *
+ * English:
+ * This file is part of the Beaver IM open-source project.
+ * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
+ * Do not remove, alter, or replace this copyright and license header.
+ * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
+ */
+
 import { request } from '@/utils/request/request'
-import { baseUrl } from '@/env.json'
-import type { 
-  IFriendInfo, 
-  IFriendListRes, 
-  IFriendListReq, 
-  IAddFriendReq, 
-  IAddFriendRes,
-  IFriendDeleteReq,
-  IFriendDeleteRes,
-  IFriendValidStatusReq,
-  IFriendValidStatusRes,
-  IValidListReq,
-  IValidListRes,
-  IFriendInfoReq,
+import { getBaseUrl } from '@/common/config/env'
+import type {
+  IGetFriendsListByIdsReq,
+  IGetFriendsListByIdsRes,
+  IGetFriendVerifiesListByIdsReq,
+  IGetFriendVerifiesListByIdsRes,
+} from '@/types/api/friend'
+import type {
+  IAddFriendReq,
   INoticeUpdateReq,
   INoticeUpdateRes,
   ISearchReq,
   ISearchRes,
-  ISearchValidInfoReq,
-  ISearchValidInfoRes
+  IValiFriendReq,
 } from '@/types/ajax/friend'
 
-/**
- * @description: 添加好友
- */
-export const addFriendApi = (data: IAddFriendReq) => {
-  return request<IAddFriendRes>({
-    data: data,
-    method: 'POST',
-    url: `${baseUrl}/api/friend/add_friend`
-  })
-}
+const base = () => getBaseUrl()
 
-/**
- * @description: 好友校验状态
- */
-export const userValidStatusApi = (data: IFriendValidStatusReq) => {
-  return request<IFriendValidStatusRes>({
-    data: data,
+export const getFriendsListByIdsApi = (data: IGetFriendsListByIdsReq) =>
+  request<IGetFriendsListByIdsRes>({
     method: 'POST',
-    url: `${baseUrl}/api/friend/valid`
+    data,
+    url: `${base()}/beaver/api/relation/friend/v1/get_friends_list_by_ids`,
   })
-}
 
-/**
- * @description: 删除好友
- */
-export const friendDeleteApi = (data: IFriendDeleteReq) => {
-  return request<IFriendDeleteRes>({
-    data: data,
+export const getFriendVerifiesListByIdsApi = (data: IGetFriendVerifiesListByIdsReq) =>
+  request<IGetFriendVerifiesListByIdsRes>({
     method: 'POST',
-    url: `${baseUrl}/api/friend/delete`
+    data,
+    url: `${base()}/beaver/api/relation/friend/v1/get_friend_verifies_list_by_ids`,
   })
-}
 
-/**
- * @description: 好友列表
- */
-export const friendListApi = (data: IFriendListReq) => {
-  return request<IFriendListRes>({
+export const getSearchFriendApi = (data: ISearchReq) =>
+  request<ISearchRes>({
     method: 'GET',
-    data: data,
-    url: `${baseUrl}/api/friend/friend_list`
+    data,
+    url: `${base()}/beaver/api/relation/friend/v1/search`,
   })
-}
 
-/**
- * @description: 好友校验列表
- */
-export const validListApi = (data: IValidListReq) => {
-  return request<IValidListRes>({
-    data: data,
+export const applyAddFriendApi = (data: IAddFriendReq) =>
+  request<Record<string, never>>({
     method: 'POST',
-    url: `${baseUrl}/api/friend/valid_list`
+    data,
+    url: `${base()}/beaver/api/relation/friend/v1/add_friend`,
   })
-}
 
-/**
- * @description: 获取好友信息
- */
-export const friendInfoApi = (data: IFriendInfoReq) => {
-  return request<IFriendInfo>({
-    data: data,
-    method: 'GET',
-    url: `${baseUrl}/api/friend/friend_info`
-  })
-}
-
-/**
- * @description: 修改好友备注
- */
-export const noticeUpdateApi = (data: INoticeUpdateReq) => {
-  return request<INoticeUpdateRes>({
-    data: data,
+export const valiFriendApi = (data: IValiFriendReq) =>
+  request<Record<string, never>>({
     method: 'POST',
-    url: `${baseUrl}/api/friend/update_notice`
+    data,
+    url: `${base()}/beaver/api/relation/friend/v1/valid`,
   })
-}
 
-
-
-/**
- * @description: 搜索好友
- */
-export const searchApi = (data: ISearchReq) => {
-  return request<ISearchRes>({
-    method: 'GET',
-    data: data,
-    url: `${baseUrl}/api/friend/search`
-  })
-}
-
-/**
- * @description: 搜索校验好友信息
- */
-export const searchValidInfoApi = (data: ISearchValidInfoReq) => {
-  return request<ISearchValidInfoRes>({
-    data: data,
+export const updateRemarkNameApi = (data: INoticeUpdateReq) =>
+  request<INoticeUpdateRes>({
     method: 'POST',
-    url: `${baseUrl}/api/friend/searchValidInfo`
+    data,
+    url: `${base()}/beaver/api/relation/friend/v1/update_notice`,
   })
-}
+
+export const deleteFriendApi = (data: { friendId: string }) =>
+  request<Record<string, never>>({
+    method: 'DELETE',
+    data,
+    url: `${base()}/beaver/api/relation/friend/v1/friend`,
+  })

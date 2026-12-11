@@ -1,7 +1,9 @@
 import { defineStore } from 'pinia';
 import type { IUserInfoRes, IUpdateInfoReq } from '@/types/ajax/user';
-import { userInfoApi, updateInfoApi } from '@/api/user';
-import { preloadFile } from '@/cache/file';
+import { updateInfoApi } from '@/api/user';
+import { StorageUtil } from '@/shared/utils/storageUtil';
+import { DsStore } from '@/storage/dsStore';
+import { preloadFile } from '@/utils/mediaCache/file';
 import Logger from '@/logger/logger';
 const logger = new Logger('用户状态管理');
 
@@ -22,6 +24,8 @@ export const useUserStore = defineStore('useUserStore', {
       fileName: '',
       abstract: '',
       gender: 0,
+      email: '',
+      phone: '',
     }
   }),
 
@@ -59,25 +63,20 @@ export const useUserStore = defineStore('useUserStore', {
      * @return {Promise<void>}
      * @throws {Error} 获取用户信息失败时抛出错误
      */
-    async initUserInfoApi() {
-      const logger = new Logger('用户状态管理');
-      try {
-        const res = await userInfoApi({});
-        if (res.code === 0 && res.result) {
-          this.userInfo = res.result;
-
-          // 预加载用户头像
-          await this.preloadUserAvatar();
+    initFromLocal() {
+      const userId = StorageUtil.getString('userId')
+      const profile = DsStore.getUser(userId)
+      if (profile) {
+        this.userInfo = {
+          userId: profile.userId,
+          nickName: profile.nickName,
+          fileName: profile.avatar || '',
+          abstract: profile.abstract || '',
+          gender: profile.gender,
+          email: profile.email || '',
+          phone: profile.phone || '',
         }
-      } catch (error) {
-        logger.error({
-          text: '获取用户信息失败',
-          data: {
-            error: error instanceof Error ? error.message : String(error)
-          }
-        });
-        console.error('获取用户信息失败:', error);
-        throw error;
+        void this.preloadUserAvatar()
       }
     },
 
@@ -94,8 +93,21 @@ export const useUserStore = defineStore('useUserStore', {
         try {
           const res = await updateInfoApi(updates);
           if (res.code === 0) {
-            // 直接合并更新，保持类型安全
             this.userInfo = { ...this.userInfo, ...updates };
+            const userId = StorageUtil.getString('userId');
+            const existing = DsStore.getUser(userId);
+            if (existing) {
+              DsStore.saveUsers([{
+                ...existing,
+                nickName: updates.nickName ?? existing.nickName,
+                avatar: updates.fileName ?? existing.avatar,
+                abstract: updates.abstract ?? existing.abstract,
+                gender: updates.gender ?? existing.gender,
+              }]);
+            }
+            if (updates.fileName) {
+              void this.preloadUserAvatar();
+            }
             return true;
           }
           return false;
@@ -112,6 +124,7 @@ export const useUserStore = defineStore('useUserStore', {
         }
       } else {
         this.userInfo = { ...this.userInfo, ...updates };
+        return true;
       }
     },
 
@@ -126,6 +139,8 @@ export const useUserStore = defineStore('useUserStore', {
         fileName: '',
         abstract: '',
         gender: 0,
+        email: '',
+        phone: '',
       }
     },
   },

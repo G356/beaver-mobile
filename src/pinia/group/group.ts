@@ -1,16 +1,15 @@
 import { defineStore } from 'pinia';
-import {
-  groupMineApi,
-  getGroupMembersApi,
-  groupInfoApi,
-} from '@/api/group';
+import { getGroupInfoApi, handleGroupJoinRequestApi } from '@/api/group';
+import { DsStore } from '@/storage/dsStore';
+import { syncManager } from '@/core/datasync/manager';
+import { groupMemberBusiness } from '@/core/business/groupMemberBusiness';
+import { resolveConversationId, resolveGroupId } from '@/utils/groupId';
+import type { IGroupJoinRequestSyncItem } from '@/types/api/group';
 import type {
   IGroupInfo,
   IGroupMember,
 } from '@/types/ajax/group';
-import { preloadFiles } from '@/cache/file';
-
-import { useFriendStore } from '../friend/friend';
+import { preloadFiles } from '@/utils/mediaCache/file';
 
 interface IMemberCache {
   memberList: IGroupMember[];
@@ -56,11 +55,18 @@ export const useGroupStore = defineStore('useGroupStore', {
      * @param {string} groupId - 群组ID
      * @returns {IGroupMember[]} 群成员列表
      */
-    getMembersByGroupId: (state) => (groupId: string): IGroupMember[] => {
-      const cache = state._memberMap.get(groupId);
+    getMembersByGroupId: (state) => (idOrConversationId: string): IGroupMember[] => {
+      const cache =
+        state._memberMap.get(idOrConversationId)
+        ?? state._memberMap.get(resolveConversationId(idOrConversationId))
+        ?? state._memberMap.get(resolveGroupId(idOrConversationId));
       if (!cache) return [];
-    
-      return cache.memberList
+      return cache.memberList;
+    },
+
+    getPendingJoinRequests: () => (idOrConversationId: string): IGroupJoinRequestSyncItem[] => {
+      const gid = resolveGroupId(idOrConversationId);
+      return DsStore.getPendingJoinRequestsByGroupId(gid);
     },
   },
   
@@ -92,52 +98,51 @@ export const useGroupStore = defineStore('useGroupStore', {
     /**
      * @description: 获取群组列表
      */
-    async initGroupListApi() {
-      try {
-        const getGroupApi = await groupMineApi({
-          page: 1,
-          limit: 100
-        });
-        if (getGroupApi.code === 0 && getGroupApi.result?.list?.length > 0) {
-          // 直接使用API返回的数据
-          this.groupList = getGroupApi.result.list;
-          console.log('群组列表加载成功，数量:', this.groupList.length);
-          console.log('群组列表:', this.groupList);
-          
-          this.convertGroupListToMap();
-          console.log('群组Map转换完成，Map大小:', this.groupMap.size);
-          
-          // 预加载群组头像
-          await this.preloadGroupAvatars();
-        }
-      } catch (error) {
-        console.error('Failed to initialize group list:', error);
-        throw error;
-      }
+    loadFromLocal() {
+      const raw = DsStore.getGroups()
+      this.groupList = raw.map((g) => ({
+        title: String(g.title || ''),
+        fileName: String(g.fileName || ''),
+        conversationId: String(g.conversationId || g.groupId || ''),
+        memberCount: Number(g.memberCount || 0),
+      })) as IGroupInfo[]
+      this.convertGroupListToMap()
     },
 
-    updateGroupInfo(groupId: string) {
-      return groupInfoApi({ groupId }).then(res => {
+    async refreshFromServer() {
+      await syncManager.autoSync({ isBackground: true })
+      this.loadFromLocal()
+      await this.preloadGroupAvatars()
+    },
+
+    updateGroupInfo(idOrConversationId: string) {
+      const apiGroupId = resolveGroupId(idOrConversationId);
+      return getGroupInfoApi({ groupId: apiGroupId }).then(res => {
         if (res.code === 0) {
-          const groupInfo = res.result;
-          
-          // 获取现有的群组信息或创建新的
-          const existingGroup = this.groupMap.get(groupId);
+          const conversationId =
+            res.result.conversationId || resolveConversationId(apiGroupId);
           const updatedGroup: IGroupInfo = {
-            ...groupInfo,
-            memberCount: existingGroup?.memberCount || groupInfo.memberCount,
+            title: res.result.title,
+            fileName: res.result.fileName,
+            memberCount: res.result.memberCount,
+            conversationId,
           };
-          
-          this.groupMap.set(groupId, updatedGroup);
-          
-          // 更新 groupList 中的对应项
-          const index = this.groupList.findIndex(group => group.conversationId === groupId);
+          DsStore.saveGroups([{
+            groupId: apiGroupId,
+            conversationId,
+            title: updatedGroup.title,
+            fileName: updatedGroup.fileName,
+            memberCount: updatedGroup.memberCount,
+          }]);
+          this.groupMap.set(conversationId, updatedGroup);
+          const index = this.groupList.findIndex(
+            group => group.conversationId === conversationId,
+          );
           if (index !== -1) {
             this.groupList[index] = updatedGroup;
           } else {
             this.groupList.push(updatedGroup);
           }
-          
           return res;
         }
         return res;
@@ -145,6 +150,22 @@ export const useGroupStore = defineStore('useGroupStore', {
         console.error('Failed to update group info:', error);
         throw error;
       });
+    },
+
+    async handleJoinRequest(
+      idOrConversationId: string,
+      requestId: number,
+      status: 1 | 2,
+    ) {
+      const res = await handleGroupJoinRequestApi({ requestId, status });
+      if (res.code === 0) {
+        await this.refreshFromServer();
+        const gid = resolveGroupId(idOrConversationId);
+        if (res.result?.version) {
+          DsStore.upsertSyncStatus('requests', gid, { version: res.result.version });
+        }
+      }
+      return res;
     },
     
     /**
@@ -165,28 +186,24 @@ export const useGroupStore = defineStore('useGroupStore', {
      * @param {number} page - 页码，可选
      * @param {number} limit - 每页数量，可选
      */
-    async getGroupMembersApi(groupId: string, forceUpdate = false, page?: number, limit?: number) {
-      const cache = this._memberMap.get(groupId);
-      const now = Date.now();
-
-      if (cache && !forceUpdate && (now - cache.lastUpdateTime < 5 * 60 * 1000)) {
-        return { code: 0, result: { list: this.getMembersByGroupId(groupId) } };
+    async fetchGroupMembers(idOrConversationId: string) {
+      const groupId = resolveGroupId(idOrConversationId)
+      const local = DsStore.getSyncStatus('members', groupId)
+      const localVersion = local?.version ?? 0
+      await groupMemberBusiness.syncGroupMembersByVersion(groupId, localVersion)
+      const memberList = groupMemberBusiness.getMembersForUi(groupId)
+      const cacheKey = idOrConversationId
+      this._memberMap.set(cacheKey, {
+        memberList,
+        lastUpdateTime: Date.now(),
+      })
+      if (cacheKey !== groupId) {
+        this._memberMap.set(groupId, {
+          memberList,
+          lastUpdateTime: Date.now(),
+        })
       }
-
-      try {
-        const res = await getGroupMembersApi({ groupId, page, limit });
-        if (res.code === 0) {
-          // 直接使用API返回的数据
-          this._memberMap.set(groupId, {
-            memberList: res.result.list,
-            lastUpdateTime: now
-          });
-        }
-        return res;
-      } catch (error) {
-        console.error('Failed to get group members:', error);
-        throw error;
-      }
+      return { code: 0, result: { list: memberList } }
     },
 
     /**
@@ -219,17 +236,16 @@ export const useGroupStore = defineStore('useGroupStore', {
      * @description: 移除群组
      * @param {string} groupId - 群组ID
      */
-    removeGroup(groupId: string) {
-      // 从群组列表中移除
-      this.groupList = this.groupList.filter(group => group.conversationId !== groupId);
-      
-      // 从群组Map中移除
-      this.groupMap.delete(groupId);
-      
-      // 从成员Map中移除
-      this._memberMap.delete(groupId);
-      
-      console.log('群组已移除:', groupId);
+    removeGroup(idOrConversationId: string) {
+      const conversationId = resolveConversationId(idOrConversationId);
+      const apiGroupId = resolveGroupId(idOrConversationId);
+      this.groupList = this.groupList.filter(
+        group => group.conversationId !== conversationId,
+      );
+      this.groupMap.delete(conversationId);
+      this._memberMap.delete(conversationId);
+      this._memberMap.delete(apiGroupId);
+      DsStore.removeGroupById(apiGroupId);
     },
   },
 });

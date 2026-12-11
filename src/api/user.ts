@@ -1,72 +1,59 @@
+/**
+ * Copyright (c) 2024-2026 Beaver IM Team
+ * SPDX-License-Identifier: MIT
+ * Project: beaver-uniapp
+ * https://github.com/beaver-im/beaver-uniapp
+ *
+ * 中文：
+ * 本文件为海狸 IM（Beaver IM）开源项目源代码。
+ * 版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
+ * 禁止删除、篡改或替换本文件头部版权与许可声明。
+ * 使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
+ *
+ * English:
+ * This file is part of the Beaver IM open-source project.
+ * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
+ * Do not remove, alter, or replace this copyright and license header.
+ * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
+ */
+
 import { request } from '@/utils/request/request'
-import { baseUrl } from '@/env.json'
-import type { 
-  IUserInfoReq, 
-  IUserInfoRes, 
-  IUpdateInfoReq, 
-  IUpdateInfoRes,
-  IUpdatePasswordReq,
-  IUpdatePasswordRes,
-  IUpdateEmailReq,
-  IUpdateEmailRes,
-  IResetPasswordReq,
-  IResetPasswordRes
-} from '@/types/ajax/user'
+import { getBaseUrl } from '@/common/config/env'
+import type { IUpdateInfoReq, IUpdateEmailReq } from '@/types/ajax/user'
+import type { IUserSyncReq, IUserSyncRes } from '@/types/api/user'
 
-/**
- * @description: 获取用户基础信息
- */
-export const userInfoApi = (data: IUserInfoReq) => {
-  return request<IUserInfoRes>({
-    method: 'GET',
-    data,
-    url: `${baseUrl}/api/user/user_info`
+const base = () => getBaseUrl()
+
+export const userSyncApi = (data: IUserSyncReq) =>
+  request<IUserSyncRes>({
+    method: 'POST',
+    data: { userVersions: data.userVersions },
+    url: `${base()}/beaver/api/account/user/v1/sync`,
   })
-}
 
-/**
- * @description: 更新用户基础信息（昵称、头像、个性签名、性别）
- */
 export const updateInfoApi = (data: IUpdateInfoReq) => {
-  return request<IUpdateInfoRes>({
-    data,
+  const body: Record<string, string | number> = {}
+  if (data.nickName !== undefined) body.nickName = data.nickName
+  if (data.fileName !== undefined) body.avatar = data.fileName
+  if (data.abstract !== undefined) body.abstract = data.abstract
+  if (data.gender !== undefined) body.gender = data.gender
+  return request<Record<string, never>>({
     method: 'POST',
-    url: `${baseUrl}/api/user/update_info`
+    data: body,
+    url: `${base()}/beaver/api/account/user/v1/update_info`,
   })
 }
 
-/**
- * @description: 修改用户密码
- */
-export const updatePasswordApi = (data: IUpdatePasswordReq) => {
-  return request<IUpdatePasswordRes>({
-    data,
+export const updateEmailApi = (data: IUpdateEmailReq) =>
+  request<Record<string, never>>({
     method: 'POST',
-    url: `${baseUrl}/api/user/update_password`
-  })
-}
-
-/**
- * @description: 修改用户邮箱（需要验证码）
- */
-export const updateEmailApi = (data: IUpdateEmailReq) => {
-  return request<IUpdateEmailRes>({
     data,
-    method: 'POST',
-    url: `${baseUrl}/api/user/update_email`
+    url: `${base()}/beaver/api/account/user/v1/update_email`,
   })
-}
 
-/**
- * @description: 找回密码（通过邮箱验证码重置密码）
- */
-export const resetPasswordApi = (data: IResetPasswordReq) => {
-  return request<IResetPasswordRes>({
+export const updatePasswordApi = (data: { oldPassword: string; newPassword: string }) =>
+  request<Record<string, never>>({
+    method: 'POST',
     data,
-    method: 'POST',
-    url: `${baseUrl}/api/user/reset_password`
+    url: `${base()}/beaver/api/account/auth/v1/update_password`,
   })
-}
-
-// 保留旧的接口名称以兼容现有代码
-export const getUserInfoApi = userInfoApi

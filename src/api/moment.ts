@@ -1,6 +1,27 @@
-import { request } from '@/utils/request/request';
-import { baseUrl } from '@/env.json';
+/**
+ * Copyright (c) 2024-2026 Beaver IM Team
+ * SPDX-License-Identifier: MIT
+ * Project: beaver-uniapp
+ * https://github.com/beaver-im/beaver-uniapp
+ *
+ * 中文：
+ * 本文件为海狸 IM（Beaver IM）开源项目源代码。
+ * 版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
+ * 禁止删除、篡改或替换本文件头部版权与许可声明。
+ * 使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
+ *
+ * English:
+ * This file is part of the Beaver IM open-source project.
+ * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
+ * Do not remove, alter, or replace this copyright and license header.
+ * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
+ */
+
+import { request } from '@/utils/request/request'
+import { getBaseUrl } from '@/common/config/env'
 import type {
+  IAddCommentReq,
+  IAddCommentRes,
   ICreateMomentReq,
   ICreateMomentRes,
   IGetMomentsReq,
@@ -9,217 +30,70 @@ import type {
   ILikeMomentRes,
   IGetMomentInfoReq,
   IGetMomentInfoRes,
-  IDeleteMomentReq,
-  IDeleteMomentRes,
-  IAddCommentReq,
-  IAddCommentRes,
-  IDeleteCommentReq,
-  IDeleteCommentRes,
-  IMomentVisibilityReq,
-  IMomentVisibilityRes,
   IMomentCommentListReq,
   IMomentCommentListRes,
-  IUpdateMomentReq,
-  IUpdateMomentRes,
-  IGetMyMomentsReq,
-  IGetMyMomentsRes,
-  IGetFriendsMomentsReq,
-  IGetFriendsMomentsRes,
-  IUpdateCommentReq,
-  IUpdateCommentRes,
-  IGetCommentInfoReq,
-  IGetCommentInfoRes,
-  IGetLikesListReq,
-  IGetLikesListRes,
-  IReportMomentReq,
-  IReportMomentRes,
-  IFavoriteMomentReq,
-  IFavoriteMomentRes
-} from '@/types/ajax/moment';
+} from '@/types/ajax/moment'
 
-/**
- * @description: 创建动态
- */
-export const createMomentApi = (data: ICreateMomentReq) => {
-  return request<ICreateMomentRes>({
+const base = () => getBaseUrl()
+const social = (path: string) => `${base()}/beaver-social/api/social/${path}`
+
+const mapCreateBody = (data: ICreateMomentReq) => ({
+  content: data.content,
+  files: data.files.map((file) => ({
+    fileKey: file.fileName,
+    type: 2,
+  })),
+})
+
+export const createMomentApi = (data: ICreateMomentReq) =>
+  request<ICreateMomentRes>({
     method: 'POST',
-    url: `${baseUrl}/api/moment/create`,
-    data
-  });
-};
+    data: mapCreateBody(data),
+    url: social('feed/v1/create'),
+  })
 
-/**
- * @description: 获取自己和好友的动态列表
- */
-export const getMomentsListApi = (data: IGetMomentsReq) => {
-  return request<IGetMomentsRes>({
+export const getMomentsListApi = (data: IGetMomentsReq) =>
+  request<IGetMomentsRes>({
     method: 'POST',
-    url: `${baseUrl}/api/moment/list`,
-    data
-  });
-};
+    data,
+    url: social('feed/v1/list'),
+  })
 
-/**
- * @description: 点赞/取消点赞
- */
-export const likeMomentApi = (data: ILikeMomentReq) => {
-  return request<ILikeMomentRes>({
+export const likeMomentApi = (data: ILikeMomentReq) =>
+  request<ILikeMomentRes>({
     method: 'POST',
-    url: `${baseUrl}/api/moment/like`,
-    data
-  });
-};
+    data: {
+      momentId: String(data.momentId),
+      status: data.status,
+    },
+    url: social('like/v1/set'),
+  })
 
-/**
- * @description: 获取单个动态详情
- */
-export const getMomentInfoApi = (data: IGetMomentInfoReq) => {
-  return request<IGetMomentInfoRes>({
-    method: 'GET',
-    url: `${baseUrl}/api/moment/info`,
-    data
-  });
-};
-
-/**
- * @description: 删除动态
- */
-export const deleteMomentApi = (data: IDeleteMomentReq) => {
-  return request<IDeleteMomentRes>({
-    method: 'GET',
-    url: `${baseUrl}/api/moment/delete`,
-    data
-  });
-};
-
-/**
- * @description: 添加评论
- */
-export const addCommentApi = (data: IAddCommentReq) => {
-  return request<IAddCommentRes>({
+export const getMomentInfoApi = (data: IGetMomentInfoReq) =>
+  request<IGetMomentInfoRes>({
     method: 'POST',
-    url: `${baseUrl}/api/moment/comment/add`,
-    data
-  });
-};
+    data: { momentId: data.momentId },
+    url: social('feed/v1/detail'),
+  })
 
-/**
- * @description: 删除评论
- */
-export const deleteCommentApi = (data: IDeleteCommentReq) => {
-  return request<IDeleteCommentRes>({
+export const addMomentCommentApi = (data: IAddCommentReq) =>
+  request<IAddCommentRes>({
     method: 'POST',
-    url: `${baseUrl}/api/moment/comment/delete`,
-    data
-  });
-};
+    data: {
+      momentId: String(data.momentId),
+      content: data.content,
+      ...(data.replyTo != null ? { replyTo: String(data.replyTo) } : {}),
+    },
+    url: social('comment/v1/moment_create'),
+  })
 
-/**
- * @description: 更新动态可见性
- */
-export const updateMomentVisibilityApi = (data: IMomentVisibilityReq) => {
-  return request<IMomentVisibilityRes>({
+export const getMomentCommentsApi = (data: IMomentCommentListReq) =>
+  request<IMomentCommentListRes>({
     method: 'POST',
-    url: `${baseUrl}/api/moment/visibility`,
-    data
-  });
-};
-
-/**
- * @description: 获取动态评论列表
- */
-export const getMomentCommentsApi = (data: IMomentCommentListReq) => {
-  return request<IMomentCommentListRes>({
-    method: 'GET',
-    url: `${baseUrl}/api/moment/comments`,
-    data
-  });
-};
-
-/**
- * @description: 更新动态
- */
-export const updateMomentApi = (data: IUpdateMomentReq) => {
-  return request<IUpdateMomentRes>({
-    method: 'POST',
-    url: `${baseUrl}/api/moment/update`,
-    data
-  });
-};
-
-/**
- * @description: 获取我的动态列表
- */
-export const getMyMomentsApi = (data: IGetMyMomentsReq) => {
-  return request<IGetMyMomentsRes>({
-    method: 'POST',
-    url: `${baseUrl}/api/moment/my`,
-    data
-  });
-};
-
-/**
- * @description: 获取好友动态列表
- */
-export const getFriendsMomentsApi = (data: IGetFriendsMomentsReq) => {
-  return request<IGetFriendsMomentsRes>({
-    method: 'POST',
-    url: `${baseUrl}/api/moment/friends`,
-    data
-  });
-};
-
-/**
- * @description: 更新评论
- */
-export const updateCommentApi = (data: IUpdateCommentReq) => {
-  return request<IUpdateCommentRes>({
-    method: 'POST',
-    url: `${baseUrl}/api/moment/comment/update`,
-    data
-  });
-};
-
-/**
- * @description: 获取评论详情
- */
-export const getCommentInfoApi = (data: IGetCommentInfoReq) => {
-  return request<IGetCommentInfoRes>({
-    method: 'GET',
-    url: `${baseUrl}/api/moment/comment/info`,
-    data
-  });
-};
-
-/**
- * @description: 获取点赞列表
- */
-export const getLikesListApi = (data: IGetLikesListReq) => {
-  return request<IGetLikesListRes>({
-    method: 'GET',
-    url: `${baseUrl}/api/moment/likes`,
-    data
-  });
-};
-
-/**
- * @description: 举报动态
- */
-export const reportMomentApi = (data: IReportMomentReq) => {
-  return request<IReportMomentRes>({
-    method: 'POST',
-    url: `${baseUrl}/api/moment/report`,
-    data
-  });
-};
-
-/**
- * @description: 收藏/取消收藏动态
- */
-export const favoriteMomentApi = (data: IFavoriteMomentReq) => {
-  return request<IFavoriteMomentRes>({
-    method: 'POST',
-    url: `${baseUrl}/api/moment/favorite`,
-    data
-  });
-};
+    data: {
+      momentId: data.momentId,
+      page: data.page ?? 1,
+      limit: data.limit ?? 20,
+    },
+    url: social('comment/v1/moment_list'),
+  })

@@ -3,6 +3,15 @@ import type { IMessage } from '@/types/ajax/chat';
 import type { IWsMessage } from '@/types/ws/command';
 import { WsType } from '@/types/ws/command';
 import { useMessageStore } from '@/pinia/message/message';
+import { messageBusiness } from '@/core/business/messageBusiness';
+import { useConversationStore } from '@/pinia/conversation/conversation';
+import { MessageMediaWsReceiver } from './message-media-receiver';
+import { ChatTableUpdateReceiver } from './chat-table-update-receiver';
+import { ChatStreamReceiver } from './chat-stream-receiver';
+
+const messageMediaWsReceiver = new MessageMediaWsReceiver();
+const chatTableUpdateReceiver = new ChatTableUpdateReceiver();
+const chatStreamReceiver = new ChatStreamReceiver();
 
 /**
  * @description: 聊天消息接收器
@@ -27,6 +36,29 @@ export class ChatReceiver {
     pendingMessages: Map<string, IMessage>
   ) {
     const { data } = wsMessage.content;
+
+    if (data.type === 'chat_message_media_receive' && data.body) {
+      messageMediaWsReceiver.handleTableUpdates(data.body)
+      return
+    }
+
+    if (data.type === 'chat_conversation_message_receive' && data.body) {
+      void chatTableUpdateReceiver.handleAggregateBody(data.body)
+      return
+    }
+    if (data.type === 'chat_conversation_meta_receive' && data.body) {
+      void chatTableUpdateReceiver.handleAggregateBody(data.body)
+      return
+    }
+    if (data.type === 'chat_user_conversation_receive' && data.body) {
+      void chatTableUpdateReceiver.handleAggregateBody(data.body)
+      return
+    }
+
+    if (data.type === 'chat_message_stream_receive') {
+      chatStreamReceiver.handle({ conversationId: data.conversationId, body: data.body })
+      return
+    }
     
     switch (data.type) {
       case WsType.PRIVATE_MESSAGE_RECEIVE:
@@ -42,6 +74,10 @@ export class ChatReceiver {
         break;
       case WsType.MESSAGE_RECALL:
         this.handleMessageRecall(data.body);
+        break;
+      case WsType.PRIVATE_MESSAGE_SEND_ACK:
+      case WsType.GROUP_MESSAGE_SEND_ACK:
+        this.handleSendAck(data.body, pendingMessages);
         break;
       default:
         console.warn('未处理的聊天消息类型:', data.type);
@@ -64,7 +100,10 @@ export class ChatReceiver {
       // 是我们发送的消息回显，只更新状态，不重复添加
       const localMessage = pendingMessages.get(messageData.messageId)!;
       pendingMessages.delete(messageData.messageId);
-      this.messageStore.updateMessageStatus(localMessage.id, MessageStatus.SENT);
+      this.messageStore.updateMessageSendStatus(
+        messageData.messageId || localMessage.messageId,
+        MessageStatus.SENT,
+      );
       console.log('✅ 检测到自己发送的消息回显，已去重，messageId:', messageData.messageId);
       return;
     }
@@ -80,8 +119,18 @@ export class ChatReceiver {
       status: messageData.status || 0
     };
     
-    this.messageStore.addMessage(message.conversationId, message);
-    
+    const saved = messageBusiness.applyWsMessage({
+      messageId: message.messageId,
+      conversationId: message.conversationId,
+      id: message.id,
+      msg: message.msg,
+      sender: message.sender,
+      create_at: message.create_at,
+    });
+    this.messageStore.dropFinishedStreams(message.conversationId, message.sender?.userId)
+    this.messageStore.mergeServerMessage(saved);
+    useConversationStore().loadFromLocal();
+
     // 触发接收回调
     if (onMessageReceived) {
       onMessageReceived(message);
@@ -96,6 +145,17 @@ export class ChatReceiver {
     console.log('处理消息同步:', syncData);
   }
 
+  private handleSendAck(
+    ackData: { messageId?: string } | null | undefined,
+    pendingMessages: Map<string, IMessage>,
+  ) {
+    const messageId = ackData?.messageId
+    if (!messageId) return
+    if (pendingMessages.has(messageId)) {
+      pendingMessages.delete(messageId)
+    }
+  }
+
   /**
    * @description: 处理已读回执
    * @param {any} receiptData - 回执数据
@@ -108,7 +168,15 @@ export class ChatReceiver {
    * @description: 处理消息撤回
    * @param {any} recallData - 撤回数据
    */
-  private handleMessageRecall(recallData: any) {
-    console.log('处理消息撤回:', recallData);
+  private handleMessageRecall(recallData: {
+    messageId?: string
+    conversationId?: string
+  }) {
+    const messageId = recallData?.messageId
+    const conversationId = recallData?.conversationId
+    if (!messageId || !conversationId) return
+    messageBusiness.applyWithdraw(conversationId, messageId)
+    this.messageStore.loadFromLocal(conversationId)
+    useConversationStore().loadFromLocal()
   }
 } 

@@ -1,8 +1,29 @@
 import { defineStore } from 'pinia';
 import { getMomentInfoApi, getMomentsListApi } from '@/api/moment';
 import type { IMomentModel } from '@/types/store/moment';
-import { preloadFiles } from '@/cache/file';
+import { preloadFiles } from '@/utils/mediaCache/file';
 import Logger from '@/logger/logger';
+
+const normalizeMomentItem = (raw: Record<string, unknown>): IMomentModel => {
+  const id = raw.id
+  const numericId = typeof id === 'number' ? id : Number(id)
+  const files = Array.isArray(raw.files)
+    ? raw.files.map((f: Record<string, string>) => ({
+        fileName: f.fileKey || f.fileName || '',
+      }))
+    : []
+  return {
+    id: Number.isFinite(numericId) ? numericId : 0,
+    userId: String(raw.userId ?? ''),
+    userName: String(raw.userName ?? ''),
+    fileName: String(raw.avatar ?? raw.fileName ?? ''),
+    content: String(raw.content ?? ''),
+    files,
+    comments: Array.isArray(raw.comments) ? raw.comments : [],
+    likes: Array.isArray(raw.likes) ? raw.likes : [],
+    createdAt: String(raw.createdAt ?? ''),
+  }
+}
 
 /**
  * @description: 朋友圈管理
@@ -44,7 +65,8 @@ export const useMomentStore = defineStore('momentStore', {
       try {
         const res = await getMomentInfoApi({ momentId });
         if (res.code === 0) {
-          const momentInfo = res.result.moment;
+          const payload = (res.result as { moment?: Record<string, unknown> }).moment ?? res.result
+          const momentInfo = normalizeMomentItem(payload as Record<string, unknown>);
           const index = this.momentList.findIndex(
             item => item.id.toString() === momentId
           );
@@ -106,8 +128,10 @@ export const useMomentStore = defineStore('momentStore', {
           limit: 1000,
         });
         if (res.code === 0) {
-          // 直接使用API返回的数据
-          this.momentList = res.result.list || [];
+          const list = res.result.list || []
+          this.momentList = list.map((item) =>
+            normalizeMomentItem(item as unknown as Record<string, unknown>),
+          )
           
           // 初始化动态信息映射
           this.momentList.forEach(moment => {

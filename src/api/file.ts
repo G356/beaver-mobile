@@ -1,124 +1,100 @@
-import { request } from '@/utils/request/request'
-import { baseUrl } from '@/env.json'
-import { getLocal } from '@/utils/local';
-
 /**
- * @description: 预览文件
+ * Copyright (c) 2024-2026 Beaver IM Team
+ * SPDX-License-Identifier: MIT
+ * Project: beaver-uniapp
+ * https://github.com/beaver-im/beaver-uniapp
+ *
+ * 中文：
+ * 本文件为海狸 IM（Beaver IM）开源项目源代码。
+ * 版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
+ * 禁止删除、篡改或替换本文件头部版权与许可声明。
+ * 使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
+ *
+ * English:
+ * This file is part of the Beaver IM open-source project.
+ * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
+ * Do not remove, alter, or replace this copyright and license header.
+ * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
-export const previewOnlineFileApi = (fileName: string) => {
-  return `${baseUrl}/api/file/preview/${fileName}`
+
+import { getBaseUrl } from '@/common/config/env'
+import { getLocal } from '@/utils/local'
+import { request } from '@/utils/request/request'
+
+const base = () => getBaseUrl()
+
+export const previewOnlineFileApi = (fileKey: string) => {
+  if (!fileKey) {
+    return ''
+  }
+  if (fileKey.startsWith('http://') || fileKey.startsWith('https://')) {
+    return fileKey
+  }
+  return `${base()}/beaver/api/asset/file_public/v1/preview?fileKey=${encodeURIComponent(fileKey)}`
 }
 
+let cachedUploadToken = ''
+let cachedUploadExpireAt = 0
+let uploadTokenInflight: Promise<string> | null = null
 
-
-/**
- * @description: 上传文件到本地
- */
-export const uploadToLocalApi = (filePath: string, fileName?: string): Promise<{
-  fileName: string, 
-  originalName: string,
-  fileInfo?: {
-    type: string,
-    imageFile?: {
-      width: number,
-      height: number
-    },
-    videoFile?: {
-      width: number,
-      height: number,
-      duration: number
-    },
-    audioFile?: {
-      duration: number
-    }
+async function ensureUploadToken(): Promise<string> {
+  const now = Date.now()
+  if (cachedUploadToken && now < cachedUploadExpireAt - 60_000) {
+    return cachedUploadToken
   }
-}> => {
-  return new Promise((resolve, reject) => {
-    // 构建URL，如果有文件名则作为查询参数传递
-    let uploadUrl = `${baseUrl}/api/file/uploadLocal`;
-    if (fileName) {
-      uploadUrl += `?fileName=${encodeURIComponent(fileName)}`;
+  if (uploadTokenInflight) {
+    return uploadTokenInflight
+  }
+  uploadTokenInflight = request<{ uploadToken: string; expiresIn: number }>({
+    method: 'POST',
+    data: {},
+    url: `${base()}/beaver/api/account/asset/v1/upload_token`,
+  }).then((res) => {
+    if (res.code !== 0 || !res.result?.uploadToken) {
+      throw new Error(res.msg || 'upload token failed')
     }
-    
+    cachedUploadToken = res.result.uploadToken
+    const expiresIn = res.result.expiresIn > 0 ? res.result.expiresIn : 600
+    cachedUploadExpireAt = now + expiresIn * 1000
+    return cachedUploadToken
+  }).finally(() => {
+    uploadTokenInflight = null
+  })
+  return uploadTokenInflight
+}
+
+export interface IFileUploadResult {
+  fileUrl: string
+  fileName?: string
+}
+
+export const uploadFileApi = async (filePath: string): Promise<IFileUploadResult> => {
+  const uploadToken = await ensureUploadToken()
+  return new Promise((resolve, reject) => {
     uni.uploadFile({
-      url: uploadUrl, 
-      filePath: filePath, 
+      url: `${base()}/beaver/api/asset/file_public/v1/upload`,
+      filePath,
       name: 'file',
       header: {
-        token: getLocal('token')
+        Authorization: `Bearer ${uploadToken}`,
+        token: getLocal('token'),
       },
       success: (res) => {
-        const data = JSON.parse(res.data);
-        if (data.code === 0) {
-          resolve(data.result); 
+        try {
+          const data = JSON.parse(res.data)
+          if (data.code === 0 && data.result) {
+            resolve({
+              fileUrl: data.result.fileUrl,
+              fileName: data.result.fileUrl,
+            })
+          } else {
+            reject(new Error(data.msg || 'upload failed'))
+          }
+        } catch (e) {
+          reject(e)
         }
       },
-      fail: (err) => {
-        console.error('上传失败', err);
-        reject(err);
-      }
-    });
-  });
-};
-
-
-/**
- * @description: 上传文件到七牛云
- */
-export const uploadQiniuApi = (filePath: string, fileName?: string): Promise<{
-  fileName: string, 
-  originalName: string,
-  fileInfo?: {
-    type: string,
-    imageFile?: {
-      width: number,
-      height: number
-    },
-    videoFile?: {
-      width: number,
-      height: number,
-      duration: number
-    },
-    audioFile?: {
-      duration: number
-    }
-  }
-}> => {
-  return new Promise((resolve, reject) => {
-    // 构建URL，如果有文件名则作为查询参数传递
-    let uploadUrl = `${baseUrl}/api/file/uploadQiniu`;
-    if (fileName) {
-      uploadUrl += `?fileName=${encodeURIComponent(fileName)}`;
-    }
-    
-    uni.uploadFile({
-      url: uploadUrl, 
-      filePath: filePath, 
-      name: 'file',
-      header: {
-        token: getLocal('token')
-      },
-      success: (res) => {
-        const data = JSON.parse(res.data);
-        if (data.code === 0) {
-          resolve(data.result); 
-        }
-      },
-      fail: (err) => {
-        console.error('上传失败', err);
-        reject(err);
-      }
-    });
-  });
-};
-
-
-// 
-export const uploadFileApi = (filePath: string, fileName?: string): Promise<any> => {
-  //  if(source === 'local') {
-  return uploadToLocalApi(filePath, fileName);
-  // } else if(source === 'qiniu') {
-    // return uploadQiniuApi(filePath, fileName);
-  // }
-  //  return Promise.reject(new Error('Invalid source'));
+      fail: reject,
+    })
+  })
 }

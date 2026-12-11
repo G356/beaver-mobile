@@ -5,7 +5,7 @@
 export const parseQrcode = (conent: {}) =>{
   if (conent.type === 'addFriend') {
     uni.navigateTo({
-      url: '/pages/detail/detail?' + conent.query
+      url: `${'/pages/contact/detail/detail'}?${conent.query}`
     })
   }
 

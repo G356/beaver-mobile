@@ -1,5 +1,24 @@
+/**
+ * Copyright (c) 2024-2026 Beaver IM Team
+ * SPDX-License-Identifier: MIT
+ * Project: beaver-uniapp
+ * https://github.com/beaver-im/beaver-uniapp
+ *
+ * 中文：
+ * 本文件为海狸 IM（Beaver IM）开源项目源代码。
+ * 版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
+ * 禁止删除、篡改或替换本文件头部版权与许可声明。
+ * 使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
+ *
+ * English:
+ * This file is part of the Beaver IM open-source project.
+ * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
+ * Do not remove, alter, or replace this copyright and license header.
+ * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
+ */
+
 import { request } from '@/utils/request/request'
-import { baseUrl } from '@/env.json'
+import { getBaseUrl } from '@/common/config/env'
 import type {
   IAddEmojiReq,
   IAddEmojiRes,
@@ -13,135 +32,57 @@ import type {
   IGetEmojiPackageDetailRes,
   IUpdateFavoriteEmojiPackageReq,
   IUpdateFavoriteEmojiPackageRes,
-  ICreateEmojiPackageReq,
-  ICreateEmojiPackageRes,
-  IAddEmojiToPackageReq,
-  IAddEmojiToPackageRes,
-  IDeleteEmojiFromPackageReq,
-  IDeleteEmojiFromPackageRes,
-  IBatchAddEmojiToPackageReq,
-  IBatchAddEmojiToPackageRes,
   IGetUserFavoritePackagesReq,
-  IGetUserFavoritePackagesRes
+  IGetUserFavoritePackagesRes,
 } from '@/types/ajax/emoji'
 
-/**
- * @description: 添加表情
- */
-export const addEmojiApi = (data: IAddEmojiReq) => {
-  return request<IAddEmojiRes>({
-    method: 'POST',
-    data,
-    url: `${baseUrl}/api/emoji/add`
-  })
-}
+const asset = (path: string) => `${getBaseUrl()}/beaver/api/asset/emoji/v1/${path}`
 
-/**
- * @description: 更新表情收藏状态
- */
-export const updateFavoriteEmojiApi = (data: IUpdateFavoriteEmojiReq) => {
-  return request<IUpdateFavoriteEmojiRes>({
+export const addEmojiApi = (data: IAddEmojiReq) =>
+  request<IAddEmojiRes>({
     method: 'POST',
     data,
-    url: `${baseUrl}/api/emoji/favoriteEmoji`
+    url: asset('add'),
   })
-}
 
-/**
- * @description: 获取用户收藏的表情列表
- */
-export const getEmojisListApi = (data: IGetEmojisListReq) => {
-  return request<IGetEmojisListRes>({
+export const updateFavoriteEmojiApi = (data: IUpdateFavoriteEmojiReq) =>
+  request<IUpdateFavoriteEmojiRes>({
     method: 'POST',
     data,
-    url: `${baseUrl}/api/emoji/favoriteList`
+    url: asset('favorite_emoji'),
   })
-}
 
-/**
- * @description: 获取表情包列表
- */
-export const getEmojiPackagesApi = (data: IGetEmojiPackagesReq) => {
-  return request<IGetEmojiPackagesRes>({
+export const getEmojisListApi = (data: IGetEmojisListReq) =>
+  request<IGetEmojisListRes>({
     method: 'POST',
     data,
-    url: `${baseUrl}/api/emoji/packageList`
+    url: asset('favorite_list'),
   })
-}
 
-/**
- * @description: 获取表情包详情
- */
-export const getEmojiPackageDetailApi = (data: IGetEmojiPackageDetailReq) => {
-  return request<IGetEmojiPackageDetailRes>({
+export const getEmojiPackagesApi = (data: IGetEmojiPackagesReq) =>
+  request<IGetEmojiPackagesRes>({
     method: 'POST',
     data,
-    url: `${baseUrl}/api/emoji/packageInfo`
+    url: asset('package_list'),
   })
-}
 
-/**
- * @description: 收藏或取消收藏表情包
- */
-export const updateFavoriteEmojiPackageApi = (data: IUpdateFavoriteEmojiPackageReq) => {
-  return request<IUpdateFavoriteEmojiPackageRes>({
+export const getEmojiPackageDetailApi = (data: IGetEmojiPackageDetailReq) =>
+  request<IGetEmojiPackageDetailRes>({
     method: 'POST',
     data,
-    url: `${baseUrl}/api/emoji/packageFavorite`
+    url: asset('package_info'),
   })
-}
 
-/**
- * @description: 获取用户收藏的表情包列表
- */
-export const getUserFavoritePackagesApi = (data: IGetUserFavoritePackagesReq) => {
-  return request<IGetUserFavoritePackagesRes>({
+export const updateFavoriteEmojiPackageApi = (data: IUpdateFavoriteEmojiPackageReq) =>
+  request<IUpdateFavoriteEmojiPackageRes>({
     method: 'POST',
     data,
-    url: `${baseUrl}/api/emoji/favoritePackageList`
+    url: asset('package_favorite'),
   })
-}
 
-/**
- * @description: 创建表情包集合
- */
-export const createEmojiPackageApi = (data: ICreateEmojiPackageReq) => {
-  return request<ICreateEmojiPackageRes>({
+export const getUserFavoritePackagesApi = (data: IGetUserFavoritePackagesReq) =>
+  request<IGetUserFavoritePackagesRes>({
     method: 'POST',
     data,
-    url: `${baseUrl}/api/emoji/packageCreate`
+    url: asset('favorite_package_list'),
   })
-}
-
-/**
- * @description: 添加表情到表情包
- */
-export const addEmojiToPackageApi = (data: IAddEmojiToPackageReq) => {
-  return request<IAddEmojiToPackageRes>({
-    method: 'POST',
-    data,
-    url: `${baseUrl}/api/emoji/packageAddEmoji`
-  })
-}
-
-/**
- * @description: 从表情包中删除表情
- */
-export const deleteEmojiFromPackageApi = (data: IDeleteEmojiFromPackageReq) => {
-  return request<IDeleteEmojiFromPackageRes>({
-    method: 'POST',
-    data,
-    url: `${baseUrl}/api/emoji/packageDeleteEmoji`
-  })
-}
-
-/**
- * @description: 批量添加表情到表情包
- */
-export const batchAddEmojiToPackageApi = (data: IBatchAddEmojiToPackageReq) => {
-  return request<IBatchAddEmojiToPackageRes>({
-    method: 'POST',
-    data,
-    url: `${baseUrl}/api/emoji/packageBatchAdd`
-  })
-} 

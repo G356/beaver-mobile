@@ -30,10 +30,10 @@ import emoji_26Png from '@/static/emoji/emoji_26.png'
 export const emojiList = [{
   name: '[微笑]',
   // #ifdef H5
-  icon: '/static/emoji/emoji_01.png'  // APP中使用绝对路径
+  icon: '/static/emoji/emoji_01.png',
   // #endif
   // #ifdef APP-PLUS
-  icon: '/static/emoji/emoji_01.png'  // APP中使用绝对路径
+  icon: '/static/emoji/emoji_01.png',
   // #endif
 }, {
   name: '[亲亲]',

@@ -36,6 +36,10 @@ export enum WsCommand {
    * @description: 心跳消息类（应用级心跳）
    */  
   HEARTBEAT = 'HEARTBEAT',
+  /**
+   * @description: 音视频通话信令
+   */
+  CALL = 'CALL',
 }
 
 /**
@@ -51,6 +55,8 @@ export enum WsType {
   GROUP_MESSAGE_SYNC = 'group_message_sync',        // 服务端->客户端 群聊消息同步（发送者的其他设备）
   MESSAGE_READ_RECEIPT = 'message_read_receipt',    // 服务端->客户端 已读回执
   MESSAGE_RECALL = 'message_recall',                // 服务端->客户端 消息撤回
+  PRIVATE_MESSAGE_SEND_ACK = 'private_message_send_ack',
+  GROUP_MESSAGE_SEND_ACK = 'group_message_send_ack',
 
   // 好友关系类型
   FRIEND_ADD_REQUEST = 'friend_add_request',        // 客户端->服务端 添加好友请求

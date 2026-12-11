@@ -237,18 +237,42 @@ export interface IGroupInviteRes {}
 
 // 加入群组请求
 export interface IGroupJoinReq {
-  /**
-   * @description: 目标群组ID
-   */
-  groupId: string;
-  /**
-   * @description: 申请消息，可选
-   */
+  groupId?: string;
   message?: string;
+  inviteCode?: string;
 }
 
 // 加入群组响应
-export interface IGroupJoinRes {}
+export interface IGroupJoinRes {
+  version?: number;
+  status?: number;
+  groupId?: string;
+}
+
+export interface IResolveGroupInviteReq {
+  code: string;
+}
+
+export interface IResolveGroupInviteRes {
+  code: string;
+  groupId: string;
+  title: string;
+  avatar: string;
+  notice: string;
+  memberCount: number;
+  joinType: number;
+  valid: boolean;
+  alreadyJoined: boolean;
+}
+
+export interface IGroupJoinRequestHandleReq {
+  requestId: number;
+  status: number;
+}
+
+export interface IGroupJoinRequestHandleRes {
+  version: number;
+}
 
 // 群组设置请求
 export interface IGroupSettingsReq {

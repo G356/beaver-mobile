@@ -1,5 +1,5 @@
 
-import { getuploadQiniuApi } from "@/api/chat";
+import { uploadFileApi } from '@/api/file'
 
 export function openAlbum(sourceType:string) {
     return new Promise((resolve, reject) => {
@@ -9,10 +9,9 @@ export function openAlbum(sourceType:string) {
         sourceType: [sourceType], // Can specify the source as album
         success: function (res) {
           const tempFilePaths = res.tempFilePaths;
-          // 调用 getuploadQiniuApi 并返回其 Promise
-          getuploadQiniuApi(tempFilePaths[0])
-            .then(resolve)  
-            .catch(reject); 
+          uploadFileApi(tempFilePaths[0])
+            .then(resolve)
+            .catch(reject) 
         },
         fail: function (err) {
           console.error('Failed to open album:', err);

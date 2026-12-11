@@ -1,5 +1,5 @@
 import Logger from '@/logger/logger';
-import type { QRCodeData, QRCodeAction } from '@/types/utils/qrcode';
+import type { QRCodeData, QRCodeAction, JoinGroupPayload } from '@/types/utils/qrcode';
 import { showToast } from '@/component/toast';
 
 const logger = new Logger('扫码服务');
@@ -34,7 +34,7 @@ export const handleScanResult = (qrContent: string) => {
           return;
         }
         uni.navigateTo({
-          url: `/pages/detail/detail?id=${userId}&source=qrcode`,
+          url: `/pages/contact/detail/detail?id=${userId}&source=${'qrcode'}`,
           animationType: 'slide-in-right',
           animationDuration: 300
         });
@@ -42,13 +42,19 @@ export const handleScanResult = (qrContent: string) => {
       }
       
       case 'joinGroup': {
-        const groupId = (data.payload as any).groupId;
-        if (!groupId) {
+        const payload = data.payload as JoinGroupPayload;
+        const groupId = payload.groupId || '';
+        const inviteCode = payload.inviteCode || '';
+        if (!groupId && !inviteCode) {
           showToast('无效的二维码', 2000, 'none');
           return;
         }
+        const query = [
+          groupId ? `groupId=${encodeURIComponent(groupId)}` : '',
+          inviteCode ? `inviteCode=${encodeURIComponent(inviteCode)}` : '',
+        ].filter(Boolean).join('&');
         uni.navigateTo({
-          url: `/pages/joinGroup/joinGroup?groupId=${groupId}`,
+          url: `${'/pages/group/join/join'}?${query}`,
           animationType: 'slide-in-right',
           animationDuration: 300
         });

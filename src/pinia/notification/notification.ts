@@ -1,0 +1,72 @@
+/**
+ * Copyright (c) 2024-2026 Beaver IM Team
+ * SPDX-License-Identifier: MIT
+ * Project: beaver-uniapp
+ * https://github.com/beaver-im/beaver-uniapp
+ *
+ * 中文：
+ * 本文件为海狸 IM（Beaver IM）开源项目源代码。
+ * 版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
+ * 禁止删除、篡改或替换本文件头部版权与许可声明。
+ * 使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
+ *
+ * English:
+ * This file is part of the Beaver IM open-source project.
+ * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
+ * Do not remove, alter, or replace this copyright and license header.
+ * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
+ */
+
+import { defineStore } from 'pinia'
+import { DsStore } from '@/storage/dsStore'
+import { markReadByCategoryApi } from '@/api/notification'
+
+export const useNotificationStore = defineStore('useNotificationStore', {
+  state: () => ({
+    unreadByCategory: {} as Record<string, number>,
+    unreadCount: 0,
+  }),
+
+  getters: {
+    categoryUnread: (state) => (category: string) => state.unreadByCategory[category] ?? 0,
+    momentUnread: (state) => state.unreadByCategory.moment ?? 0,
+    contactInboxUnread: (state) =>
+      (state.unreadByCategory.social ?? 0) + (state.unreadByCategory.group ?? 0),
+  },
+
+  actions: {
+    refreshFromLocal() {
+      const rows = DsStore.getNotificationInboxes().filter(i => !i.isDeleted && !i.silent)
+      const byCat: Record<string, number> = {}
+      let total = 0
+      for (const row of rows) {
+        if (row.isRead) continue
+        byCat[row.category] = (byCat[row.category] ?? 0) + 1
+        total += 1
+      }
+      this.unreadByCategory = byCat
+      this.unreadCount = total
+    },
+
+    async markCategoryAsViewed(category: string, force = false) {
+      if (!force && (this.unreadByCategory[category] ?? 0) === 0) {
+        return
+      }
+      const res = await markReadByCategoryApi({ category })
+      if (res.code === 0) {
+        const list = DsStore.getNotificationInboxes()
+        for (const row of list) {
+          if (row.category === category && !row.isRead) {
+            DsStore.patchNotificationInbox(row.eventId, { isRead: true })
+          }
+        }
+        this.refreshFromLocal()
+      }
+    },
+
+    reset() {
+      this.unreadByCategory = {}
+      this.unreadCount = 0
+    },
+  },
+})

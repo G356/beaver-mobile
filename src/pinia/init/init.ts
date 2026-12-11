@@ -1,49 +1,30 @@
-import { defineStore } from 'pinia';
-import { getLocal } from '@/utils/local';
+import { defineStore } from 'pinia'
+import { getLocal, removeLocal } from '@/utils/local'
 import WsManager from '@/ws-manager/ws'
-import { useFriendStore } from '../friend/friend';
-import { useConversationStore } from '../conversation/conversation';
-import { useMessageStore } from '../message/message';
-import { useUserStore } from '../user/user';
-import { useGroupStore } from '../group/group';
-import { authenticationApi } from '@/api/auth';
+import { useFriendStore } from '../friend/friend'
+import { useConversationStore } from '../conversation/conversation'
+import { useMessageStore } from '../message/message'
+import { useUserStore } from '../user/user'
+import { useGroupStore } from '../group/group'
+import { useAiStore } from '../ai/ai'
+import { authenticationApi } from '@/api/auth'
+import { syncManager } from '@/core/datasync/manager'
+import { DsStore } from '@/storage/dsStore'
+import { StorageUtil } from '@/shared/utils/storageUtil'
+import { useNotificationStore } from '@/pinia/notification/notification'
+import { refreshTabBarBadges } from '@/utils/tabBarBadge'
+import { useMessageMediaStore } from '@/pinia/messageMedia/messageMedia'
+import { useCallStore } from '@/pinia/call/call'
 
-/**
- * @description: 应用初始化和生命周期管理
- */
 export const useInitStore = defineStore('useInitStore', {
   state: () => ({
-    /**
-     * @description: 是否正在初始化
-     */
     isInitializing: false,
-    
-    /**
-     * @description: 是否已完成初始化
-     */
     isInitialized: false,
-    
-    /**
-     * @description: 初始化错误信息
-     */
     initError: null as Error | null,
-    
-    /**
-     * @description: 认证轮询定时器ID
-     */
     authTimer: null as number | null,
-    
-    /**
-     * @description: 最后认证时间
-     */
-    lastAuthTime: 0,
   }),
 
   getters: {
-    /**
-     * @description: 获取初始化状态
-     * @return {Object} 初始化状态对象
-     */
     initStatus: (state) => ({
       isInitializing: state.isInitializing,
       isInitialized: state.isInitialized,
@@ -53,19 +34,15 @@ export const useInitStore = defineStore('useInitStore', {
   },
 
   actions: {
-    /**
-     * @description: 获取认证状态
-     * @return {Promise<void>}
-     */
     async getAuthentication() {
-      await authenticationApi();
-      
+      const res = await authenticationApi()
+      if (res.code !== 0) {
+        await this.logoutCleanup()
+        uni.reLaunch({ url: '/pages/auth/login/login' })
+        throw new Error(res.msg || 'authentication failed')
+      }
     },
 
-    /**
-     * @description: 重置所有 store 状态
-     * @return {void}
-     */
     resetApp() {
       const stores = {
         user: useUserStore(),
@@ -73,137 +50,125 @@ export const useInitStore = defineStore('useInitStore', {
         conversation: useConversationStore(),
         chat: useMessageStore(),
         group: useGroupStore(),
-      };
-
-      // 重置所有 store
-      Object.values(stores).forEach(store => store.$reset());
-      
-      // 重置初始化状态
-      this.reset();
-      
-      // 关闭 WebSocket 连接
-      WsManager.disconnect();
-    },
-
-    /**
-     * @description: 启动认证轮询
-     * @return {void}
-     */
-    startAuthPolling() {
-      // 清除已存在的定时器
-      if (this.authTimer) {
-        clearInterval(this.authTimer);
+        ai: useAiStore(),
+        notification: useNotificationStore(),
       }
-      
-      // 设置新的定时器，每10秒进行一次认证
-      this.authTimer = setInterval(() => {
-        this.getAuthentication();
-      }, 10000) as unknown as number;
+      Object.values(stores).forEach(store => store.$reset())
+      useMessageMediaStore().reset()
+      useCallStore().reset()
+      this.reset()
+      WsManager.disconnect()
     },
 
-    /**
-     * @description: 停止认证轮询
-     * @return {void}
-     */
+    startAuthPolling() {
+      if (this.authTimer) {
+        clearInterval(this.authTimer)
+      }
+      this.authTimer = setInterval(() => {
+        this.getAuthentication()
+      }, 10_000) as unknown as number
+    },
+
     stopAuthPolling() {
       if (this.authTimer) {
-        clearInterval(this.authTimer);
-        this.authTimer = null;
+        clearInterval(this.authTimer)
+        this.authTimer = null
       }
     },
 
-    /**
-     * @description: 初始化应用
-     * @return {Promise<void>}
-     * @throws {Error} 当初始化失败时抛出错误
-     */
     async initApp() {
-      // 防止重复初始化
       if (this.isInitializing || this.isInitialized) {
-        return;
+        return
       }
-
-      this.isInitializing = true;
-      this.initError = null;
-
+      this.isInitializing = true
+      this.initError = null
       try {
-        // 检查登录状态
-        if (!getLocal('token')) {
-          throw new Error('No token found');
+        const token = getLocal('token')
+        const userId = getLocal('userId')
+        if (!token || !userId) {
+          throw new Error('No token found')
         }
-
-        // 初始化认证
-        await this.getAuthentication();
-
-        // 初始化 WebSocket 连接
-        await WsManager.initSocket();
-
-        // 获取所有需要初始化的 store
+        await this.getAuthentication()
+        await WsManager.initSocket()
+        await syncManager.autoSync()
         const stores = {
           user: useUserStore(),
           friend: useFriendStore(),
           conversation: useConversationStore(),
           chat: useMessageStore(),
           group: useGroupStore(),
-        };
-
-        // 并行初始化用户信息和好友列表
-        // 这两个初始化优先级最高，其他功能依赖于这些基础信息
-        await Promise.all([
-          stores.user.initUserInfoApi(),
-          stores.friend.initFriendApi(),
-        ]);
-
-        // 并行初始化会话、群组和动态信息
-        // 这些功能相对独立，可以并行加载
-        await Promise.all([
-          stores.conversation.initRecentChatApi(),
-          stores.group.initGroupListApi(),
-        ]);
-
-        // 启动认证轮询
-        this.startAuthPolling();
-
-        // 标记初始化完成
-        this.isInitialized = true;
+        }
+        await stores.user.initFromLocal()
+        stores.friend.loadFromLocal()
+        stores.conversation.loadFromLocal()
+        stores.group.loadFromLocal()
+        useMessageMediaStore().loadFromLocal()
+        useNotificationStore().refreshFromLocal()
+        refreshTabBarBadges()
+        this.startAuthPolling()
+        this.isInitialized = true
       } catch (error) {
-        this.initError = error instanceof Error ? error : new Error('Init failed');
-        console.error('App initialization failed:', error);
-        throw error;
+        this.initError = error instanceof Error ? error : new Error('Init failed')
+        throw error
       } finally {
-        // 无论成功失败，都将初始化状态设为false
-        this.isInitializing = false;
+        this.isInitializing = false
       }
     },
 
-    /**
-     * @description: 重置初始化状态
-     * @return {void}
-     */
+    async refreshData() {
+      await syncManager.autoSync({ isBackground: true })
+      useConversationStore().loadFromLocal()
+      useFriendStore().loadFromLocal()
+      const groupStore = useGroupStore()
+      groupStore.loadFromLocal()
+      await groupStore.preloadGroupAvatars()
+      useNotificationStore().refreshFromLocal()
+      refreshTabBarBadges()
+    },
+
     reset() {
-      this.stopAuthPolling();
-      this.isInitialized = false;
-      this.isInitializing = false;
-      this.initError = null;
-      this.lastAuthTime = 0;
+      this.stopAuthPolling()
+      this.isInitialized = false
+      this.isInitializing = false
+      this.initError = null
     },
 
-    /**
-     * @description: 重新初始化应用
-     * @return {Promise<void>}
-     */
+    async logoutCleanup() {
+      this.stopAuthPolling()
+      this.resetApp()
+      DsStore.clearUserData()
+      StorageUtil.remove('token')
+      StorageUtil.remove('userId')
+      removeLocal('token')
+      removeLocal('userId')
+    },
+
+    /** 清理本地缓存并重新拉取（保留登录态，对齐 Flutter clearLocalData） */
+    async clearLocalData() {
+      DsStore.clearUserData()
+      useUserStore().$reset()
+      useFriendStore().$reset()
+      useConversationStore().$reset()
+      useMessageStore().$reset()
+      useGroupStore().$reset()
+      await syncManager.autoSync()
+      useUserStore().initFromLocal()
+      useFriendStore().loadFromLocal()
+      useConversationStore().loadFromLocal()
+      useGroupStore().loadFromLocal()
+      useMessageMediaStore().loadFromLocal()
+      useNotificationStore().refreshFromLocal()
+      refreshTabBarBadges()
+    },
+
     async reinitialize() {
-      this.resetApp();
-      await this.initApp();
+      this.resetApp()
+      await this.initApp()
     },
 
-    /**
-     * @description: 应用关闭时的清理工作
-     * @return {Promise<void>}
-     */
     async cleanup() {
-      this.stopAuthPolling();
-      this.resetApp();
-    }
+      this.stopAuthPolling()
+      this.resetApp()
+    },
   },
-});
+})

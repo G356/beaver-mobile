@@ -20,17 +20,17 @@
 <script lang="ts">
 import { ref } from 'vue';
 import { onLoad } from '@dcloudio/uni-app';
-import BeaverLayout from '@/component/layout/layout.vue';
-import BeaverImage from '@/component/image/image.vue';
+import BeaverLayout from '@/component/ui/layout/layout.vue';
+import BeaverImage from '@/component/ui/image/image.vue';
 import { getGroupInfoApi, joinGroupApi, resolveGroupInviteApi } from '@/api/group';
 import { useGroupStore } from '@/pinia/group/group';
-import { useInitStore } from '@/pinia/init/init';
+import { useAppStore } from '@/pinia/app/app';
 import {
   buildGroupConversationId,
   normalizeGroupId,
   resolveConversationId,
-} from '@/utils/groupId';
-import { showToast } from '@/component/toast';
+} from '@/core/business/group/group';
+import { showToast } from '@/component/ui/toast/index';
 
 export default {
   name: 'JoinGroup',
@@ -40,7 +40,7 @@ export default {
   },
   setup() {
     const groupStore = useGroupStore();
-    const initStore = useInitStore();
+    const appStore = useAppStore();
 
     const loading = ref(true);
     const joining = ref(false);
@@ -81,7 +81,7 @@ export default {
       const conversationId = apiGroupId.value
         ? buildGroupConversationId(apiGroupId.value)
         : '';
-      if (conversationId && groupStore.groupMap.get(conversationId)) {
+      if (conversationId && groupStore.getGroupById(conversationId)) {
         goChat();
         return;
       }
@@ -152,7 +152,7 @@ export default {
         showToast('已提交入群申请，请等待管理员审核');
         return;
       }
-      await initStore.refreshData();
+      await appStore.refreshData();
       showToast('加入成功');
       goChat();
     };

@@ -48,9 +48,8 @@
 
 <script lang="ts">
 import { ref } from 'vue';
-import { getCurrentVersion } from '@/utils/update/update';
+import { appVersion } from '@/common/config/header';
 import { APP_CONFIG } from '@/config/data';
-import x from '@/env.json'
 export default {
 	setup() {
 		const currentVersion = ref('1.0.0');
@@ -60,7 +59,7 @@ export default {
 		};
 		
 		// 使用统一的版本获取方法
-		currentVersion.value = getCurrentVersion();
+		currentVersion.value = appVersion();
 		
 		return {
 			currentVersion,

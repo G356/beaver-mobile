@@ -18,7 +18,7 @@
  */
 
 import { request } from '@/utils/request/request'
-import { getBaseUrl } from '@/common/config/env'
+import { baseUrl } from '@/env.json'
 import type {
   IGetFriendsListByIdsReq,
   IGetFriendsListByIdsRes,
@@ -34,7 +34,7 @@ import type {
   IValiFriendReq,
 } from '@/types/ajax/friend'
 
-const base = () => getBaseUrl()
+const base = () => baseUrl
 
 export const getFriendsListByIdsApi = (data: IGetFriendsListByIdsReq) =>
   request<IGetFriendsListByIdsRes>({

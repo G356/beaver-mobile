@@ -19,9 +19,10 @@
 
 import { datasyncGetSyncFriendsApi } from '@/api/datasync'
 import { getFriendsListByIdsApi } from '@/api/friend'
-import { friendBusiness } from '@/core/business/friendBusiness'
-import { DsStore } from '@/storage/dsStore'
-import { StorageUtil } from '@/shared/utils/storageUtil'
+import { friendBusiness } from '@/core/business/friend/friend'
+import { datasyncService } from '@/core/database/services/datasync/datasync'
+import { friendService } from '@/core/database/services/friend/friend'
+import { StorageUtil } from '@/utils/storage/storageUtil'
 
 export const friendSync = {
   async checkAndSync(): Promise<void> {
@@ -29,7 +30,7 @@ export const friendSync = {
     if (!userId) {
       return
     }
-    const localCursor = DsStore.getCursor('friends')
+    const localCursor = datasyncService.get('friends')
     const lastSyncVersion = localCursor?.version ?? 0
     const res = await datasyncGetSyncFriendsApi({ since: lastSyncVersion })
     if (res.code !== 0 || !res.result) {
@@ -38,7 +39,7 @@ export const friendSync = {
     const needIds: string[] = []
     let maxVersion = localCursor?.version ?? 0
     for (const item of res.result.friendVersions) {
-      const local = DsStore.getFriendRecords().find(r => r.friendId === item.friendId)
+      const local = friendService.listRecords().find(r => r.friendId === item.friendId)
       if (!local || local.version < item.version) {
         needIds.push(item.friendId)
       }
@@ -52,11 +53,11 @@ export const friendSync = {
         const batch = needIds.slice(i, i + batchSize)
         const detail = await getFriendsListByIdsApi({ friendIds: batch })
         if (detail.code === 0 && detail.result?.friends?.length) {
-          DsStore.saveFriendRecords(detail.result.friends)
+          friendService.saveRecords(detail.result.friends)
         }
       }
       friendBusiness.refreshFriendsCache()
     }
-    DsStore.upsertCursor('friends', needIds.length ? maxVersion : null, res.result.serverTimestamp)
+    datasyncService.upsert('friends', needIds.length ? maxVersion : null, res.result.serverTimestamp)
   },
 }

@@ -131,7 +131,7 @@
 </template>
 
 <script lang="ts">
-import BeaverLayout from '@/component/layout/layout.vue';
+import BeaverLayout from '@/component/ui/layout/layout.vue';
 
 export default {
 	components: {

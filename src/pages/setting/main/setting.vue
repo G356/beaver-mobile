@@ -35,10 +35,6 @@
             <text class="setting-title">开源致谢</text>
             <image src="@/static/img/setting/arrow-right.svg" class="arrow-icon" mode="aspectFit" />
           </view>
-          <view class="setting-item" @click="handleClickItem(4)">
-            <text class="setting-title">检查更新</text>
-            <image src="@/static/img/setting/arrow-right.svg" class="arrow-icon" mode="aspectFit" />
-          </view>
         </view>
 
         <view class="logout-container">
@@ -76,8 +72,8 @@
 <script lang="ts">
 import { ref } from 'vue';
 import { BeaverLayout, BeaverDialog } from '@/component';
-import { showToast } from '@/component/toast';
-import { useInitStore } from '@/pinia/init/init';
+import { showToast } from '@/component/ui/toast/index';
+import { useAppStore } from '@/pinia/app/app';
 
 export default {
   name: 'Setting',
@@ -88,7 +84,7 @@ export default {
   setup() {
     const showDialog = ref(false);
     const showClearDialog = ref(false);
-    const initStore = useInitStore();
+    const appStore = useAppStore();
 
     const goBack = () => uni.navigateBack();
 
@@ -97,7 +93,6 @@ export default {
         1: '/pages/setting/accountSecurity/accountSecurity',
         2: '/pages/setting/privacy/privacy',
         3: '/pages/setting/agreement/agreement',
-        4: '/pages/setting/update/update',
         6: '/pages/setting/openSource/openSource',
       };
       const url = routes[id];
@@ -106,7 +101,7 @@ export default {
 
     const handleLogout = async () => {
       showDialog.value = false;
-      await initStore.logoutCleanup();
+      await appStore.logout();
       showToast('已退出登录', 2000, 'success');
       uni.reLaunch({ url: '/pages/auth/login/login' });
     };
@@ -114,7 +109,7 @@ export default {
     const handleClearData = async () => {
       showClearDialog.value = false;
       try {
-        await initStore.clearLocalData();
+        await appStore.clearLocalData();
         showToast('本地数据已清空', 2000, 'success');
       } catch {
         showToast('清理失败', 2000, 'none');

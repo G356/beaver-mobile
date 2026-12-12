@@ -415,4 +415,5 @@ export interface IGroupInfoRes {
    * @description: 会话ID
    */
   conversationId: string;
+  inviteUrl?: string;
 }

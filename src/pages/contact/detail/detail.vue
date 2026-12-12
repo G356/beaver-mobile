@@ -116,13 +116,13 @@
 import { ref, computed } from 'vue';
 import { onLoad } from '@dcloudio/uni-app';
 import { updateRemarkNameApi } from '@/api/friend';
-import { DsStore } from '@/storage/dsStore';
-import BeaverLayout from '@/component/layout/layout.vue';
-import BeaverDialog from '@/component/dialog/index.vue';
-import BeaverImage from '@/component/image/image.vue';
+import { userService } from '@/core/database/services/user/user';
+import BeaverLayout from '@/component/ui/layout/layout.vue';
+import BeaverDialog from '@/component/ui/dialog/index.vue';
+import BeaverImage from '@/component/ui/image/image.vue';
 import PhotoCard from './components/photo-card.vue';
 import ActionBar from './components/action-bar.vue';
-import Logger from '@/logger/logger';
+import Logger from '@/utils/logger/logger';
 import { useFriendStore } from '@/pinia/friend/friend';
 
 export default {
@@ -223,7 +223,7 @@ export default {
 			try {
 				await friendStore.refreshFromServer()
 				const friend = friendStore.getFriendByUserId(userId)
-				const profile = DsStore.getUser(userId)
+				const profile = userService.get(userId)
 				userInfo.value = {
 					...userInfo.value,
 					userId,

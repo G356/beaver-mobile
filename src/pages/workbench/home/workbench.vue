@@ -44,13 +44,13 @@
 <script lang="ts">
 import { ref, computed, onMounted } from 'vue';
 import { BeaverHeader } from '@/component';
-import BeaverImage from '@/component/image/image.vue';
+import BeaverImage from '@/component/ui/image/image.vue';
 import { listWorkbenchAppsApi } from '@/api/workbench';
 import { resolveWorkbenchEntry, type IWorkbenchAppGroup, type IWorkbenchAppItem } from '@/types/api/workbench';
-import { showToast } from '@/component/toast';
+import { showToast } from '@/component/ui/toast/index';
 import { onShow } from '@dcloudio/uni-app';
-import { refreshTabBarBadges } from '@/utils/tabBarBadge';
-import { syncCustomTabBarSelected } from '@/utils/tabBarRoute';
+import { refreshTabBarBadges } from '@/app/tabBar/tabBarBadge';
+import { syncCustomTabBarSelected } from '@/app/tabBar/tabBarRoute';
 
 export default {
   name: 'WorkbenchTab',
@@ -97,18 +97,13 @@ export default {
         return;
       }
       if (app.openMode === 1) {
-        // #ifdef H5
-        window.open(entry);
-        // #endif
-        // #ifndef H5
         uni.navigateTo({
-          url: `/pages/workbench/webview/webview?url=${encodeURIComponent(entry)}&title=${encodeURIComponent(app.name)}`,
+          url: `/pages/common/webview/webview?url=${encodeURIComponent(entry)}&title=${encodeURIComponent(app.name)}`,
         });
-        // #endif
         return;
       }
       uni.navigateTo({
-        url: `/pages/workbench/webview/webview?url=${encodeURIComponent(entry)}&title=${encodeURIComponent(app.name)}`,
+        url: `/pages/common/webview/webview?url=${encodeURIComponent(entry)}&title=${encodeURIComponent(app.name)}`,
       });
     };
 

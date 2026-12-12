@@ -29,8 +29,8 @@
 
 <script lang="ts">
 import { computed, onMounted } from 'vue'
-import BeaverLayout from '@/component/layout/layout.vue'
-import BeaverImage from '@/component/image/image.vue'
+import BeaverLayout from '@/component/ui/layout/layout.vue'
+import BeaverImage from '@/component/ui/image/image.vue'
 import { useFriendStore } from '@/pinia/friend/friend'
 
 export default {

@@ -48,7 +48,7 @@
 <script lang="ts">
 import { ref } from 'vue';
 import { applyAddFriendApi } from '@/api/friend';
-import BeaverDialog from '@/component/dialog/index.vue';
+import BeaverDialog from '@/component/ui/dialog/index.vue';
 
 export default {
 	name: 'ActionBar',

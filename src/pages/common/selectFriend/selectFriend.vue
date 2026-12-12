@@ -23,11 +23,11 @@
 <script lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
-import BeaverLayout from '@/component/layout/layout.vue'
-import BeaverImage from '@/component/image/image.vue'
+import BeaverLayout from '@/component/ui/layout/layout.vue'
+import BeaverImage from '@/component/ui/image/image.vue'
 import { useFriendStore } from '@/pinia/friend/friend'
 import type { IFriendInfo } from '@/types/ajax/friend'
-import { showToast } from '@/component/toast'
+import { showToast } from '@/component/ui/toast/index'
 
 export default {
   name: 'SelectFriend',

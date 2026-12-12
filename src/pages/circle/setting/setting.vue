@@ -14,9 +14,9 @@
         <text v-if="detail.description" class="desc">{{ detail.description }}</text>
       </view>
 
-      <view v-if="detail.inviteUrl" class="card row" @click="copyInvite">
-        <text>复制邀请链接</text>
-        <text class="hint">分享加入圈子</text>
+      <view v-if="detail.inviteUrl" class="card row" @click="shareCircle">
+        <text>分享圈子</text>
+        <text class="hint">名片 / 链接 / 二维码</text>
       </view>
 
       <view v-if="canManage" class="card row" @click="addMembers">
@@ -51,8 +51,8 @@
 <script lang="ts">
 import { ref, computed } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
-import BeaverLayout from '@/component/layout/layout.vue'
-import BeaverImage from '@/component/image/image.vue'
+import BeaverLayout from '@/component/ui/layout/layout.vue'
+import BeaverImage from '@/component/ui/image/image.vue'
 import {
   deleteCircleApi,
   getCircleDetailApi,
@@ -62,7 +62,8 @@ import {
   removeCircleMembersApi,
 } from '@/api/circle'
 import type { ICircleMemberItem, IGetCircleDetailRes } from '@/types/api/circle'
-import { showToast } from '@/component/toast'
+import { showToast } from '@/component/ui/toast/index'
+import { openCircleShare } from '@/utils/invite/shareNavigation'
 
 export default {
   name: 'CircleSetting',
@@ -100,15 +101,18 @@ export default {
       void load()
     })
 
-    const copyInvite = () => {
-      const url = detail.value?.inviteUrl?.trim()
-      if (!url) {
+    const shareCircle = () => {
+      const d = detail.value
+      const url = d?.inviteUrl?.trim()
+      if (!url || !d) {
         showToast('暂无邀请链接')
         return
       }
-      uni.setClipboardData({
-        data: url,
-        success: () => showToast('已复制'),
+      openCircleShare({
+        circleId: circleId.value,
+        circleName: d.name || '圈子',
+        inviteUrl: url,
+        avatar: d.avatar,
       })
     }
 
@@ -162,7 +166,7 @@ export default {
       error,
       isOwner,
       canManage,
-      copyInvite,
+      shareCircle,
       removeMember,
       addMembers,
       confirmLeave,

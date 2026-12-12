@@ -13,7 +13,7 @@
 </template>
 
 <script lang="ts">
-import BeaverLayout from '@/component/layout/layout.vue';
+import BeaverLayout from '@/component/ui/layout/layout.vue';
 
 const repos = [
   { name: 'beaver-server', desc: '后端微服务核心仓', url: 'https://github.com/beaver-im/beaver-server' },
@@ -31,14 +31,9 @@ export default {
     const licenseUrl = 'https://beaver-im.github.io/beaver-docs/community/license.html';
     const goBack = () => uni.navigateBack();
     const openLink = (url: string) => {
-      // #ifdef H5
-      window.open(url);
-      // #endif
-      // #ifndef H5
       uni.navigateTo({
-        url: `/pages/workbench/webview/webview?ur=${url}&title=${'链接'}`,
+        url: `/pages/common/webview/webview?url=${encodeURIComponent(url)}&title=${encodeURIComponent('链接')}`,
       });
-      // #endif
     };
     return { repos, licenseUrl, goBack, openLink };
   },

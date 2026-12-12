@@ -88,9 +88,9 @@
 
 <script lang="ts">
 import { ref, computed } from 'vue';
-import BeaverLayout from '@/component/layout/layout.vue';
-import Logger from '@/logger/logger';
-import { showToast } from '@/component/toast';
+import BeaverLayout from '@/component/ui/layout/layout.vue';
+import Logger from '@/utils/logger/logger';
+import { showToast } from '@/component/ui/toast/index';
 
 interface UploadedImage {
   fileName: string;

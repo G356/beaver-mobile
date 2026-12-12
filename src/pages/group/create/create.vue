@@ -96,13 +96,12 @@
 
 <script lang="ts">
 import { ref, computed, onMounted } from 'vue';
-import BeaverLayout from '@/component/layout/layout.vue';
+import BeaverLayout from '@/component/ui/layout/layout.vue';
 import { useFriendStore } from '@/pinia/friend/friend';
 import { createGroupApi } from '@/api/group';
-import { useGroupStore } from '@/pinia/group/group';
-import { buildGroupConversationId } from '@/utils/groupId';
-import BeaverImage from '@/component/image/image.vue';
-import Logger from '@/logger/logger';
+import { buildGroupConversationId } from '@/core/business/group/group';
+import BeaverImage from '@/component/ui/image/image.vue';
+import Logger from '@/utils/logger/logger';
 
 interface CreateGroupResponse {
   code: number;
@@ -119,7 +118,6 @@ export default {
   },
   setup() {
     const friendStore = useFriendStore();
-    const groupStore = useGroupStore();
     
     // 状态管理
     const searchQuery = ref('');
@@ -217,7 +215,7 @@ export default {
         }) as CreateGroupResponse;
 
         if (res.code === 0 && res.result?.groupId) {
-          await groupStore.refreshFromServer();
+          uni.showToast({ title: '群组创建成功', icon: 'none' });
           uni.navigateTo({
             url: `/pages/chat/detail/detail?id=${buildGroupConversationId(res.result.groupId)}`,
             animationType: 'slide-in-right',

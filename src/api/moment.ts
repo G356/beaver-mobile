@@ -18,7 +18,7 @@
  */
 
 import { request } from '@/utils/request/request'
-import { getBaseUrl } from '@/common/config/env'
+import { baseUrl } from '@/env.json'
 import type {
   IAddCommentReq,
   IAddCommentRes,
@@ -34,7 +34,7 @@ import type {
   IMomentCommentListRes,
 } from '@/types/ajax/moment'
 
-const base = () => getBaseUrl()
+const base = () => baseUrl
 const social = (path: string) => `${base()}/beaver-social/api/social/${path}`
 
 const mapCreateBody = (data: ICreateMomentReq) => ({

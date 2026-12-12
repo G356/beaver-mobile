@@ -18,7 +18,7 @@
  */
 
 import { request } from '@/utils/request/request'
-import { getBaseUrl } from '@/common/config/env'
+import { baseUrl } from '@/env.json'
 import type {
   IAddEmojiReq,
   IAddEmojiRes,
@@ -36,7 +36,7 @@ import type {
   IGetUserFavoritePackagesRes,
 } from '@/types/ajax/emoji'
 
-const asset = (path: string) => `${getBaseUrl()}/beaver/api/asset/emoji/v1/${path}`
+const asset = (path: string) => `${baseUrl}/beaver/api/asset/emoji/v1/${path}`
 
 export const addEmojiApi = (data: IAddEmojiReq) =>
   request<IAddEmojiRes>({

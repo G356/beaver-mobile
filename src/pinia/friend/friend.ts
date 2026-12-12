@@ -1,13 +1,14 @@
 import { defineStore } from 'pinia'
 import type { IFriendInfo } from '@/types/ajax/friend'
-import { DsStore } from '@/storage/dsStore'
-import { friendBusiness } from '@/core/business/friendBusiness'
+import { friendService } from '@/core/database/services/friend/friend'
+import { friendVerifyService } from '@/core/database/services/friend/friendVerify'
+import { friendBusiness } from '@/core/business/friend/friend'
 import { syncManager } from '@/core/datasync/manager'
-import { preloadFiles } from '@/utils/mediaCache/file'
-import { StorageUtil } from '@/shared/utils/storageUtil'
-import { parsePrivatePeerId } from '@/utils/conversation'
+import { preloadFiles } from '@/utils/file/cache'
+import { StorageUtil } from '@/utils/storage/storageUtil'
+import { parsePrivatePeerId } from '@/core/business/chat/conversation'
 
-export const useFriendStore = defineStore('friendStore', {
+export const useFriendStore = defineStore('useFriendStore', {
   state: (): { friendList: IFriendInfo[] } => ({
     friendList: [],
   }),
@@ -21,7 +22,7 @@ export const useFriendStore = defineStore('friendStore', {
 
     pendingVerifyUnread: () => {
       const selfId = StorageUtil.getString('userId')
-      return DsStore.getFriendVerifies().filter(
+      return friendVerifyService.list().filter(
         v => v.revUserId === selfId && v.status === 0,
       ).length
     },
@@ -50,7 +51,7 @@ export const useFriendStore = defineStore('friendStore', {
 
     loadFromLocal() {
       friendBusiness.refreshFriendsCache()
-      this.friendList = DsStore.getFriends()
+      this.friendList = friendService.listUi()
     },
 
     async refreshFromServer() {

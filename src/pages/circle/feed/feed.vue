@@ -73,8 +73,8 @@
 <script lang="ts">
 import { ref, computed } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
-import BeaverLayout from '@/component/layout/layout.vue'
-import BeaverImage from '@/component/image/image.vue'
+import BeaverLayout from '@/component/ui/layout/layout.vue'
+import BeaverImage from '@/component/ui/image/image.vue'
 import { getPostListApi, likePostApi } from '@/api/circle'
 import type { ICirclePostItem } from '@/types/api/circle'
 

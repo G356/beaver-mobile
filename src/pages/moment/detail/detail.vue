@@ -40,8 +40,8 @@
 <script lang="ts">
 import { ref, computed } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
-import BeaverLayout from '@/component/layout/layout.vue'
-import BeaverImage from '@/component/image/image.vue'
+import BeaverLayout from '@/component/ui/layout/layout.vue'
+import BeaverImage from '@/component/ui/image/image.vue'
 import {
   addMomentCommentApi,
   getMomentCommentsApi,
@@ -51,7 +51,7 @@ import {
 import type { IMomentCommentModel, IMomentModel } from '@/types/ajax/moment'
 import { useUserStore } from '@/pinia/user/user'
 import { formatTime } from '@/utils/time/time'
-import { showToast } from '@/component/toast'
+import { showToast } from '@/component/ui/toast/index'
 
 export default {
   name: 'MomentDetail',

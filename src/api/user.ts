@@ -18,11 +18,11 @@
  */
 
 import { request } from '@/utils/request/request'
-import { getBaseUrl } from '@/common/config/env'
+import { baseUrl } from '@/env.json'
 import type { IUpdateInfoReq, IUpdateEmailReq } from '@/types/ajax/user'
 import type { IUserSyncReq, IUserSyncRes } from '@/types/api/user'
 
-const base = () => getBaseUrl()
+const base = () => baseUrl
 
 export const userSyncApi = (data: IUserSyncReq) =>
   request<IUserSyncRes>({

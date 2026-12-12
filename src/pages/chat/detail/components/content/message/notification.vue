@@ -8,7 +8,7 @@
 
 <script lang="ts">
 import { computed } from 'vue'
-import { formatChatNotificationText } from '@/utils/chatNotificationText'
+import { formatChatNotificationText } from '@/core/business/chat/chatNotificationText'
 
 export default {
   name: 'ChatMessageNotification',

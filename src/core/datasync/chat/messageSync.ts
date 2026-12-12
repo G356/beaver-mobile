@@ -19,9 +19,12 @@
 
 import { datasyncGetSyncChatMessagesApi } from '@/api/datasync'
 import { chatSyncApi } from '@/api/chat'
-import { DsStore } from '@/storage/dsStore'
-import { messageBusiness } from '@/core/business/messageBusiness'
-import { StorageUtil } from '@/shared/utils/storageUtil'
+import { datasyncService } from '@/core/database/services/datasync/datasync'
+import { chatSyncStatusService } from '@/core/database/services/chat/syncStatus'
+import { chatConversationService } from '@/core/database/services/chat/conversation'
+import { chatMessageService } from '@/core/database/services/chat/message'
+import { messageBusiness } from '@/core/business/chat/message'
+import { StorageUtil } from '@/utils/storage/storageUtil'
 
 export const messageSync = {
   async checkAndSync(): Promise<void> {
@@ -29,7 +32,7 @@ export const messageSync = {
     if (!userId) {
       return
     }
-    const localCursor = DsStore.getCursor('chat_messages')
+    const localCursor = datasyncService.get('chat_messages')
     const lastSyncVersion = localCursor?.version ?? 0
     const res = await datasyncGetSyncChatMessagesApi({ since: lastSyncVersion })
     if (res.code !== 0 || !res.result) {
@@ -44,7 +47,7 @@ export const messageSync = {
     }
     const tasks: Array<{ conversationId: string; serverSeq: number }> = []
     serverMap.forEach((serverSeq, conversationId) => {
-      const localSeq = DsStore.getSyncStatus('message', conversationId)?.seq ?? 0
+      const localSeq = chatSyncStatusService.get('message', conversationId)?.seq ?? 0
       if (serverSeq > localSeq) {
         tasks.push({ conversationId, serverSeq })
       }
@@ -52,11 +55,11 @@ export const messageSync = {
     for (const task of tasks) {
       await this.syncConversationMessages(task.conversationId, task.serverSeq)
     }
-    DsStore.upsertCursor('chat_messages', -1, res.result.serverTimestamp)
+    datasyncService.upsert('chat_messages', -1, res.result.serverTimestamp)
   },
 
   async syncConversationMessages(conversationId: string, toSeq: number): Promise<void> {
-    const localSeq = DsStore.getSyncStatus('message', conversationId)?.seq ?? 0
+    const localSeq = chatSyncStatusService.get('message', conversationId)?.seq ?? 0
     let currentSeq = localSeq + 1
     while (currentSeq <= toSeq) {
       const chunkEnd = Math.min(currentSeq + 99, toSeq)
@@ -72,13 +75,13 @@ export const messageSync = {
       messageBusiness.applySyncedMessages(res.result.messages)
       currentSeq = chunkEnd + 1
     }
-    DsStore.upsertSyncStatus('message', conversationId, { seq: toSeq })
+    chatSyncStatusService.upsert('message', conversationId, { seq: toSeq })
   },
 
   async openConversation(conversationId: string): Promise<void> {
-    const conv = DsStore.getConversations().find(c => c.conversationId === conversationId)
+    const conv = chatConversationService.list().find(c => c.conversationId === conversationId)
     const toSeq = conv?.maxSeq ?? 0
-    const localSeq = DsStore.getSyncStatus('message', conversationId)?.seq ?? 0
+    const localSeq = chatSyncStatusService.get('message', conversationId)?.seq ?? 0
     if (toSeq > localSeq) {
       await this.syncConversationMessages(conversationId, toSeq)
     }
@@ -89,7 +92,7 @@ export const messageSync = {
     conversationId: string,
     pageSize = 50,
   ): Promise<{ loaded: number; hasMore: boolean }> {
-    const local = DsStore.getMessages(conversationId)
+    const local = chatMessageService.list(conversationId)
     if (!local.length) {
       return { loaded: 0, hasMore: false }
     }

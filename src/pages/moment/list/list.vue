@@ -117,9 +117,9 @@ import { useUserStore } from '@/pinia/user/user';
 import { useNotificationStore } from '@/pinia/notification/notification';
 import { likeMomentApi } from '@/api/moment';
 import { formatTime } from '@/utils/time/time';
-import Logger from '@/logger/logger';
-import BeaverImage from '@/component/image/image.vue';
-import BeaverLayout from '@/component/layout/layout.vue';
+import Logger from '@/utils/logger/logger';
+import BeaverImage from '@/component/ui/image/image.vue';
+import BeaverLayout from '@/component/ui/layout/layout.vue';
 import { previewOnlineFileApi } from '@/api/file';
 import type { IMomentModel } from '@/types/ajax/moment';
 

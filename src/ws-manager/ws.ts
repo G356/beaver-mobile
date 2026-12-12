@@ -1,7 +1,8 @@
-import { getLocal } from "@/utils/local";
-import { getWsUrl } from '@/common/config/env'
+import { StorageUtil } from '@/utils/storage/storageUtil';
+import { ws } from '@/env.json'
 import type { IWsMessage } from '@/types/ws/command';
-import Logger from '@/logger/logger';
+import Logger from '@/utils/logger/logger';
+import { buildWsConnectQuery, getCommonHeader } from '@/common/config/header';
 
 /**
  * @description: WebSocket配置选项
@@ -21,6 +22,7 @@ type WsStatus = 'connecting' | 'connected' | 'closed' | 'error';
  * @description: WebSocket事件回调
  */
 interface WsEventCallbacks {
+  onConnecting?: () => void;
   onMessage?: (message: IWsMessage) => void;
   onConnect?: () => void;
   onDisconnect?: () => void;
@@ -111,20 +113,28 @@ class WsManager {
       return;
     }
 
-    const token = getLocal('token');
-    if (!token) {
+    const token = StorageUtil.getString('token');
+    const userId = StorageUtil.getString('userId');
+    if (!token || !userId) {
       console.error('未登录，无法连接 WebSocket');
       throw new Error('No token available');
     }
 
+    const header = await getCommonHeader();
+    const query = await buildWsConnectQuery(token, userId);
+
     this.status = 'connecting';
     this.isClose = false;
     this.isManualClose = false;
+    if (this.eventCallbacks.onConnecting) {
+      this.eventCallbacks.onConnecting();
+    }
 
     return new Promise((resolve, reject) => {
       try {
         uni.connectSocket({
-          url: `${getWsUrl()}?token=${encodeURIComponent(token)}`,
+          url: `${ws}?${query}`,
+          header,
           method: 'GET',
           success: () => {
             console.log('WebSocket 连接请求成功');

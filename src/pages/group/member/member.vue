@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <BeaverLayout :title="pageTitle" :show-back="true" :show-background="true" :background-type="'gradient'"
     :background-height="120" :after-height="160" @back="goBack">
     <!-- 搜索框 -->
@@ -83,32 +83,32 @@
 
 <script lang="ts">
 import { ref, computed } from 'vue';
-import { useGroupStore } from '@/pinia/group/group';
+import { useGroupMemberStore } from '@/pinia/group/groupMember';
 import { useUserStore } from '@/pinia/user/user';
 import { useFriendStore } from '@/pinia/friend/friend';
 import { onLoad } from '@dcloudio/uni-app';
 import { addGroupMemberApi, removeGroupMemberApi } from '@/api/group';
-import { resolveGroupId } from '@/utils/groupId';
+import { resolveGroupId } from '@/core/business/group/group';
 import type { IGroupMember } from '@/types/ajax/group';
 import type { IFriendInfo } from '@/types/ajax/friend';
-import BeaverLayout from '@/component/layout/layout.vue';
-import ContactItem from './components/ContactItem.vue';
-import EmptyState from './components/EmptyState.vue';
-import { showToast } from '@/component/toast';
+import BeaverLayout from '@/component/ui/layout/layout.vue';
+import contactItem from './components/contactItem.vue';
+import emptyState from './components/emptyState.vue';
+import { showToast } from '@/component/ui/toast/index';
 
 export default {
   name: 'GroupMember',
   components: {
     BeaverLayout,
-    ContactItem,
-    EmptyState
+    contactItem,
+    emptyState,
   },
   setup() {
     const mode = ref<'add' | 'remove' | 'view'>('view');
     const searchText = ref('');
     const selectedContacts = ref<IFriendInfo[]>([]);
     const selectedMembers = ref<IGroupMember[]>([]);
-    const groupStore = useGroupStore();
+    const groupMemberStore = useGroupMemberStore();
     const userStore = useUserStore();
     const friendStore = useFriendStore();
     const groupId = ref('');
@@ -116,7 +116,7 @@ export default {
     // 获取群成员数据
     const getGroupsMembers = async () => {
       try {
-        const result = await groupStore.fetchGroupMembers(groupId.value);
+        const result = await groupMemberStore.fetchGroupMembers(groupId.value);
         if (result.code === 0) {
           // 数据已通过store管理
         }
@@ -144,7 +144,7 @@ export default {
 
     // 群主信息
     const groupOwner = computed(() => {
-      const currentGroup = groupStore.getMembersByGroupId(groupId.value);
+      const currentGroup = groupMemberStore.getMembersByGroupId(groupId.value);
       if (!currentGroup) return {
         userId: userStore.userInfo.userId,
         nickName: userStore.userInfo.nickName,
@@ -171,7 +171,7 @@ export default {
 
     // 群成员列表
     const groupMembers = computed(() => {
-      const currentGroup = groupStore.getMembersByGroupId(groupId.value);
+      const currentGroup = groupMemberStore.getMembersByGroupId(groupId.value);
       if (!currentGroup) return [];
       return currentGroup.filter(member => member.userId !== userStore.userInfo.userId);
     });
@@ -243,7 +243,7 @@ export default {
       if (result.code === 0) {
         showToast('添加成功', 2000, 'success');
         // 强制更新群成员列表
-        await groupStore.fetchGroupMembers(groupId.value);
+        await groupMemberStore.fetchGroupMembers(groupId.value);
         goBack();
       } else {
         showToast(result.msg || '添加失败');
@@ -265,7 +265,7 @@ export default {
         }
         showToast('移除成功', 2000, 'success');
         // 强制更新群成员列表
-        await groupStore.fetchGroupMembers(groupId.value);
+        await groupMemberStore.fetchGroupMembers(groupId.value);
         goBack();
       } catch (error) {
         showToast('移除失败');

@@ -18,37 +18,49 @@
  */
 
 import { request } from '@/utils/request/request'
-import { getBaseUrl } from '@/common/config/env'
+import { baseUrl } from '@/env.json'
 import type {
   IListAgentConversationsRes,
   IListAgentMessagesRes,
+  IListAgentModelsRes,
+  IListAgentTopicsRes,
   ISendAgentMessageReq,
   ISendAgentMessageRes,
 } from '@/types/api/agent'
 
-const ai = (path: string) => `${getBaseUrl()}/beaver-ai/api/agent/${path}`
+const base = () => baseUrl
 
 export const listAgentConversationsApi = () =>
   request<IListAgentConversationsRes>({
     method: 'POST',
     data: { since: 0, limit: 100 },
-    url: ai('sync/v1/list_conversations'),
+    url: `${base()}/beaver-ai/api/agent/sync/v1/list_conversations`,
   })
 
 export const listAgentMessagesApi = (topicId: string) =>
   request<IListAgentMessagesRes>({
     method: 'POST',
     data: { topicId, limit: 100 },
-    url: ai('message/v1/list_messages'),
+    url: `${base()}/beaver-ai/api/agent/message/v1/list_messages`,
   })
 
 export const sendAgentMessageApi = (data: ISendAgentMessageReq) =>
   request<ISendAgentMessageRes>({
     method: 'POST',
-    data: {
-      module: 'workspace',
-      parts: data.parts,
-      ...data,
-    },
-    url: ai('message/v1/send_message'),
+    data,
+    url: `${base()}/beaver-ai/api/agent/message/v1/send_message`,
+  })
+
+export const listAgentModelsApi = () =>
+  request<IListAgentModelsRes>({
+    method: 'POST',
+    data: {},
+    url: `${base()}/beaver-ai/api/agent/model/v1/list_models`,
+  })
+
+export const listAgentTopicsApi = (conversationId: string) =>
+  request<IListAgentTopicsRes>({
+    method: 'POST',
+    data: { conversationId },
+    url: `${base()}/beaver-ai/api/agent/sync/v1/list_topics`,
   })

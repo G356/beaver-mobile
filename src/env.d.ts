@@ -12,14 +12,8 @@ declare module '@/env.json' {
   const env: {
     baseUrl: string
     ws: string
-    updateId: string
-    trackId: string
-    loggerId: string
   }
   export default env
   export const baseUrl: string
   export const ws: string
-  export const updateId: string
-  export const trackId: string
-  export const loggerId: string
 }

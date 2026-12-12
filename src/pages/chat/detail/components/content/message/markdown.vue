@@ -1,13 +1,13 @@
 <template>
   <view class="bubble markdown-bubble" @longpress="$emit('longpress', $event)">
     <text v-if="title" class="md-title">{{ title }}</text>
-    <rich-text :nodes="bodyNodes" class="md-body" />
+    <rich-text v-if="bodyNodes" :nodes="bodyNodes" class="md-body" />
   </view>
 </template>
 
 <script lang="ts">
 import { computed } from 'vue'
-import { buildMarkdownRichHtml } from './richText'
+import { renderMarkdownHtml } from './richText'
 
 export default {
   name: 'ChatMessageMarkdown',
@@ -19,7 +19,7 @@ export default {
   setup(props) {
     const title = computed(() => String(props.markdownMsg?.title || ''))
     const content = computed(() => String(props.markdownMsg?.content || ''))
-    const bodyNodes = computed(() => buildMarkdownRichHtml(content.value))
+    const bodyNodes = computed(() => renderMarkdownHtml(content.value, props.isSelf))
     return { title, bodyNodes }
   },
 }
@@ -44,7 +44,6 @@ export default {
   display: block;
   font-size: 28rpx;
   line-height: 1.55;
-  white-space: pre-wrap;
   word-break: break-word;
 }
 </style>

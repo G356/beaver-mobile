@@ -18,7 +18,7 @@
  */
 
 import { request } from '@/utils/request/request'
-import { getBaseUrl } from '@/common/config/env'
+import { baseUrl } from '@/env.json'
 import type {
   ICreateCircleCommentReq,
   ICreateCircleReq,
@@ -36,71 +36,71 @@ import type {
   IResolveCircleInviteRes,
 } from '@/types/api/circle'
 
-const social = (path: string) => `${getBaseUrl()}/beaver-social/api/social/${path}`
+const base = () => baseUrl
 
 export const getMyCircleListApi = (page = 1, limit = 50) =>
   request<IGetMyCircleListRes>({
     method: 'GET',
-    url: `${social('circle/v1/mine')}?page=${page}&limit=${limit}`,
+    url: `${base()}/beaver-social/api/social/circle/v1/mine?page=${page}&limit=${limit}`,
   })
 
 export const createCircleApi = (data: ICreateCircleReq) =>
   request<ICreateCircleRes>({
     method: 'POST',
     data,
-    url: social('circle/v1/create'),
+    url: `${base()}/beaver-social/api/social/circle/v1/create`,
   })
 
 export const getCircleDetailApi = (circleId: string) =>
   request<IGetCircleDetailRes>({
     method: 'GET',
-    url: `${social('circle/v1/detail')}?circleId=${encodeURIComponent(circleId)}`,
+    url: `${base()}/beaver-social/api/social/circle/v1/detail?circleId=${encodeURIComponent(circleId)}`,
   })
 
 export const joinCircleApi = (data: IJoinCircleReq) =>
   request<IJoinCircleRes>({
     method: 'POST',
     data,
-    url: social('circle/v1/join'),
+    url: `${base()}/beaver-social/api/social/circle/v1/join`,
   })
 
 export const resolveCircleInviteApi = (code: string) =>
   request<IResolveCircleInviteRes>({
     method: 'GET',
-    url: `${social('circle/v1/invite_code')}?code=${encodeURIComponent(code)}`,
+    url: `${base()}/beaver-social/api/social/circle/v1/invite_code?code=${encodeURIComponent(code)}`,
   })
 
 export const getPostListApi = (circleId: string, page: number, limit: number) =>
   request<IGetPostListRes>({
     method: 'GET',
-    url: `${social('post/v1/list')}?circleId=${encodeURIComponent(circleId)}&page=${page}&limit=${limit}`,
+    url: `${base()}/beaver-social/api/social/post/v1/list?circleId=${encodeURIComponent(circleId)}&page=${page}&limit=${limit}`,
   })
 
 export const getPostDetailApi = (postId: string) =>
   request<IGetPostDetailRes>({
     method: 'GET',
-    url: `${social('post/v1/detail')}?postId=${encodeURIComponent(postId)}`,
+    url: `${base()}/beaver-social/api/social/post/v1/detail?postId=${encodeURIComponent(postId)}`,
   })
 
 export const createPostApi = (data: ICreatePostReq) =>
   request<ICreatePostRes>({
     method: 'POST',
     data,
-    url: social('post/v1/create'),
+    url: `${base()}/beaver-social/api/social/post/v1/create`,
   })
 
 export const likePostApi = (postId: string, status: boolean) =>
   request<Record<string, never>>({
     method: 'POST',
     data: { postId, status },
-    url: social('post/v1/like'),
+    url: `${base()}/beaver-social/api/social/post/v1/like`,
   })
 
 export const createCircleCommentApi = (data: ICreateCircleCommentReq) =>
   request<{ commentId: string }>({
     method: 'POST',
     data,
-    url: social('comment/v1/create'),
+    url: `${base()}/beaver-social/api/social/comment/v1/create`,
   })
 
 export const getCircleCommentListApi = (
@@ -108,54 +108,49 @@ export const getCircleCommentListApi = (
   page: number,
   limit: number,
   parentId?: string,
-) => {
-  const q = new URLSearchParams({
-    postId,
-    page: String(page),
-    limit: String(limit),
-  })
-  if (parentId) q.set('parentId', parentId)
-  return request<IGetCircleCommentListRes>({
+) =>
+  request<IGetCircleCommentListRes>({
     method: 'GET',
-    url: `${social('comment/v1/list')}?${q.toString()}`,
+    url: parentId
+      ? `${base()}/beaver-social/api/social/comment/v1/list?postId=${encodeURIComponent(postId)}&page=${page}&limit=${limit}&parentId=${encodeURIComponent(parentId)}`
+      : `${base()}/beaver-social/api/social/comment/v1/list?postId=${encodeURIComponent(postId)}&page=${page}&limit=${limit}`,
   })
-}
 
 export const getCircleMembersApi = (circleId: string, page = 1, limit = 100) =>
   request<IGetCircleMembersRes>({
     method: 'GET',
-    url: `${social('circle/v1/members')}?circleId=${encodeURIComponent(circleId)}&page=${page}&limit=${limit}`,
+    url: `${base()}/beaver-social/api/social/circle/v1/members?circleId=${encodeURIComponent(circleId)}&page=${page}&limit=${limit}`,
   })
 
 export const quitCircleApi = (circleId: string) =>
   request<Record<string, never>>({
     method: 'POST',
     data: { circleId },
-    url: social('circle/v1/quit'),
+    url: `${base()}/beaver-social/api/social/circle/v1/quit`,
   })
 
 export const deleteCircleApi = (circleId: string) =>
   request<Record<string, never>>({
     method: 'GET',
-    url: `${social('circle/v1/delete')}?circleId=${encodeURIComponent(circleId)}`,
+    url: `${base()}/beaver-social/api/social/circle/v1/delete?circleId=${encodeURIComponent(circleId)}`,
   })
 
 export const removeCircleMembersApi = (circleId: string, userIds: string[]) =>
   request<Record<string, never>>({
     method: 'POST',
     data: { circleId, userIds },
-    url: social('circle/v1/member_remove'),
+    url: `${base()}/beaver-social/api/social/circle/v1/member_remove`,
   })
 
 export const inviteCircleMembersApi = (circleId: string, userIds: string[]) =>
   request<Record<string, never>>({
     method: 'POST',
     data: { circleId, userIds },
-    url: social('circle/v1/invite'),
+    url: `${base()}/beaver-social/api/social/circle/v1/invite`,
   })
 
 export const deleteCircleCommentApi = (commentId: string) =>
   request<Record<string, never>>({
     method: 'GET',
-    url: `${social('comment/v1/delete')}?commentId=${encodeURIComponent(commentId)}`,
+    url: `${base()}/beaver-social/api/social/comment/v1/delete?commentId=${encodeURIComponent(commentId)}`,
   })

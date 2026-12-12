@@ -18,7 +18,7 @@
  */
 
 import { defineStore } from 'pinia'
-import { DsStore } from '@/storage/dsStore'
+import { chatMessageMediaService } from '@/core/database/services/chat/messageMedia'
 import { markMessageMediaApi } from '@/api/chat'
 
 export const useMessageMediaStore = defineStore('messageMediaStore', {
@@ -41,7 +41,7 @@ export const useMessageMediaStore = defineStore('messageMediaStore', {
     },
 
     loadFromLocal() {
-      this.playedMessageIds = DsStore.getMessageMediaIds()
+      this.playedMessageIds = chatMessageMediaService.listMessageIds()
       this.hydrated = true
     },
 
@@ -57,7 +57,7 @@ export const useMessageMediaStore = defineStore('messageMediaStore', {
     mark(messageId: string, localOnly = false) {
       if (!messageId || this.isPlayed(messageId)) return
       this.playedMessageIds = [...this.playedMessageIds, messageId]
-      DsStore.addMessageMediaIds([messageId])
+      chatMessageMediaService.addMessageIds([messageId])
       if (!localOnly && !messageId.startsWith('voice-url:')) {
         void markMessageMediaApi({ messageIds: [messageId] })
       }

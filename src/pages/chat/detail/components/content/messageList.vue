@@ -61,7 +61,7 @@ function rowMsgType(item: IMessage) {
 }
 
 export default {
-  name: 'ChatMessageList',
+  name: 'messageList',
   components: { messageItem, notificationMessage, recalledMessage },
   props: {
     messages: { type: Array as () => IMessage[], default: () => [] },

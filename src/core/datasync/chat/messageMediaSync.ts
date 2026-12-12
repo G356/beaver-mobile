@@ -18,14 +18,15 @@
  */
 
 import { datasyncGetSyncMessageMediasApi } from '@/api/datasync'
-import { DsStore } from '@/storage/dsStore'
+import { datasyncService } from '@/core/database/services/datasync/datasync'
+import { chatMessageMediaService } from '@/core/database/services/chat/messageMedia'
 import { useMessageMediaStore } from '@/pinia/messageMedia/messageMedia'
 
 const MODULE = 'chat_message_medias'
 
 export const messageMediaSync = {
   async checkAndSync(): Promise<void> {
-    const localCursor = DsStore.getCursor(MODULE)
+    const localCursor = datasyncService.get(MODULE)
     const since = localCursor?.updatedAt ?? 0
     const res = await datasyncGetSyncMessageMediasApi({ since })
     if (res.code !== 0 || !res.result) {
@@ -33,9 +34,9 @@ export const messageMediaSync = {
     }
     const ids = res.result.messageIds || []
     if (ids.length) {
-      DsStore.addMessageMediaIds(ids)
+      chatMessageMediaService.addMessageIds(ids)
       useMessageMediaStore().merge(ids)
     }
-    DsStore.upsertCursor(MODULE, -1, res.result.serverTimestamp)
+    datasyncService.upsert(MODULE, -1, res.result.serverTimestamp)
   },
 }

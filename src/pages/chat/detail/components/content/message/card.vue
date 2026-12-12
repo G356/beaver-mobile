@@ -1,24 +1,60 @@
 <template>
-  <view class="bubble card-bubble" @longpress="$emit('longpress', $event)" @click="onOpen">
-    <text class="card-type">{{ typeLabel }}</text>
-    <text class="card-id">{{ displayTitle }}</text>
-    <text v-if="expired" class="card-expired">已过期</text>
+  <view
+    class="bubble card-bubble"
+    :class="{ expired }"
+    @longpress="$emit('longpress', $event)"
+    @click="onOpen"
+  >
+    <view class="row">
+      <BeaverImage
+        v-if="avatar"
+        :file-name="avatar"
+        mode="aspectFill"
+        image-class="thumb"
+      />
+      <view v-else class="thumb placeholder" />
+      <view class="meta">
+        <text class="title">{{ loading ? '加载中...' : title }}</text>
+        <text class="sub">{{
+          expired ? '名片已过期' : subtitle || typeLabel
+        }}</text>
+      </view>
+    </view>
+    <view class="divider" />
+    <text class="foot">{{ typeLabel }}</text>
+    <cardPreviewDialog v-model="previewOpen" :card-msg="cardMsgTyped" />
   </view>
 </template>
 
 <script lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
+import BeaverImage from '@/component/ui/image/image.vue'
+import cardPreviewDialog from './cardPreviewDialog.vue'
+import type { ICardMsg } from '@/types/ajax/chat'
+import { getCircleDetailApi } from '@/api/circle'
+import { useGroupStore } from '@/pinia/group/group'
+import { userService } from '@/core/database/services/user/user'
+import { buildGroupConversationId, normalizeGroupId } from '@/core/business/group/group'
+import { showToast } from '@/component/ui/toast/index'
 
 export default {
   name: 'ChatMessageCard',
+  components: { BeaverImage, cardPreviewDialog },
   props: {
     cardMsg: { type: Object, default: () => ({}) },
     isSelf: { type: Boolean, default: false },
   },
   emits: ['longpress'],
   setup(props) {
+    const groupStore = useGroupStore()
+    const loading = ref(true)
+    const title = ref('名片')
+    const avatar = ref('')
+    const subtitle = ref('')
+    const previewOpen = ref(false)
+
+    const cardMsgTyped = computed(() => props.cardMsg as ICardMsg)
     const cardType = computed(() => Number(props.cardMsg?.cardType || 0))
-    const targetId = computed(() => String(props.cardMsg?.id || ''))
 
     const typeLabel = computed(() => {
       switch (cardType.value) {
@@ -33,63 +69,154 @@ export default {
       }
     })
 
-    const displayTitle = computed(() => targetId.value || typeLabel.value)
-
     const expired = computed(() => {
       const exp = Number(props.cardMsg?.expireAt || 0)
       if (exp <= 0) return false
       return Math.floor(Date.now() / 1000) >= exp
     })
 
-    const onOpen = () => {
-      if (expired.value) {
-        uni.showToast({ title: '名片已过期', icon: 'none' })
+    const load = async () => {
+      loading.value = true
+      title.value = typeLabel.value
+      avatar.value = ''
+      subtitle.value = ''
+      const id = String(props.cardMsg?.id || '')
+      const ct = cardType.value
+
+      if (ct === 1 && id) {
+        const user = userService.get(id)
+        title.value = user?.nickname || typeLabel.value
+        avatar.value = user?.fileName || ''
+        subtitle.value = '个人名片'
+        loading.value = false
         return
       }
-      const id = targetId.value
-      if (!id) return
-      switch (cardType.value) {
-        case 1:
-          uni.navigateTo({ url: `/pages/contact/detail/detail?id=${id}` })
-          break
-        case 2:
-          uni.navigateTo({ url: `/pages/group/detail/detail?id=${id}` })
-          break
-        case 3:
-          uni.navigateTo({ url: `/pages/circle/detail/detail?id=${id}` })
-          break
-        default:
-          break
+      if (ct === 2 && id) {
+        const conv = buildGroupConversationId(normalizeGroupId(id))
+        const g = groupStore.getGroupById(conv)
+        if (g?.title) {
+          title.value = g.title
+          avatar.value = g.avatar || ''
+          subtitle.value = '群名片'
+        } else {
+          subtitle.value = '群名片'
+        }
+        loading.value = false
+        return
       }
+      if (ct === 3 && id) {
+        const res = await getCircleDetailApi(id)
+        if (res.code === 0 && res.result) {
+          const d = res.result
+          title.value = d.name || typeLabel.value
+          avatar.value = d.avatar || ''
+          subtitle.value = d.description || `${d.memberCount} 位成员`
+        } else {
+          subtitle.value = '点击查看'
+        }
+        loading.value = false
+        return
+      }
+      loading.value = false
     }
 
-    return { typeLabel, displayTitle, expired, onOpen }
+    watch(
+      () => [props.cardMsg?.id, props.cardMsg?.cardType],
+      () => {
+        void load()
+      },
+      { immediate: true },
+    )
+
+    const onOpen = () => {
+      if (expired.value) {
+        showToast('名片已过期', 2000, 'none')
+        return
+      }
+      const id = String(props.cardMsg?.id || '')
+      const token = String(props.cardMsg?.inviteToken || '').trim()
+      if (!id && !token) {
+        showToast('名片信息不完整', 2000, 'none')
+        return
+      }
+      previewOpen.value = true
+    }
+
+    return {
+      loading,
+      title,
+      avatar,
+      subtitle,
+      typeLabel,
+      expired,
+      previewOpen,
+      cardMsgTyped,
+      onOpen,
+    }
   },
 }
 </script>
 
 <style lang="less" scoped>
 .card-bubble {
+  width: 440rpx;
+  max-width: 100%;
+  opacity: 1;
+
+  &.expired {
+    opacity: 0.55;
+  }
+}
+
+.row {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  min-width: 280rpx;
+  align-items: center;
+  gap: 20rpx;
 }
 
-.card-type {
-  font-size: 24rpx;
-  opacity: 0.7;
+.thumb {
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: 12rpx;
+  flex-shrink: 0;
+
+  &.placeholder {
+    background: rgba(0, 0, 0, 0.06);
+  }
 }
 
-.card-id {
-  margin-top: 8rpx;
+.meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
   font-size: 30rpx;
-  font-weight: 500;
+  font-weight: 600;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.card-expired {
+.sub {
   margin-top: 8rpx;
+  font-size: 24rpx;
+  opacity: 0.75;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.divider {
+  height: 1rpx;
+  background: rgba(0, 0, 0, 0.06);
+  margin: 20rpx 0 16rpx;
+}
+
+.foot {
   font-size: 22rpx;
-  color: #e17055;
+  opacity: 0.65;
 }
 </style>

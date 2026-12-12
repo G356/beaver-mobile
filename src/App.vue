@@ -3,68 +3,56 @@
 </template>
 
 <script lang="ts">
-import { onLaunch, onShow, onHide } from "@dcloudio/uni-app";
-import { getLocal } from './utils/local';
-import WsManager from '@/ws-manager/ws'
-import { useInitStore } from '@/pinia/init/init'
+import { onLaunch, onShow } from "@dcloudio/uni-app";
+import { StorageUtil } from '@/utils/storage/storageUtil';
 import { useThemeStore } from '@/pinia/theme/theme'
-import { track } from '@/logger/track'
-import { reportVersionApi } from '@/api/update'
-import Logger from '@/logger/logger'
-import incomingCallBanner from '@/components/incomingCallBanner.vue'
+import Logger from '@/utils/logger/logger'
+import incomingCallBanner from '@/component/call/incomingCallBanner.vue'
+import { initDeviceProfile } from '@/utils/device/deviceProfile'
+import { applyBeaverMobileUserAgent } from '@/utils/device/userAgent'
+import { runLoggedInBootstrap } from '@/app/loggedInBootstrap'
+import { syncManager } from '@/core/datasync/manager'
+import WsManager from '@/ws-manager/ws'
 
 export default {
   components: { incomingCallBanner },
 	setup() {
 		const logger = new Logger('应用启动');		
-		onLaunch( async () => {
+		onLaunch(() => {
 			console.log("App Launch");
-			
-			// 初始化主题
-			const themeStore = useThemeStore();
-			themeStore.initTheme();
-			
-			// 上报版本信息（仅在启动时调用一次）
-			try {
-				await reportVersionApi();
-				console.log('版本信息上报成功');
-			} catch (error: any) {
-				logger.error({
-					text: '版本信息上报失败',
-					data: {
-						error: error?.message || '未知错误'
-					}
-				});
-				console.error('版本信息上报失败:', error);
-			}
-			
-			// 追踪应用启动
-			track.view('APP_LAUNCH', {
-				timestamp: Date.now(),
-				hasToken: !!getLocal('token')
-			})
-			
-			const initStore = useInitStore();
-			
-			// 无论是否有token，都先测试认证接口是否可用
-			
-			if (!getLocal('token')) {				
-				uni.reLaunch({
-					url: '/pages/auth/login/login'
-				});
-				return
-			} else {
-				await initStore.getAuthentication();
+			void (async () => {
+				initDeviceProfile();
+				await applyBeaverMobileUserAgent();
 
-			}
-			
-			// 有token，初始化应用
-			await initStore.initApp()
+				const themeStore = useThemeStore();
+				themeStore.initTheme();
+
+				if (!StorageUtil.getString('token')) {
+					uni.reLaunch({
+						url: '/pages/auth/login/login'
+					});
+					return;
+				}
+
+				try {
+					await runLoggedInBootstrap();
+				} catch (e) {
+					logger.error({
+						text: '已登录启动失败',
+						data: { error: e instanceof Error ? e.message : String(e) },
+					});
+				}
+			})();
 		});
 
-
-		onHide(() => {
-
+		onShow(() => {
+			if (!StorageUtil.getString('token')) {
+				return;
+			}
+			if (!WsManager.isConnected) {
+				void WsManager.initSocket().catch(() => {});
+			}
+			void syncManager.autoSync({ isBackground: true });
 		});
 
 		return {
@@ -84,13 +72,11 @@ page {
 	color: #333;
 }
 
-/* 这个高度我们得手动去掉，否则纵向滚动做不了，它会撑开盒子高度导致两个滚动条 */
 :deep(.uni-app--showtabbar uni-page-wrapper::after) {
 	display: none !important;
 	height: 0 !important;
 }
 
-/* 隐藏滚动条 */
 ::-webkit-scrollbar {
 	display: none;
 	width: 0 !important;

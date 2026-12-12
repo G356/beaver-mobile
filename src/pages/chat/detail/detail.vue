@@ -4,7 +4,13 @@
 		<view class="gradient-top"></view>
 
 		<!-- 头部导航 -->
-		<HeaderComponent :title="getDisplayTitle()" :show-back="true" @back="goBack" mode="fixed">
+		<HeaderComponent
+			:title="displayTitle"
+			:show-back="true"
+			background="#ffffff"
+			@back="goBack"
+			mode="fixed"
+		>
 			<template #right>
 				<view v-if="multiSelectMode" class="header-cancel" @click="cancelMultiSelect">取消</view>
 				<view v-else class="header-button" @click="handleClickMore">
@@ -19,7 +25,7 @@
 
 		<!-- 底部输入区域 -->
 		<InputBar v-if="!multiSelectMode" :chatType="chatType" />
-		<multiSelectBar v-else />
+		<MultiSelectBar v-else />
 	</view>
 </template>
 
@@ -29,21 +35,24 @@ import {
 	computed,
 	nextTick,
 	onMounted,
-	onBeforeUnmount
+	onBeforeUnmount,
+	watch,
 } from 'vue';
-import HeaderComponent from "@/component/header/header.vue";
-import MessageList from './components/MessageList.vue'
-import InputBar from './components/InputBar.vue'
+import HeaderComponent from "@/component/ui/header/header.vue";
+import { useUserStore } from '@/pinia/user/user';
+import { useFriendStore } from '@/pinia/friend/friend';
+import { useGroupStore } from '@/pinia/group/group';
+import { parseConversation, getChatType as resolveChatType } from '@/core/business/chat/conversation';
+import messageList from './components/content/messageList.vue'
+import inputBar from './components/bottom/inputBar.vue'
 import multiSelectBar from './components/bottom/multiSelectBar.vue'
 import { onLoad } from '@dcloudio/uni-app';
-import { updateReadSeqApi } from '@/api/chat';
-import { DsStore } from '@/storage/dsStore';
-import { refreshTabBarBadges } from '@/utils/tabBarBadge';
+import { userConversationBusiness } from '@/core/business/chat/userConversation';
 import { useMessageStore } from '@/pinia/message/message';
 import { useConversationStore } from '@/pinia/conversation/conversation';
 import type { IChatInfo, IMessage } from '@/types/ajax/chat';
 import { MessageStatus } from '@/types/store/message';
-import { getChatType } from '@/utils/conversation';
+import { getChatType } from '@/core/business/chat/conversation';
 
 import { usePageChatStore } from '@/pinia/page/pageChat/pageChat';
 
@@ -51,13 +60,16 @@ export default {
 	name: 'ChatPage',
 	components: {
 		HeaderComponent,
-		MessageList,
-		InputBar,
-		multiSelectBar
+		MessageList: messageList,
+		InputBar: inputBar,
+		MultiSelectBar: multiSelectBar,
 	},
 	setup() {
 		const chatStore = useMessageStore();
 		const conversationStore = useConversationStore();
+		const userStore = useUserStore();
+		const friendStore = useFriendStore();
+		const groupStore = useGroupStore();
 		const pageChatStore = usePageChatStore();
 		const contentRef = ref(null);
 
@@ -125,41 +137,54 @@ export default {
 		onLoad((option: any) => {
 			conversationId.value = option.id;
 			chatType.value = getChatType(option.id);
-
-			// 设置当前会话
 			conversationStore.setCurrentChat(conversationId.value);
-			// 设置pageChat store的conversationId
 			pageChatStore.setConversationId(conversationId.value);
+			conversationStore.loadFromLocal();
+			void conversationStore.refreshFromServer();
 		});
 
-		onMounted(() => {
-			void chatStore.openConversation(conversationId.value);
-			const conv = DsStore.getConversations().find(
-				c => c.conversationId === conversationId.value,
-			);
-			if (conv && conv.maxSeq > 0) {
-				void updateReadSeqApi({
-					conversationId: conversationId.value,
-					readSeq: conv.maxSeq,
-				}).then(() => {
-					void conversationStore.refreshFromServer();
-					refreshTabBarBadges();
-				});
-			}
+		const truncateTitle = (title: string) =>
+			title.length <= 10 ? title : `${title.slice(0, 10)}...`;
 
-			// 监听用户发送消息，自动滚动到底部
-			const unsubscribe = pageChatStore.$subscribe((_, state) => {
-				if (state.userMessageSequence > 0) {
+		const displayTitle = computed(() => {
+			const cid = conversationId.value;
+			if (!cid) return '聊天';
+			const info = conversationStore.getConversationInfo(cid);
+			if (resolveChatType(cid) === 'group') {
+				const group = groupStore.getGroupById(cid);
+				const name = group?.title || info?.nickname || '';
+				return truncateTitle(name || '群聊');
+			}
+			const selfId = userStore.userInfo?.userId || '';
+			const friendId = parseConversation(cid, selfId);
+			const friend = friendId ? friendStore.getFriendByUserId(friendId) : null;
+			const name =
+				friend?.notice
+				|| friend?.nickname
+				|| info?.nickname
+				|| '';
+			return truncateTitle(name || '聊天');
+		});
+
+		watch(
+			() => pageChatStore.userMessageSequence,
+			(seq) => {
+				if (seq > 0) {
+					userConversationBusiness.markAsRead(conversationId.value);
 					handleMessageChange();
 				}
-			});
+			},
+		);
 
-			// 返回清理函数
-			onBeforeUnmount(() => {
-				unsubscribe();
-				pageChatStore.persistDraft();
-				pageChatStore.reset();
+		onMounted(() => {
+			void chatStore.openConversation(conversationId.value).then(() => {
+				userConversationBusiness.markAsRead(conversationId.value);
 			});
+		});
+
+		onBeforeUnmount(() => {
+			pageChatStore.persistDraft();
+			pageChatStore.reset();
 		});
 
 		const goBack = () => {
@@ -182,19 +207,10 @@ export default {
 			});
 		};
 
-		// 获取显示标题
-		const getDisplayTitle = () => {
-			const nickname = conversationInfo.value?.nickname;
-			if (nickname && nickname.length >= 10) {
-				return `${nickname.slice(0, 10)}...`;
-			}
-			return nickname || '';
-		};
-
 		return {
-			...pageChatStore,
 			conversationInfo,
 			conversationId,
+			displayTitle,
 			chatType,
 			messages,
 			loading,
@@ -205,7 +221,6 @@ export default {
 			loadMoreMessages,
 			goBack,
 			handleClickMore,
-			getDisplayTitle,
 			multiSelectMode,
 			cancelMultiSelect
 		};
@@ -250,6 +265,9 @@ export default {
 	align-items: center;
 	justify-content: center;
 	transition: all 0.2s;
+	position: relative;
+	z-index: 2;
+	flex-shrink: 0;
 
 	&:active {
 		background-color: rgba(0, 0, 0, 0.04);

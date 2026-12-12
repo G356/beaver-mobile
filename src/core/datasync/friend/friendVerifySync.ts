@@ -19,8 +19,9 @@
 
 import { datasyncGetSyncFriendVerifiesApi } from '@/api/datasync'
 import { getFriendVerifiesListByIdsApi } from '@/api/friend'
-import { DsStore } from '@/storage/dsStore'
-import { StorageUtil } from '@/shared/utils/storageUtil'
+import { datasyncService } from '@/core/database/services/datasync/datasync'
+import { friendVerifyService } from '@/core/database/services/friend/friendVerify'
+import { StorageUtil } from '@/utils/storage/storageUtil'
 
 export const friendVerifySync = {
   async checkAndSync(): Promise<void> {
@@ -28,7 +29,7 @@ export const friendVerifySync = {
     if (!userId) {
       return
     }
-    const localCursor = DsStore.getCursor('friend_verify')
+    const localCursor = datasyncService.get('friend_verify')
     const since = localCursor?.updatedAt ?? 0
     const res = await datasyncGetSyncFriendVerifiesApi({ since })
     if (res.code !== 0 || !res.result) {
@@ -41,10 +42,10 @@ export const friendVerifySync = {
         const batch = needIds.slice(i, i + batchSize)
         const detail = await getFriendVerifiesListByIdsApi({ verifyIds: batch })
         if (detail.code === 0 && detail.result?.friendVerifies?.length) {
-          DsStore.saveFriendVerifies(detail.result.friendVerifies)
+          friendVerifyService.save(detail.result.friendVerifies)
         }
       }
     }
-    DsStore.upsertCursor('friend_verify', -1, res.result.serverTimestamp)
+    datasyncService.upsert('friend_verify', -1, res.result.serverTimestamp)
   },
 }

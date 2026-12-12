@@ -107,6 +107,8 @@ export interface IMsg {
   markdownMsg?: IMarkdownMsg;
   audioFileMsg?: IAudioFileMsg;
   cardMsg?: ICardMsg;
+  linkMsg?: { title?: string; url?: string; description?: string; desc?: string };
+  cloudDocMsg?: { title?: string; content?: string };
 }
 
 // 发送消息请求

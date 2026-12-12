@@ -19,8 +19,9 @@
 
 import { datasyncGetSyncAllUsersApi } from '@/api/datasync'
 import { userSyncApi } from '@/api/user'
-import { DsStore } from '@/storage/dsStore'
-import { StorageUtil } from '@/shared/utils/storageUtil'
+import { datasyncService } from '@/core/database/services/datasync/datasync'
+import { userService } from '@/core/database/services/user/user'
+import { StorageUtil } from '@/utils/storage/storageUtil'
 import type { IUserVersionItem } from '@/types/api/datasync'
 
 export const userSync = {
@@ -29,7 +30,7 @@ export const userSync = {
     if (!userId) {
       return
     }
-    const localCursor = DsStore.getCursor('users')
+    const localCursor = datasyncService.get('users')
     const lastSyncTime = localCursor?.updatedAt ?? 0
     const res = await datasyncGetSyncAllUsersApi({ type: 'all', since: lastSyncTime })
     if (res.code !== 0 || !res.result) {
@@ -38,7 +39,7 @@ export const userSync = {
     const changed = res.result.userVersions
     const need: IUserVersionItem[] = []
     for (const item of changed) {
-      const local = DsStore.getUser(item.userId)
+      const local = userService.get(item.userId)
       if (!local || local.version < item.version) {
         need.push(item)
       }
@@ -46,7 +47,7 @@ export const userSync = {
     if (need.length) {
       const syncRes = await userSyncApi({ userVersions: need })
       if (syncRes.code === 0 && syncRes.result?.users?.length) {
-        DsStore.saveUsers(syncRes.result.users)
+        userService.save(syncRes.result.users)
       }
     }
     let maxVersion = localCursor?.version ?? 0
@@ -55,6 +56,6 @@ export const userSync = {
         maxVersion = item.version
       }
     }
-    DsStore.upsertCursor('users', need.length ? maxVersion : null, res.result.serverTimestamp)
+    datasyncService.upsert('users', need.length ? maxVersion : null, res.result.serverTimestamp)
   },
 }

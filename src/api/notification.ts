@@ -18,7 +18,7 @@
  */
 
 import { request } from '@/utils/request/request'
-import { getBaseUrl } from '@/common/config/env'
+import { baseUrl } from '@/env.json'
 import type {
   IGetInboxListReq,
   IGetInboxListRes,
@@ -32,7 +32,7 @@ import type {
   IGetNotificationReadCursorsRes,
 } from '@/types/api/notification'
 
-const base = () => getBaseUrl()
+const base = () => baseUrl
 
 export const getNotificationEventsByIdsApi = (data: IGetNotificationEventsByIdsReq) =>
   request<IGetNotificationEventsByIdsRes>({

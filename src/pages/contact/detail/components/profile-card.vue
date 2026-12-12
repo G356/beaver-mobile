@@ -20,7 +20,7 @@
 </template>
 
 <script lang="ts">
-import BeaverImage from '@/component/image/image.vue';
+import BeaverImage from '@/component/ui/image/image.vue';
 
 export interface UserInfo {
 	userId: string;

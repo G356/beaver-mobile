@@ -17,16 +17,8 @@
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
 
-import type {
-  IReportEventsReq,
-  ILogEventsReq,
-  IReportEventsRes,
-  ILogEventsRes,
-} from '@/types/ajax/track'
+import type { ILogEventsReq, ILogEventsRes } from '@/types/ajax/track'
 
-/** H5/小程序 Lite：无独立埋点上报服务，与 Flutter 本地反馈一致仅内存队列 */
-export const reportEventsApi = (_data: IReportEventsReq): Promise<IReportEventsRes> =>
-  Promise.resolve('' as unknown as IReportEventsRes)
-
+/** H5/小程序 Lite：日志上报占位，实际上传由 `utils/logger/log` 批量队列触发 */
 export const loggerApi = (_data: ILogEventsReq): Promise<ILogEventsRes> =>
   Promise.resolve('' as unknown as ILogEventsRes)

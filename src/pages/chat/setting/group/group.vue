@@ -44,6 +44,10 @@
           </view>
         </view>
       </view>
+      <view class="card row action-link" @click="shareGroup">
+        <text class="label">分享群聊</text>
+        <text class="arrow">›</text>
+      </view>
       <view class="card row">
         <text class="label">置顶聊天</text>
         <switch :checked="view.isTop" color="#FF7D45" @change="onTogglePin" />
@@ -86,29 +90,34 @@
 <script lang="ts">
 import { computed, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
-import BeaverLayout from '@/component/layout/layout.vue'
-import BeaverImage from '@/component/image/image.vue'
-import BeaverDialog from '@/component/dialog/index.vue'
-import { conversationBusiness } from '@/core/business/conversationBusiness'
-import type { IChatSettingView } from '@/core/business/conversationBusiness'
-import { showToast } from '@/component/toast'
-import { useGroupStore } from '@/pinia/group/group'
+import BeaverLayout from '@/component/ui/layout/layout.vue'
+import BeaverImage from '@/component/ui/image/image.vue'
+import BeaverDialog from '@/component/ui/dialog/index.vue'
+import { conversationBusiness } from '@/core/business/chat/conversation'
+import {
+  userConversationBusiness,
+  type IChatSettingView,
+} from '@/core/business/chat/userConversation'
+import { showToast } from '@/component/ui/toast/index'
+import { useGroupMemberStore } from '@/pinia/group/groupMember'
 import { useUserStore } from '@/pinia/user/user'
 import {
   addGroupMemberApi,
   deleteGroupApi,
+  getGroupInfoApi,
   quitGroupApi,
   removeGroupMemberApi,
 } from '@/api/group'
-import { resolveGroupId } from '@/utils/groupId'
+import { openGroupShare } from '@/utils/invite/shareNavigation'
+import { resolveGroupId } from '@/core/business/group/group'
 import type { IGroupMember } from '@/types/ajax/group'
-import { DsStore } from '@/storage/dsStore'
+import { groupService } from '@/core/database/services/group/group'
 
 export default {
   name: 'GroupChatSettingPage',
   components: { BeaverLayout, BeaverImage, BeaverDialog },
   setup() {
-    const groupStore = useGroupStore()
+    const groupMemberStore = useGroupMemberStore()
     const userStore = useUserStore()
     const conversationId = ref('')
     const loading = ref(true)
@@ -138,7 +147,7 @@ export default {
     const load = async () => {
       loading.value = true
       error.value = ''
-      const v = conversationBusiness.getSettingView(conversationId.value)
+      const v = userConversationBusiness.getSettingView(conversationId.value)
       if (!v) {
         error.value = '会话不存在'
         view.value = null
@@ -146,8 +155,8 @@ export default {
         return
       }
       view.value = v
-      await groupStore.fetchGroupMembers(conversationId.value)
-      members.value = groupStore.getMembersByGroupId(conversationId.value)
+      await groupMemberStore.fetchGroupMembers(conversationId.value)
+      members.value = groupMemberStore.getMembersByGroupId(conversationId.value)
       loading.value = false
     }
 
@@ -159,8 +168,8 @@ export default {
     const goBack = () => uni.navigateBack()
 
     const refreshMembers = async () => {
-      await groupStore.fetchGroupMembers(conversationId.value)
-      members.value = groupStore.getMembersByGroupId(conversationId.value)
+      await groupMemberStore.fetchGroupMembers(conversationId.value)
+      members.value = groupMemberStore.getMembersByGroupId(conversationId.value)
     }
 
     const onTogglePin = async () => {
@@ -168,7 +177,7 @@ export default {
       const next = !view.value.isTop
       saving.value = true
       try {
-        await conversationBusiness.togglePin(conversationId.value, next)
+        await userConversationBusiness.togglePin(conversationId.value, next)
         view.value = { ...view.value, isTop: next }
       } catch (e) {
         showToast(e instanceof Error ? e.message : '操作失败', 2000, 'none')
@@ -182,7 +191,7 @@ export default {
       const next = !view.value.isMuted
       saving.value = true
       try {
-        await conversationBusiness.toggleMute(conversationId.value, next)
+        await userConversationBusiness.toggleMute(conversationId.value, next)
         view.value = { ...view.value, isMuted: next }
       } catch (e) {
         showToast(e instanceof Error ? e.message : '操作失败', 2000, 'none')
@@ -218,7 +227,7 @@ export default {
           const res = await quitGroupApi({ groupId: gid })
           if (res.code !== 0) throw new Error(res.msg || '退出失败')
         }
-        DsStore.removeGroupById(gid)
+        groupService.removeById(gid)
         await conversationBusiness.deleteChat(conversationId.value)
         showToast(isGroupOwner.value ? '已解散群聊' : '已退出群聊', 2000, 'success')
         uni.navigateBack({ delta: 2 })
@@ -250,6 +259,30 @@ export default {
           },
         },
       })
+    }
+
+    const shareGroup = async () => {
+      const gid = groupId.value
+      try {
+        const res = await getGroupInfoApi({ groupId: gid })
+        if (res.code !== 0 || !res.result) {
+          showToast(res.msg || '获取邀请链接失败', 2000, 'none')
+          return
+        }
+        const inviteUrl = String(res.result.inviteUrl || '').trim()
+        if (!inviteUrl) {
+          showToast('暂无可用邀请链接', 2000, 'none')
+          return
+        }
+        openGroupShare({
+          groupId: gid,
+          groupName: view.value?.nickname || res.result.title || '群聊',
+          inviteUrl,
+          avatar: view.value?.avatarFileName,
+        })
+      } catch {
+        showToast('获取邀请链接失败', 2000, 'none')
+      }
     }
 
     const confirmRemove = (userId: string, nickname?: string) => {
@@ -296,6 +329,7 @@ export default {
       onExitOrDisband,
       addMembers,
       confirmRemove,
+      shareGroup,
     }
   },
 }
@@ -435,6 +469,13 @@ export default {
   align-items: center;
   justify-content: space-between;
   padding: 28rpx 32rpx;
+
+  &.action-link {
+    .arrow {
+      color: #cbd2da;
+      font-size: 36rpx;
+    }
+  }
 }
 
 .label {

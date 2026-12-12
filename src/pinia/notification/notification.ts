@@ -18,7 +18,7 @@
  */
 
 import { defineStore } from 'pinia'
-import { DsStore } from '@/storage/dsStore'
+import { notificationInboxService } from '@/core/database/services/notification/inbox'
 import { markReadByCategoryApi } from '@/api/notification'
 
 export const useNotificationStore = defineStore('useNotificationStore', {
@@ -36,7 +36,7 @@ export const useNotificationStore = defineStore('useNotificationStore', {
 
   actions: {
     refreshFromLocal() {
-      const rows = DsStore.getNotificationInboxes().filter(i => !i.isDeleted && !i.silent)
+      const rows = notificationInboxService.list().filter(i => !i.isDeleted && !i.silent)
       const byCat: Record<string, number> = {}
       let total = 0
       for (const row of rows) {
@@ -54,10 +54,10 @@ export const useNotificationStore = defineStore('useNotificationStore', {
       }
       const res = await markReadByCategoryApi({ category })
       if (res.code === 0) {
-        const list = DsStore.getNotificationInboxes()
+        const list = notificationInboxService.list()
         for (const row of list) {
           if (row.category === category && !row.isRead) {
-            DsStore.patchNotificationInbox(row.eventId, { isRead: true })
+            notificationInboxService.patch(row.eventId, { isRead: true })
           }
         }
         this.refreshFromLocal()

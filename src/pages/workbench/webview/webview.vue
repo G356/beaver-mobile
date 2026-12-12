@@ -1,40 +1,52 @@
 <template>
-  <view class="page">
-    <BeaverLayout :title="title" :show-back="true" @back="goBack">
-      <web-view v-if="url" :src="url" class="web" />
-    </BeaverLayout>
-  </view>
+  <view class="page" />
 </template>
 
 <script lang="ts">
-import { ref } from 'vue';
-import { onLoad } from '@dcloudio/uni-app';
-import BeaverLayout from '@/component/layout/layout.vue';
+/**
+ * Copyright (c) 2024-2026 Beaver IM Team
+ * SPDX-License-Identifier: MIT
+ * Project: beaver-uniapp
+ * https://github.com/beaver-im/beaver-uniapp
+ *
+ * 中文：
+ * 本文件为海狸 IM（Beaver IM）开源项目源代码。
+ * 版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
+ * 禁止删除、篡改或替换本文件头部版权与许可声明。
+ * 使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
+ *
+ * English:
+ * This file is part of the Beaver IM open-source project.
+ * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
+ * Do not remove, alter, or replace this copyright and license header.
+ * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
+ */
 
+import { onLoad } from '@dcloudio/uni-app'
+
+/** 兼容旧路径，统一跳转到 `/common/webview` */
 export default {
-  name: 'WebviewPage',
-  components: { BeaverLayout },
+  name: 'WorkbenchWebviewAlias',
   setup() {
-    const url = ref('');
-    const title = ref('');
-
-    onLoad((query: Record<string, string>) => {
-      if (query.url) url.value = decodeURIComponent(query.url);
-      if (query.title) title.value = decodeURIComponent(query.title);
-    });
-
-    return {
-      url,
-      title,
-      goBack: () => uni.navigateBack(),
-    };
+    onLoad((query?: Record<string, string>) => {
+      const qs = query
+        ? Object.keys(query)
+          .filter(k => query[k] != null && query[k] !== '')
+          .map(k => `${encodeURIComponent(k)}=${encodeURIComponent(query[k]!)}`)
+          .join('&')
+        : ''
+      uni.redirectTo({
+        url: `/pages/common/webview/webview${qs ? `?${qs}` : ''}`,
+      })
+    })
+    return {}
   },
-};
+}
 </script>
 
 <style lang="less" scoped>
-.web {
-  width: 100%;
-  height: calc(100vh - 88px);
+.page {
+  min-height: 100vh;
+  background: #fff;
 }
 </style>

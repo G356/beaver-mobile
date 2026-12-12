@@ -27,11 +27,11 @@
 <script lang="ts">
 import { ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
-import BeaverLayout from '@/component/layout/layout.vue'
-import BeaverImage from '@/component/image/image.vue'
+import BeaverLayout from '@/component/ui/layout/layout.vue'
+import BeaverImage from '@/component/ui/image/image.vue'
 import messageBody from '../detail/components/content/message/messageBody.vue'
 import { getForwardDetailsApi } from '@/api/chat'
-import { chatMessageItemToIMessage } from '@/utils/messageConvert'
+import { chatMessageItemToIMessage } from '@/core/business/chat/messageConvert'
 import { MessageType } from '@/types/store/message'
 import type { IMsg } from '@/types/ajax/chat'
 

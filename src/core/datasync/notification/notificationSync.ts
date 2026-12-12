@@ -28,10 +28,13 @@ import {
   getNotificationReadCursorsApi,
 } from '@/api/notification'
 import type { INotificationReadCursorItem } from '@/types/api/notification'
-import { DsStore } from '@/storage/dsStore'
-import { StorageUtil } from '@/shared/utils/storageUtil'
+import { datasyncService } from '@/core/database/services/datasync/datasync'
+import { notificationEventService } from '@/core/database/services/notification/event'
+import { notificationInboxService } from '@/core/database/services/notification/inbox'
+import { notificationReadCursorService } from '@/core/database/services/notification/readCursor'
+import { StorageUtil } from '@/utils/storage/storageUtil'
 import { useNotificationStore } from '@/pinia/notification/notification'
-import { refreshTabBarBadges } from '@/utils/tabBarBadge'
+import { refreshTabBarBadges } from '@/app/tabBar/tabBarBadge'
 
 const BATCH = 50
 
@@ -45,7 +48,7 @@ function maxVersion(since: number, max: number, versions: number[]): number {
 }
 
 async function syncEvents(): Promise<void> {
-  const localCursor = DsStore.getCursor('notification_events')
+  const localCursor = datasyncService.get('notification_events')
   const sinceVersion = localCursor?.version && localCursor.version > 0 ? localCursor.version : 0
 
   const res = await datasyncGetSyncNotificationEventsApi({ sinceVersion })
@@ -53,7 +56,7 @@ async function syncEvents(): Promise<void> {
     return
   }
 
-  const localMap = new Map(DsStore.getNotificationEvents().map(e => [e.eventId, e.version]))
+  const localMap = new Map(notificationEventService.list().map(e => [e.eventId, e.version]))
   const needIds = res.result.eventVersions
     .filter(v => (localMap.get(v.eventId) ?? 0) < v.version)
     .map(v => v.eventId)
@@ -63,7 +66,7 @@ async function syncEvents(): Promise<void> {
       const batch = needIds.slice(i, i + BATCH)
       const detail = await getNotificationEventsByIdsApi({ eventIds: batch })
       if (detail.code === 0 && detail.result?.events?.length) {
-        DsStore.saveNotificationEvents(detail.result.events)
+        notificationEventService.save(detail.result.events)
       }
     }
   }
@@ -73,11 +76,11 @@ async function syncEvents(): Promise<void> {
     res.result.maxVersion ?? 0,
     res.result.eventVersions.map(v => v.version),
   )
-  DsStore.upsertCursor('notification_events', nextVersion, res.result.serverTimestamp)
+  datasyncService.upsert('notification_events', nextVersion, res.result.serverTimestamp)
 }
 
 async function syncInboxes(): Promise<void> {
-  const localCursor = DsStore.getCursor('notification_inboxes')
+  const localCursor = datasyncService.get('notification_inboxes')
   const sinceVersion = localCursor?.version && localCursor.version > 0 ? localCursor.version : 0
 
   const res = await datasyncGetSyncNotificationInboxesApi({ sinceVersion })
@@ -85,7 +88,7 @@ async function syncInboxes(): Promise<void> {
     return
   }
 
-  const localMap = new Map(DsStore.getNotificationInboxes().map(i => [i.eventId, i.version]))
+  const localMap = new Map(notificationInboxService.list().map(i => [i.eventId, i.version]))
   const needIds = res.result.inboxVersions
     .filter(v => (localMap.get(v.eventId) ?? 0) < v.version)
     .map(v => v.eventId)
@@ -95,7 +98,7 @@ async function syncInboxes(): Promise<void> {
       const batch = needIds.slice(i, i + BATCH)
       const detail = await getNotificationInboxByIdsApi({ eventIds: batch })
       if (detail.code === 0 && detail.result?.inbox?.length) {
-        DsStore.saveNotificationInboxes(detail.result.inbox)
+        notificationInboxService.save(detail.result.inbox)
       }
     }
   }
@@ -105,13 +108,13 @@ async function syncInboxes(): Promise<void> {
     res.result.maxVersion ?? 0,
     res.result.inboxVersions.map(v => v.version),
   )
-  DsStore.upsertCursor('notification_inboxes', nextVersion, res.result.serverTimestamp)
+  datasyncService.upsert('notification_inboxes', nextVersion, res.result.serverTimestamp)
 }
 
 function applyReadCursorsToInbox(cursors: INotificationReadCursorItem[]): void {
   for (const cursor of cursors) {
     if (!cursor.category) continue
-    const rows = DsStore.getNotificationInboxes()
+    const rows = notificationInboxService.list()
     for (const row of rows) {
       if (
         row.category === cursor.category &&
@@ -119,7 +122,7 @@ function applyReadCursorsToInbox(cursors: INotificationReadCursorItem[]): void {
         cursor.lastReadAt > 0 &&
         row.createdAt <= cursor.lastReadAt
       ) {
-        DsStore.patchNotificationInbox(row.eventId, {
+        notificationInboxService.patch(row.eventId, {
           isRead: true,
           readAt: cursor.lastReadAt,
         })
@@ -129,7 +132,7 @@ function applyReadCursorsToInbox(cursors: INotificationReadCursorItem[]): void {
 }
 
 async function syncReadCursors(): Promise<void> {
-  const localCursor = DsStore.getCursor('notification_reads')
+  const localCursor = datasyncService.get('notification_reads')
   const sinceVersion = localCursor?.version && localCursor.version > 0 ? localCursor.version : 0
 
   const res = await datasyncGetSyncNotificationReadCursorsApi({ sinceVersion })
@@ -144,7 +147,7 @@ async function syncReadCursors(): Promise<void> {
   if (categories.length) {
     const detail = await getNotificationReadCursorsApi({ categories })
     if (detail.code === 0 && detail.result?.cursors?.length) {
-      DsStore.upsertNotificationReadCursors(detail.result.cursors)
+      notificationReadCursorService.upsert(detail.result.cursors)
       applyReadCursorsToInbox(detail.result.cursors)
     }
   }
@@ -154,7 +157,7 @@ async function syncReadCursors(): Promise<void> {
     res.result.maxVersion ?? 0,
     res.result.cursorVersions.map(v => v.version),
   )
-  DsStore.upsertCursor('notification_reads', nextVersion, res.result.serverTimestamp)
+  datasyncService.upsert('notification_reads', nextVersion, res.result.serverTimestamp)
 }
 
 export const notificationSync = {

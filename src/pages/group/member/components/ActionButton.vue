@@ -13,7 +13,7 @@
 
 <script lang="ts">
 export default {
-  name: 'ActionButton',
+  name: 'actionButton',
   props: {
     text: {
       type: String,

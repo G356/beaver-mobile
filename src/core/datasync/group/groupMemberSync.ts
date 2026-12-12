@@ -19,8 +19,10 @@
 
 import { datasyncGetSyncGroupMembersApi } from '@/api/datasync'
 import { groupMemberSyncApi } from '@/api/group'
-import { DsStore } from '@/storage/dsStore'
-import { StorageUtil } from '@/shared/utils/storageUtil'
+import { datasyncService } from '@/core/database/services/datasync/datasync'
+import { groupMemberService } from '@/core/database/services/group/groupMember'
+import { chatSyncStatusService } from '@/core/database/services/chat/syncStatus'
+import { StorageUtil } from '@/utils/storage/storageUtil'
 import type { IGroupMembersVersionItem } from '@/types/api/datasync'
 import type { IGroupVersionSyncItem } from '@/types/api/group'
 
@@ -30,7 +32,7 @@ export const groupMemberSync = {
     if (!userId) {
       return
     }
-    const localCursor = DsStore.getCursor('group_members')
+    const localCursor = datasyncService.get('group_members')
     const lastSyncVersion = localCursor?.version ?? 0
     const res = await datasyncGetSyncGroupMembersApi({ since: lastSyncVersion })
     if (res.code !== 0 || !res.result) {
@@ -40,7 +42,7 @@ export const groupMemberSync = {
     if (need.length) {
       await syncMemberData(need)
     }
-    DsStore.upsertCursor('group_members', -1, res.result.serverTimestamp)
+    datasyncService.upsert('group_members', -1, res.result.serverTimestamp)
   },
 }
 
@@ -51,7 +53,7 @@ function filterNeedUpdate(
     return []
   }
   const ids = groupVersions.map(v => v.groupId)
-  const localList = DsStore.getModuleVersions('members', ids)
+  const localList = chatSyncStatusService.list('members', ids)
   const localMap = new Map(localList.map(s => [s.conversationId, s.version ?? 0]))
   const out: IGroupVersionSyncItem[] = []
   for (const item of groupVersions) {
@@ -68,7 +70,7 @@ async function syncMemberData(groups: IGroupVersionSyncItem[]): Promise<void> {
   if (res.code !== 0 || !res.result?.groupMembers?.length) {
     return
   }
-  DsStore.mergeGroupMembers(res.result.groupMembers)
+  groupMemberService.merge(res.result.groupMembers)
   const maxByGroup = new Map<string, number>()
   for (const member of res.result.groupMembers) {
     const prev = maxByGroup.get(member.groupId) ?? 0
@@ -77,6 +79,6 @@ async function syncMemberData(groups: IGroupVersionSyncItem[]): Promise<void> {
     }
   }
   for (const [groupId, version] of maxByGroup) {
-    DsStore.upsertSyncStatus('members', groupId, { version })
+    chatSyncStatusService.upsert('members', groupId, { version })
   }
 }

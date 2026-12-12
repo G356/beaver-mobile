@@ -47,7 +47,7 @@
 
 <script lang="ts">
 import { computed } from 'vue';
-import BeaverLayout from '@/component/layout/layout.vue';
+import BeaverLayout from '@/component/ui/layout/layout.vue';
 import { useUserStore } from '@/pinia/user/user';
 
 export default {

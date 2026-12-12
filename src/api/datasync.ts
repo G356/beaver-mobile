@@ -18,7 +18,7 @@
  */
 
 import { request } from '@/utils/request/request'
-import { getBaseUrl } from '@/common/config/env'
+import { baseUrl } from '@/env.json'
 import type {
   IGetSyncAllUsersReq,
   IGetSyncAllUsersRes,
@@ -48,7 +48,7 @@ import type {
   IGetSyncMessageMediasRes,
 } from '@/types/api/datasync'
 
-const base = () => getBaseUrl()
+const base = () => baseUrl
 
 export const datasyncGetSyncAllUsersApi = (data: IGetSyncAllUsersReq) =>
   request<IGetSyncAllUsersRes>({

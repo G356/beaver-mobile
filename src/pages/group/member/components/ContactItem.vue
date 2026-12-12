@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <view class="contact-item" @click="$emit('click', contact)">
     <view class="contact-avatar">
       <BeaverImage class="contact-avatar-img" :fileName="contact.fileName" mode="aspectFill" />
@@ -25,10 +25,10 @@
 </template>
 
 <script lang="ts">
-import BeaverImage from '@/component/image/image.vue';
+import BeaverImage from '@/component/ui/image/image.vue';
 
 export default {
-  name: 'ContactItem',
+  name: 'contactItem',
   components: {
     BeaverImage
   },

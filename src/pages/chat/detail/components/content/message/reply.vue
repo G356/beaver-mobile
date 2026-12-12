@@ -4,14 +4,14 @@
       <text class="reply-quote-label">回复</text>
       <text class="reply-quote-text">{{ originPreview }}</text>
     </view>
-    <rich-text v-if="bodyNodes" :nodes="bodyNodes" class="text" />
+    <rich-text v-if="bodyHtml" :nodes="bodyHtml" class="text" />
   </view>
 </template>
 
 <script lang="ts">
 import { computed } from 'vue'
-import { getMsgBodyPreview } from '@/utils/messagePreview'
-import { buildEmojiRichHtml } from './richText'
+import { getMsgBodyPreview } from '@/core/business/chat/messagePreview'
+import { buildTextRichHtml } from './richText'
 
 export default {
   name: 'ChatMessageReply',
@@ -26,11 +26,13 @@ export default {
       const preview = getMsgBodyPreview(origin)
       return preview || props.replyMsg?.originMsgId || ''
     })
-    const bodyNodes = computed(() => {
+    const bodyHtml = computed(() => {
       const inner = props.replyMsg?.replyMsg as { textMsg?: { content?: string } } | undefined
-      return buildEmojiRichHtml(inner?.textMsg?.content || '')
+      const raw = inner?.textMsg?.content || ''
+      if (!raw) return ''
+      return buildTextRichHtml(raw, props.isSelf)
     })
-    return { originPreview, bodyNodes }
+    return { originPreview, bodyHtml }
   },
 }
 </script>

@@ -19,8 +19,10 @@
 
 import { datasyncGetSyncChatUserConversationsApi } from '@/api/datasync'
 import { getUserConversationSettingsListByIdsApi } from '@/api/chat'
-import { DsStore } from '@/storage/dsStore'
-import { StorageUtil } from '@/shared/utils/storageUtil'
+import { datasyncService } from '@/core/database/services/datasync/datasync'
+import { chatUserConversationService } from '@/core/database/services/chat/userConversation'
+import { chatSyncStatusService } from '@/core/database/services/chat/syncStatus'
+import { StorageUtil } from '@/utils/storage/storageUtil'
 
 export const userConversationSync = {
   async checkAndSync(): Promise<void> {
@@ -28,7 +30,7 @@ export const userConversationSync = {
     if (!userId) {
       return
     }
-    const localCursor = DsStore.getCursor('chat_user_conversations')
+    const localCursor = datasyncService.get('chat_user_conversations')
     const lastSyncTime = localCursor?.updatedAt ?? 0
     const res = await datasyncGetSyncChatUserConversationsApi({ since: lastSyncTime })
     if (res.code !== 0 || !res.result) {
@@ -36,7 +38,7 @@ export const userConversationSync = {
     }
     const versions = res.result.userConversationVersions
     const need = versions.filter((v) => {
-      const local = DsStore.getSyncStatus('user_conversation', v.conversationId)
+      const local = chatSyncStatusService.get('user_conversation', v.conversationId)
       return (local?.version ?? 0) < v.version
     })
     if (need.length) {
@@ -45,18 +47,18 @@ export const userConversationSync = {
         const ids = need.slice(i, i + batchSize).map(n => n.conversationId)
         const detail = await getUserConversationSettingsListByIdsApi({ conversationIds: ids })
         if (detail.code === 0 && detail.result?.userConversationSettings?.length) {
-          DsStore.saveUserConversations(detail.result.userConversationSettings)
+          chatUserConversationService.save(detail.result.userConversationSettings)
           for (const row of detail.result.userConversationSettings) {
-            DsStore.upsertSyncStatus('user_conversation', row.conversationId, { version: row.version })
+            chatSyncStatusService.upsert('user_conversation', row.conversationId, { version: row.version })
           }
         }
       }
     }
-    DsStore.upsertCursor('chat_user_conversations', -1, res.result.serverTimestamp)
+    datasyncService.upsert('chat_user_conversations', -1, res.result.serverTimestamp)
   },
 
   async syncUserConversationVersion(conversationId: string, version: number): Promise<void> {
-    const local = DsStore.getSyncStatus('user_conversation', conversationId)
+    const local = chatSyncStatusService.get('user_conversation', conversationId)
     if ((local?.version ?? 0) >= version) {
       return
     }
@@ -64,9 +66,9 @@ export const userConversationSync = {
     if (detail.code !== 0 || !detail.result?.userConversationSettings?.length) {
       return
     }
-    DsStore.saveUserConversations(detail.result.userConversationSettings)
+    chatUserConversationService.save(detail.result.userConversationSettings)
     for (const row of detail.result.userConversationSettings) {
-      DsStore.upsertSyncStatus('user_conversation', row.conversationId, { version: row.version })
+      chatSyncStatusService.upsert('user_conversation', row.conversationId, { version: row.version })
     }
   },
 }

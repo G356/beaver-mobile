@@ -19,8 +19,10 @@
 
 import { datasyncGetSyncChatConversationsApi } from '@/api/datasync'
 import { getConversationsListByIdsApi } from '@/api/chat'
-import { DsStore } from '@/storage/dsStore'
-import { StorageUtil } from '@/shared/utils/storageUtil'
+import { datasyncService } from '@/core/database/services/datasync/datasync'
+import { chatConversationService } from '@/core/database/services/chat/conversation'
+import { chatSyncStatusService } from '@/core/database/services/chat/syncStatus'
+import { StorageUtil } from '@/utils/storage/storageUtil'
 
 export const conversationMetaSync = {
   async checkAndSync(): Promise<void> {
@@ -28,14 +30,14 @@ export const conversationMetaSync = {
     if (!userId) {
       return
     }
-    const localCursor = DsStore.getCursor('chat_conversations')
+    const localCursor = datasyncService.get('chat_conversations')
     const lastSyncVersion = localCursor?.version ?? 0
     const res = await datasyncGetSyncChatConversationsApi({ since: lastSyncVersion })
     if (res.code !== 0 || !res.result) {
       return
     }
     const need = res.result.conversationVersions.filter((v) => {
-      const local = DsStore.getSyncStatus('conversation', v.conversationId)
+      const local = chatSyncStatusService.get('conversation', v.conversationId)
       return (local?.version ?? 0) < v.version
     })
     if (need.length) {
@@ -44,18 +46,18 @@ export const conversationMetaSync = {
         const ids = need.slice(i, i + batchSize).map(n => n.conversationId)
         const detail = await getConversationsListByIdsApi({ conversationIds: ids })
         if (detail.code === 0 && detail.result?.conversations?.length) {
-          DsStore.saveConversations(detail.result.conversations)
+          chatConversationService.save(detail.result.conversations)
           for (const row of detail.result.conversations) {
-            DsStore.upsertSyncStatus('conversation', row.conversationId, { version: row.version })
+            chatSyncStatusService.upsert('conversation', row.conversationId, { version: row.version })
           }
         }
       }
     }
-    DsStore.upsertCursor('chat_conversations', -1, res.result.serverTimestamp)
+    datasyncService.upsert('chat_conversations', -1, res.result.serverTimestamp)
   },
 
   async syncConversationVersion(conversationId: string, version: number): Promise<void> {
-    const local = DsStore.getSyncStatus('conversation', conversationId)
+    const local = chatSyncStatusService.get('conversation', conversationId)
     if ((local?.version ?? 0) >= version) {
       return
     }
@@ -63,9 +65,9 @@ export const conversationMetaSync = {
     if (detail.code !== 0 || !detail.result?.conversations?.length) {
       return
     }
-    DsStore.saveConversations(detail.result.conversations)
+    chatConversationService.save(detail.result.conversations)
     for (const row of detail.result.conversations) {
-      DsStore.upsertSyncStatus('conversation', row.conversationId, { version: row.version })
+      chatSyncStatusService.upsert('conversation', row.conversationId, { version: row.version })
     }
   },
 }

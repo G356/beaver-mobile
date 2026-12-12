@@ -1,13 +1,15 @@
 <template>
-  <view class="emoji-list">
-    <view 
-      v-for="(emoji, index) in emojis" 
-      :key="index" 
-      class="emoji-item" 
+  <view class="sticker-grid">
+    <view
+      v-for="(emoji, index) in emojis"
+      :key="index"
+      class="sticker-cell"
       @tap="addEmoji(emoji)"
       @longpress="openDetail(emoji)"
     >
-      <image class="emoji-icon" :src="getImageUrl(emoji.fileName)" mode="aspectFit" />
+      <view class="sticker-inner">
+        <image class="sticker-icon" :src="getImageUrl(emoji.fileName)" mode="aspectFit" />
+      </view>
     </view>
   </view>
 </template>
@@ -18,17 +20,16 @@ import { usePageChatStore } from '@/pinia/page/pageChat/pageChat'
 import { MessageType } from '@/types/store/message'
 
 export default {
-  name: 'EmojiList',
+  name: 'emojiList',
   props: {
     emojis: {
       type: Array,
-      default: () => []
-    }
+      default: () => [],
+    },
   },
-  setup(props) {
-    const pageChatStore = usePageChatStore();
+  setup() {
+    const pageChatStore = usePageChatStore()
 
-    // 处理图片URL
     const getImageUrl = (fileName: string) => {
       if (!fileName) return ''
       if (fileName.startsWith('http://') || fileName.startsWith('https://')) {
@@ -37,24 +38,22 @@ export default {
       return previewOnlineFileApi(fileName)
     }
 
-    const openDetail = (emoji: any) => {
+    const openDetail = (emoji: Record<string, unknown>) => {
       const id = emoji.emojiId || emoji.emoji_id || emoji.id || ''
       const file = emoji.fileName || emoji.file_id || ''
       const title = emoji.title || '表情'
       const pkg = emoji.packageId || emoji.package_id || ''
       uni.navigateTo({
-        url: `/pages/emoji/detail/detail?emojiId=${encodeURIComponent(String(id))}&fileName=${encodeURIComponent(file)}&title=${encodeURIComponent(title)}&packageId=${encodeURIComponent(String(pkg))}`,
+        url: `/pages/emoji/detail/detail?emojiId=${encodeURIComponent(String(id))}&fileName=${encodeURIComponent(String(file))}&title=${encodeURIComponent(String(title))}&packageId=${encodeURIComponent(String(pkg))}`,
       })
     }
 
-    const addEmoji = (emoji: any) => {
-      // 收藏表情直接发送表情消息
+    const addEmoji = (emoji: Record<string, unknown>) => {
       const emojiData = {
         fileName: emoji.fileName || emoji.file_id,
         emojiId: emoji.emojiId || emoji.emoji_id || emoji.id,
-        packageId: emoji.packageId || emoji.package_id
+        packageId: emoji.packageId || emoji.package_id,
       }
-      
       pageChatStore.sendMessage(emojiData, MessageType.EMOJI)
     }
 
@@ -63,37 +62,42 @@ export default {
       addEmoji,
       openDetail,
     }
-  }
+  },
 }
 </script>
 
 <style lang="scss" scoped>
-.emoji-list {
+.sticker-grid {
   display: flex;
   flex-wrap: wrap;
-  padding: 12rpx 0;
+  padding: 24rpx;
+  box-sizing: border-box;
 }
 
-.emoji-item {
-  width: 120rpx;
-  height: 120rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 12rpx;
-  border-radius: 16rpx;
-  transition: all 0.2s;
-  background: transparent;
+.sticker-cell {
+  width: 25%;
+  padding: 12rpx;
+  box-sizing: border-box;
 
-  &:active {
-    background: rgba(0, 0, 0, 0.05);
-    transform: scale(0.95);
+  &:active .sticker-inner {
+    opacity: 0.85;
   }
 }
 
-.emoji-icon {
-  width: 100rpx;
-  height: 100rpx;
-  border-radius: 12rpx;
+.sticker-inner {
+  background: #f1f2f6;
+  border-radius: 16rpx;
+  padding: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  min-height: 140rpx;
 }
-</style> 
+
+.sticker-icon {
+  width: 100%;
+  height: 120rpx;
+  max-height: 120rpx;
+}
+</style>

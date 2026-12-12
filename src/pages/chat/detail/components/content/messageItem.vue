@@ -7,7 +7,14 @@
       @click.stop="toggleSelect"
     />
     <view :class="['info', position]">
-      <BeaverImage :file-name="sender.fileName" class="img" @click.stop="handleGoDetail" />
+      <view v-if="position !== 'right'" class="avatar-slot">
+        <BeaverAvatar
+          :user-id="sender.userId || ''"
+          :file-name="senderAvatarFile"
+          :size-rpx="72"
+          @click.stop="handleGoDetail"
+        />
+      </view>
       <view class="contents">
         <messageBody
           :message="message"
@@ -24,6 +31,14 @@
           发送失败，点击重试
         </view>
         <text v-if="isEdited" class="edited-tip">已编辑</text>
+      </view>
+      <view v-if="position === 'right'" class="avatar-slot">
+        <BeaverAvatar
+          :user-id="sender.userId || ''"
+          :file-name="senderAvatarFile"
+          :size-rpx="72"
+          @click.stop="handleGoDetail"
+        />
       </view>
     </view>
     <messageActionMenu
@@ -42,14 +57,14 @@
 
 <script lang="ts">
 import { ref, computed, toRefs } from 'vue'
-import BeaverImage from '@/component/image/image.vue'
+import { BeaverAvatar } from '@/component'
 import messageBody from './message/messageBody.vue'
 import messageActionMenu from './popup/messageActionMenu.vue'
-import { messageManager } from '@/message-manager'
+import { messageManager } from '@/core/message'
 
 export default {
-  name: 'ChatMessageItem',
-  components: { BeaverImage, messageBody, messageActionMenu },
+  name: 'messageItem',
+  components: { BeaverAvatar, messageBody, messageActionMenu },
   props: {
     position: { type: String, default: 'left' },
     message: { type: Object, default: () => ({}) },
@@ -71,6 +86,16 @@ export default {
     const messageRect = ref({ top: 0, bottom: 0, left: 0, right: 0 })
 
     const isMine = computed(() => props.sender.userId === props.currentUserId)
+
+    const senderAvatarFile = computed(() => {
+      const s = props.sender as {
+        fileName?: string
+        avatar?: string
+        nickName?: string
+        nickname?: string
+      }
+      return s?.fileName || s?.avatar || ''
+    })
 
     const onRowTap = () => {
       if (props.multiSelectMode && props.messageId) {
@@ -125,6 +150,7 @@ export default {
       onRowTap,
       toggleSelect,
       retrySend,
+      senderAvatarFile,
     }
   },
 }
@@ -135,6 +161,8 @@ export default {
   position: relative;
   display: flex;
   align-items: flex-start;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .check {
@@ -154,14 +182,13 @@ export default {
 .info {
   flex: 1;
   display: flex;
+  flex-direction: row;
+  align-items: flex-start;
   margin-bottom: 20rpx;
 
-  .img {
-    width: 90rpx;
-    height: 90rpx;
-    border-radius: 50%;
-    margin: 0 16rpx;
+  .avatar-slot {
     flex-shrink: 0;
+    margin: 0 16rpx;
   }
 
   .contents {
@@ -169,6 +196,12 @@ export default {
     min-width: 0;
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
+
+    :deep(.message-body) {
+      display: block;
+      max-width: 100%;
+    }
 
     :deep(.bubble) {
       position: relative;
@@ -176,10 +209,9 @@ export default {
       min-height: 72rpx;
       border-radius: 36rpx;
       background-color: #f5f5f5;
-      display: flex;
-      align-items: center;
+      display: inline-block;
+      max-width: 520rpx;
       padding: 20rpx 32rpx;
-      max-width: 85%;
 
       &::before {
         content: '';
@@ -193,6 +225,11 @@ export default {
     }
 
     :deep(.text-bubble .text) {
+      color: #333;
+    }
+
+    :deep(.markdown-bubble .md-title),
+    :deep(.markdown-bubble .md-body) {
       color: #333;
     }
   }
@@ -210,9 +247,12 @@ export default {
   }
 
   &.right {
-    flex-direction: row-reverse;
+    justify-content: flex-end;
+    width: 100%;
 
     .contents {
+      flex: 0 1 auto;
+      max-width: calc(100% - 120rpx);
       align-items: flex-end;
 
       .edited-tip {
@@ -231,6 +271,11 @@ export default {
       }
 
       :deep(.text-bubble .text) {
+        color: #fff;
+      }
+
+      :deep(.markdown-bubble .md-title),
+      :deep(.markdown-bubble .md-body) {
         color: #fff;
       }
 

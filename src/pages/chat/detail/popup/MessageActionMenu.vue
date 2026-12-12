@@ -52,7 +52,7 @@ import {
 import { addEmojiApi } from '@/api/emoji';
 
 export default {
-  name: 'MessageActionMenu',
+  name: 'messageActionMenu',
   props: {
     visible: {
       type: Boolean,
@@ -244,7 +244,7 @@ export default {
         success: (res) => {
           const mode = res.tapIndex === 1 ? 2 : 1;
           forwardStore.setPayload([mid], mode);
-          uni.navigateTo({ url: '/pages/chat/forwardPicker/forwardPicker' });
+          uni.navigateTo({ url: '/pages/chat/forward/forward' });
         },
       });
     };

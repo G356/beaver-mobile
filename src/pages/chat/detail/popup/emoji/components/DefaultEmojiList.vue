@@ -1,93 +1,83 @@
 <template>
-  <view class="emoji-list">
-    <view 
-      v-for="(emoji, index) in emojis" 
-      :key="index" 
-      class="emoji-item" 
+  <view class="emoji-grid">
+    <view
+      v-for="(emoji, index) in emojis"
+      :key="index"
+      class="emoji-cell"
       @tap="addEmoji(emoji)"
     >
+      <!-- #ifdef H5 -->
+      <img class="emoji-icon" :src="iconUrl(emoji.icon)" alt="" />
+      <!-- #endif -->
+      <!-- #ifndef H5 -->
       <image class="emoji-icon" :src="emoji.icon" mode="aspectFit" />
+      <!-- #endif -->
     </view>
-    <!-- 添加空元素填充每行 -->
-    <view 
-      v-for="i in (8 - (emojis.length % 8)) % 8" 
-      :key="`placeholder-${i}`" 
-      class="emoji-item placeholder"
-    ></view>
   </view>
 </template>
 
 <script lang="ts">
-import { usePageChatStore } from '@/pinia/page/pageChat/pageChat';
+import { usePageChatStore } from '@/pinia/page/pageChat/pageChat'
+import { resolveEmojiAssetUrl } from '@/utils/emoji/emoji'
 
 interface Emoji {
-  icon: string;
-  name?: string;
-  [key: string]: any;
-}
-
-interface Props {
-  emojis: Emoji[];
+  icon: string
+  name?: string
+  [key: string]: unknown
 }
 
 export default {
-  name: 'DefaultEmojiList',
+  name: 'defaultEmojiList',
   props: {
     emojis: {
       type: Array as () => Emoji[],
-      default: () => []
-    }
+      default: () => [],
+    },
   },
-  setup(props: Props) {
-    const pageChatStore = usePageChatStore();
+  setup() {
+    const pageChatStore = usePageChatStore()
+
+    const iconUrl = (path: string) => resolveEmojiAssetUrl(path)
 
     const addEmoji = (emoji: Emoji) => {
-      // 默认表情添加到输入框文本中
-      const emojiText = emoji.name || '[表情]';
-      pageChatStore.manageInputText('add', emojiText);
+      const emojiText = emoji.name || '[表情]'
+      pageChatStore.manageInputText('add', emojiText)
     }
 
     return {
-      addEmoji
+      iconUrl,
+      addEmoji,
     }
-  }
+  },
 }
 </script>
 
 <style lang="scss" scoped>
-.emoji-list {
+.emoji-grid {
   display: flex;
   flex-wrap: wrap;
-  padding: 12rpx 0;
-  justify-content: space-between;
-  margin: 0 -4rpx;
+  padding: 24rpx;
+  box-sizing: border-box;
+  width: 100%;
 }
 
-.emoji-item {
-  width: 80rpx;
-  height: 80rpx;
+.emoji-cell {
+  width: calc(100% / 7);
+  padding: 10rpx;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 12rpx;
-  transition: all 0.2s;
-  background: transparent;
-  box-sizing: border-box;
-  margin: 4rpx;
-  &:active {
-    background: rgba(0, 0, 0, 0.05);
-    transform: scale(0.95);
-  }
 
-  &.placeholder {
-    visibility: hidden;
-    pointer-events: none;
+  &:active {
+    opacity: 0.7;
   }
 }
 
 .emoji-icon {
-  width: 60rpx;
-  height: 60rpx;
-  border-radius: 8rpx;
+  width: 64rpx;
+  height: 64rpx;
+  display: block;
+  object-fit: contain;
 }
-</style> 
+</style>

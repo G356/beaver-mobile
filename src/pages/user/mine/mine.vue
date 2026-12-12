@@ -95,18 +95,6 @@
 						</view>
 					</view>
 					
-					<!-- 检查更新 -->
-					<view class="list-item" @click="navigateToUpdate">
-						<view class="item-icon">
-							<image src="@/static/img/update/update-icon.svg" mode="aspectFit" class="icon-img"></image>
-						</view>
-						<view class="item-content">
-							<view class="item-title">检查更新</view>
-							<view class="item-right">
-								<image src="@/static/img/common/arrow-right.svg" mode="aspectFit" class="arrow-icon"></image>
-							</view>
-						</view>
-					</view>
 				</view>
 			</view>
 		</view>
@@ -117,9 +105,9 @@
 import { computed } from 'vue';
 import { onShow } from '@dcloudio/uni-app';
 import { useUserStore } from '@/pinia/user/user';
-import { syncCustomTabBarSelected } from '@/utils/tabBarRoute';
-import { refreshTabBarBadges } from '@/utils/tabBarBadge';
-import BeaverImage from '@/component/image/image.vue';
+import { syncCustomTabBarSelected } from '@/app/tabBar/tabBarRoute';
+import { refreshTabBarBadges } from '@/app/tabBar/tabBarBadge';
+import BeaverImage from '@/component/ui/image/image.vue';
 
 export default {
 	components: {
@@ -171,12 +159,6 @@ export default {
 			});
 		};
 
-		const navigateToUpdate = () => {
-			uni.navigateTo({
-				url: '/pages/setting/update/update'
-			});
-		};
-
 		const navigateToOpenSource = () => {
 			uni.navigateTo({ url: '/pages/setting/openSource/openSource' });
 		};
@@ -189,8 +171,7 @@ export default {
 			navigateToFeedback,
 			navigateToDisclaimer,
 			navigateToAbout,
-			navigateToOpenSource,
-			navigateToUpdate
+			navigateToOpenSource
 		};
 	}
 };

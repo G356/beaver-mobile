@@ -14,7 +14,7 @@
 
 <script lang="ts">
 import { computed } from 'vue'
-import BeaverImage from '@/component/image/image.vue'
+import BeaverImage from '@/component/ui/image/image.vue'
 
 export default {
   name: 'ChatMessageImage',

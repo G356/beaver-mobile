@@ -25,7 +25,7 @@ import { previewOnlineFileApi } from '@/api/file'
 import { addEmojiApi } from '@/api/emoji'
 import { usePageChatStore } from '@/pinia/page/pageChat/pageChat'
 import { MessageType } from '@/types/store/message'
-import { showToast } from '@/component/toast'
+import { showToast } from '@/component/ui/toast/index'
 
 export default {
   name: 'EmojiDetailPage',

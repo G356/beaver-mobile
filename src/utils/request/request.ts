@@ -1,8 +1,6 @@
-import { getLocal, removeLocal } from "../local"
 import { v4 as uuidv4 } from 'uuid';
-import { useInitStore } from '@/pinia/init/init';
-import Logger from '@/logger/logger';
-import { getCommonHeader } from '../common'
+import Logger from '@/utils/logger/logger';
+import { getCommonHeader } from '@/common/config/header'
 
 const logger = new Logger("ajax");
 

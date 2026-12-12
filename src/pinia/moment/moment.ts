@@ -1,8 +1,8 @@
 import { defineStore } from 'pinia';
 import { getMomentInfoApi, getMomentsListApi } from '@/api/moment';
 import type { IMomentModel } from '@/types/store/moment';
-import { preloadFiles } from '@/utils/mediaCache/file';
-import Logger from '@/logger/logger';
+import { preloadFiles } from '@/utils/file/cache';
+import Logger from '@/utils/logger/logger';
 
 const normalizeMomentItem = (raw: Record<string, unknown>): IMomentModel => {
   const id = raw.id

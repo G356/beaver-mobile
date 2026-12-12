@@ -14,15 +14,15 @@
  */
 
 import { defineStore } from 'pinia';
-import { messageManager } from '@/message-manager';
+import { messageManager } from '@/core/message';
 import { MessageType } from '@/types/store/message';
 import type { IPageChatState } from '@/types/store/page/pageChat';
-import { getLocal } from '@/utils/local';
+import { StorageUtil } from '@/utils/storage/storageUtil';
 import {
   clearChatDraft,
   getChatDraftPayload,
   setChatDraftPayload,
-} from '@/utils/chatDraft';
+} from '@/core/business/chat/chatDraft';
 
 
 export const usePageChatStore = defineStore('usePageChatStore', {
@@ -33,7 +33,7 @@ export const usePageChatStore = defineStore('usePageChatStore', {
     showEmoji: false,
     showMore: false,
     keyboardHeight: 0,
-    emojiHeight: 466,
+    emojiHeight: 560,
     morePanelHeight: 214,
     inputBarHeight: 96,
     userMessageSequence: 0,
@@ -102,7 +102,7 @@ export const usePageChatStore = defineStore('usePageChatStore', {
   actions: {
     // 设置当前会话ID
     saveDraftToStorage() {
-      const userId = getLocal('userId') || '';
+      const userId = StorageUtil.getString('userId') || '';
       if (!userId || !this.conversationId) return;
       setChatDraftPayload(userId, this.conversationId, {
         text: this.inputText,
@@ -112,7 +112,7 @@ export const usePageChatStore = defineStore('usePageChatStore', {
 
     setConversationId(conversationId: string) {
       this.conversationId = conversationId;
-      const userId = getLocal('userId') || '';
+      const userId = StorageUtil.getString('userId') || '';
       const draft = getChatDraftPayload(userId, conversationId);
       this.inputText = draft.text;
       this.replyTarget = draft.replyTarget || null;
@@ -124,19 +124,21 @@ export const usePageChatStore = defineStore('usePageChatStore', {
 
     // 管理输入文本（设置、添加、清空）
     manageInputText(action: 'set' | 'add' | 'clear', text?: string) {
+      const next =
+        typeof text === 'string' ? text : text == null ? '' : String(text)
       switch (action) {
         case 'set':
-          this.inputText = text || '';
+          this.inputText = next;
           this.saveDraftToStorage();
           break;
         case 'add':
-          this.inputText += text || '';
+          this.inputText += next;
           this.saveDraftToStorage();
           break;
         case 'clear':
           this.inputText = '';
           if (!this.replyTarget) {
-            const userId = getLocal('userId') || '';
+            const userId = StorageUtil.getString('userId') || '';
             if (userId && this.conversationId) clearChatDraft(userId, this.conversationId);
           } else {
             this.saveDraftToStorage();
@@ -242,8 +244,11 @@ export const usePageChatStore = defineStore('usePageChatStore', {
         await messageManager.getInstance().sendMessage(this.conversationId, content, type);
         this.userMessageSequence++;
         if (type === MessageType.TEXT || type === MessageType.REPLY) {
-          const userId = getLocal('userId') || '';
+          const userId = StorageUtil.getString('userId') || '';
           clearChatDraft(userId, this.conversationId);
+        }
+        if (type === MessageType.EMOJI) {
+          this.closeAllPanels();
         }
         return true;
       } catch (error) {

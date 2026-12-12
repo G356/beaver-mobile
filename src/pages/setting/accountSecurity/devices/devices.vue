@@ -17,9 +17,9 @@
 
 <script lang="ts">
 import { ref, onMounted } from 'vue'
-import BeaverLayout from '@/component/layout/layout.vue'
+import BeaverLayout from '@/component/ui/layout/layout.vue'
 import { getDevicesApi, kickDeviceApi, type IDeviceInfo } from '@/api/auth'
-import { showToast } from '@/component/toast'
+import { showToast } from '@/component/ui/toast/index'
 
 export default {
   name: 'Devices',

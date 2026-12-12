@@ -42,6 +42,8 @@ export const useCallStore = defineStore('callStore', {
 
   getters: {
     incomingCalls: state => state.calls.filter(c => c.status === 'incoming'),
+    activeCalls: state =>
+      state.calls.filter(c => c.status === 'active' || c.status === 'calling'),
     primaryIncoming(): ICallListItem | null {
       const list = this.incomingCalls
       return list.length ? list[list.length - 1] : null

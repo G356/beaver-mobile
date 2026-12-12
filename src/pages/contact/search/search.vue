@@ -21,25 +21,6 @@
           </view>
         </view>
         
-        <!-- 初始状态（未搜索） -->
-        <view class="state-empty" :class="{ 'active': !showResult }">
-          <!-- 添加方式 -->
-          <view class="add-methods">
-            <view class="method-item" @click="scanCode">
-              <view class="method-icon">
-                <image src="@/static/img/searchFriend/qr-code-icon.svg" mode="aspectFit" class="icon-img" />
-              </view>
-              <view class="method-info">
-                <text class="method-name">扫一扫</text>
-                <text class="method-desc">扫描好友的二维码添加</text>
-              </view>
-              <view class="arrow-right">
-                <image src="@/static/img/searchFriend/arrow-right-icon.svg" mode="aspectFit" class="icon-img" />
-              </view>
-            </view>
-          </view>
-        </view>
-
         <!-- 搜索结果状态 -->
         <view class="state-result" :class="{ 'active': showResult }">
           <view class="search-result show fade-in">
@@ -69,12 +50,11 @@
 
 <script lang="ts">
 import { ref, computed } from 'vue';
-import BeaverLayout from '@/component/layout/layout.vue';
-import BeaverImage from '@/component/image/image.vue';
+import BeaverLayout from '@/component/ui/layout/layout.vue';
+import BeaverImage from '@/component/ui/image/image.vue';
 import { applyAddFriendApi, getSearchFriendApi } from '@/api/friend';
-import { handleScanResult } from '@/utils/qrcode/index';
-import Logger from '@/logger/logger';
-import { showToast } from '@/component/toast';
+import Logger from '@/utils/logger/logger';
+import { showToast } from '@/component/ui/toast/index';
 import type { ISearchRes } from '@/types/ajax/friend';
 
 interface SearchUserInfo {
@@ -157,17 +137,6 @@ export default {
       uni.navigateBack();
     };
 
-    const scanCode = () => {
-      uni.scanCode({
-        success: (res) => {
-          handleScanResult(res.result);
-        },
-        fail: () => {
-          displayToast('扫码失败');
-        },
-      });
-    };
-
     const sendFriendRequest = () => {
       applyAddFriendApi({
         friendId: searchResult.value.userId,
@@ -209,7 +178,6 @@ export default {
       searchResult,
       performSearch,
       handleClickGoBack,
-      scanCode,
       sendFriendRequest,
       goToDetail
     };

@@ -1,175 +1,145 @@
 <template>
-  <view class="emoji-popup"  :style="{ height: emojiHeight + 'rpx' }">
-    <!-- 表情内容区域 -->
-    <!-- <view class="emoji-content-wrapper" :style="{ height: emojiHeight + 'rpx' }"></view> -->
-    <scroll-view 
-      scroll-y 
-      class="emoji-content" 
-      :scroll-top="scrollTop"
-      @scroll="onScroll"
-      :style="{ height: (emojiHeight -134) + 'rpx' }"
-    >
-      <!-- 表情包详情 -->
-      <view v-if="currentView === 'package-detail'" class="package-detail">
-        <PackageEmojiList 
-          :emojis="currentPackageEmojis" 
-          @addEmoji="addEmoji"
-        />
+  <view class="emoji-panel-shell" :style="shellStyle">
+    <view class="emoji-content">
+      <view v-if="activeTab === 'default'" class="content-inner">
+        <DefaultEmojiList :emojis="defaultEmojis" />
       </view>
 
-      <!-- 收藏表情列表 -->
-      <view v-else-if="currentView === 'favorite-emojis'" class="favorite-emojis">
-        <EmojiList 
-          :emojis="favoriteEmojis" 
-          @addEmoji="addEmoji"
-        />
+      <view v-else-if="activeTab === 'favorite'" class="content-inner">
+        <view v-if="favoriteEmojis.length === 0" class="empty-state">
+          <image class="empty-icon" src="/static/img/chat/panel-favorite-empty.svg" mode="aspectFit" />
+          <text class="empty-text">暂无收藏表情</text>
+        </view>
+        <FavoriteEmojiList v-else :emojis="favoriteEmojis" />
       </view>
 
-      <!-- 默认表情 -->
-      <view v-else class="default-emojis">
-        <DefaultEmojiList 
-          :emojis="defaultEmojis" 
-          @addEmoji="addEmoji"
+      <view v-else class="content-inner">
+        <view v-if="loadingPackage" class="loading-state">
+          <text class="loading-text">加载中...</text>
+        </view>
+        <PackageEmojiList
+          v-else
+          :emojis="packageEmojisMap[activeTab] || []"
         />
       </view>
-    </scroll-view>
+    </view>
 
-    <!-- 底部导航栏 -->
     <view class="emoji-tabs">
-      <view 
-        v-for="(tab, index) in tabs" 
-        :key="index" 
-        class="tab-item"
-        :class="{ active: currentTab === index }"
-        @tap="switchTab(index)"
-      >
-        <image v-if="index === 0" class="tab-icon" src="/static/emoji/add.svg" mode="aspectFit" />
-        <image v-else-if="index === 1" class="tab-icon" src="/static/emoji/default.svg" mode="aspectFit" />
-        <image v-else-if="index === 2" class="tab-icon" src="/static/emoji/favorite.svg" mode="aspectFit" />
-        <image v-else class="tab-icon" :src="getImageUrl(tab.icon)" mode="aspectFit" />
+      <view class="emoji-tabs-inner">
+        <view class="tab-item" @tap="onTabTap('shop')">
+          <image class="tab-icon" src="/static/img/chat/panel-store.svg" mode="aspectFit" />
+        </view>
+
+        <view
+          class="tab-item"
+          :class="{ 'tab-item--active': activeTab === 'default' }"
+          @tap="onTabTap('default')"
+        >
+          <image
+            class="tab-icon"
+            :src="activeTab === 'default' ? '/static/img/chat/panel-face-active.svg' : '/static/img/chat/panel-face.svg'"
+            mode="aspectFit"
+          />
+        </view>
+
+        <view
+          class="tab-item"
+          :class="{ 'tab-item--active': activeTab === 'favorite' }"
+          @tap="onTabTap('favorite')"
+        >
+          <image
+            class="tab-icon"
+            :src="activeTab === 'favorite' ? '/static/img/chat/panel-favorite-active.svg' : '/static/img/chat/panel-favorite.svg'"
+            mode="aspectFit"
+          />
+        </view>
+
+        <view
+          v-for="pkg in userFavoritePackages"
+          :key="pkg.packageId"
+          class="tab-item tab-item--package"
+          :class="{ 'tab-item--active': activeTab === pkg.packageId }"
+          @tap="onTabTap(pkg.packageId)"
+        >
+          <image class="tab-cover" :src="getImageUrl(pkg.coverFile)" mode="aspectFit" />
+        </view>
       </view>
     </view>
   </view>
 </template>
 
 <script lang="ts">
-import { ref, reactive, computed, onMounted, inject } from 'vue'
-import { emojiList } from '@/utils/emoji'
+/**
+ * Copyright (c) 2024-2026 Beaver IM Team
+ * SPDX-License-Identifier: MIT
+ * Project: beaver-uniapp
+ * https://github.com/beaver-im/beaver-uniapp
+ *
+ * 中文：
+ * 本文件为海狸 IM（Beaver IM）开源项目源代码。
+ * 版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
+ * 禁止删除、篡改或替换本文件头部版权与许可声明。
+ * 使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
+ *
+ * English:
+ * This file is part of the Beaver IM open-source project.
+ * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
+ * Do not remove, alter, or replace this copyright and license header.
+ * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
+ */
+
+import { ref, reactive, computed, onMounted } from 'vue'
+import { emojiList } from '@/utils/emoji/emoji'
 import { usePageChatStore } from '@/pinia/page/pageChat/pageChat'
 import {
   getEmojisListApi,
-  getEmojiPackagesApi,
   getEmojiPackageDetailApi,
-  updateFavoriteEmojiPackageApi,
-  getUserFavoritePackagesApi
+  getUserFavoritePackagesApi,
 } from '@/api/emoji'
 import { previewOnlineFileApi } from '@/api/file'
 import type { IEmojiItem, IEmojiPackageItem } from '@/types/ajax/emoji'
-import DefaultEmojiList from './components/DefaultEmojiList.vue'
-import EmojiList from './components/EmojiList.vue'
-import PackageEmojiList from './components/PackageEmojiList.vue'
+import defaultEmojiList from './components/defaultEmojiList.vue'
+import favoriteEmojiList from './components/emojiList.vue'
+import packageEmojiList from './components/packageEmojiList.vue'
 
 export default {
-  name: 'EmojiPopup',
+  name: 'emojiPanel',
   components: {
-    DefaultEmojiList,
-    EmojiList,
-    PackageEmojiList
+    DefaultEmojiList: defaultEmojiList,
+    FavoriteEmojiList: favoriteEmojiList,
+    PackageEmojiList: packageEmojiList,
   },
-  emits: ['addEmoji', 'openEmojiStore'],
-  setup(props, { emit }) {
-    // 注入聊天状态
-    const chatState = inject<any>('chatState')
+  emits: ['openEmojiStore'],
+  setup(_props, { emit }) {
     const pageChatStore = usePageChatStore()
-
-    // 响应式数据
-    const currentTab = ref(0)
-    const currentView = ref('default-emojis')
-    const currentPackage = ref<IEmojiPackageItem | null>(null)
+    const activeTab = ref<'default' | 'favorite' | string>('default')
     const favoriteEmojis = ref<IEmojiItem[]>([])
-    const emojiPackages = ref<IEmojiPackageItem[]>([])
     const userFavoritePackages = ref<IEmojiPackageItem[]>([])
-    const scrollTop = ref(0)
+    const packageEmojisMap = reactive<Record<string, IEmojiItem[]>>({})
+    const loadingPackage = ref(false)
 
-    // 默认表情
     const defaultEmojis = computed(() => emojiList)
 
-    // 当前表情包的表情列表
-    const currentPackageEmojis = computed(() => {
-      return currentPackage.value?.emojis || []
+    const shellStyle = computed(() => {
+      const info = uni.getSystemInfoSync()
+      const ratio = info.windowWidth / 750
+      return {
+        height: `${pageChatStore.emojiHeight * ratio}px`,
+      }
     })
 
-    // 底部导航栏
-    const tabs = computed(() => [
-      {
-        icon: '/static/emoji/add.svg',
-        view: 'emoji-store',
-        title: '表情包商城'
-      },
-      {
-        icon: '/static/emoji/default.svg',
-        view: 'default-emojis',
-        title: '默认表情'
-      },
-      {
-        icon: '/static/emoji/favorite.svg',
-        view: 'favorite-emojis',
-        title: '我的收藏'
-      },
-      ...userFavoritePackages.value.map(pkg => ({
-        icon: pkg.coverFile,
-        view: 'package-detail',
-        title: pkg.title,
-        packageId: pkg.packageId
-      }))
-    ])
-
-    // 表情面板高度
-    const emojiHeight = computed(() => pageChatStore.emojiHeight)
-
-    // 处理图片URL
     const getImageUrl = (fileName: string) => {
+      if (!fileName) return ''
+      if (fileName.startsWith('http://') || fileName.startsWith('https://')) {
+        return fileName
+      }
       return previewOnlineFileApi(fileName)
     }
 
-    // 滚动事件处理
-    const onScroll = (e: any) => {
-      scrollTop.value = e.detail.scrollTop
-    }
-
-    // 重置滚动位置
-    const resetScroll = () => {
-      scrollTop.value = 0
-    }
-
-    // 切换底部导航
-    const switchTab = async (index: number) => {
-      currentTab.value = index
-      const tab = tabs.value[index]
-      
-      if (tab.view === 'emoji-store') {
-        // 触发打开表情包商城事件
-        emit('openEmojiStore')
-        return
-      } else if (tab.view === 'default-emojis') {
-        currentView.value = 'default-emojis'
-        resetScroll()
-      } else if (tab.view === 'favorite-emojis') {
-        currentView.value = 'favorite-emojis'
-        await loadFavoriteEmojis()
-        resetScroll()
-      } else if (tab.view === 'package-detail') {
-        await openPackage(tab)
-        resetScroll()
-      }
-    }
-
-    // 加载收藏表情
     const loadFavoriteEmojis = async () => {
       try {
         const res = await getEmojisListApi({ page: 1, size: 50 })
-        // 按时间倒序排列，最新的在前面
-        favoriteEmojis.value = (res.result.list || []).sort((a: any, b: any) => {
+        favoriteEmojis.value = (res.result.list || []).sort((a: IEmojiItem & { createdAt?: string; create_at?: string }, b: IEmojiItem & { createdAt?: string; create_at?: string }) => {
           return new Date(b.createdAt || b.create_at || 0).getTime() - new Date(a.createdAt || a.create_at || 0).getTime()
         })
       } catch (error) {
@@ -177,22 +147,10 @@ export default {
       }
     }
 
-    // 加载表情包列表
-    const loadEmojiPackages = async () => {
-      try {
-        const res = await getEmojiPackagesApi({ page: 1, size: 20 })
-        emojiPackages.value = res.result.list || []
-      } catch (error) {
-        console.error('加载表情包列表失败:', error)
-      }
-    }
-
-    // 加载用户收藏的表情包
     const loadUserFavoritePackages = async () => {
       try {
         const res = await getUserFavoritePackagesApi({ page: 1, size: 10 })
-        // 按时间倒序排列，最新的在前面
-        userFavoritePackages.value = (res.result.list || []).sort((a: any, b: any) => {
+        userFavoritePackages.value = (res.result.list || []).sort((a: IEmojiPackageItem & { createdAt?: string; create_at?: string }, b: IEmojiPackageItem & { createdAt?: string; create_at?: string }) => {
           return new Date(b.createdAt || b.create_at || 0).getTime() - new Date(a.createdAt || a.create_at || 0).getTime()
         })
       } catch (error) {
@@ -200,145 +158,166 @@ export default {
       }
     }
 
-    // 打开表情包详情
-    const openPackage = async (packageItem: any) => {
+    const ensurePackageEmojis = async (packageId: string) => {
+      if (packageEmojisMap[packageId]?.length) return
+      loadingPackage.value = true
       try {
-        const res = await getEmojiPackageDetailApi({ packageId: packageItem.packageId })
-        currentPackage.value = res.result
-        currentView.value = 'package-detail'
+        const res = await getEmojiPackageDetailApi({ packageId })
+        packageEmojisMap[packageId] = res.result?.emojis || []
       } catch (error) {
         console.error('加载表情包详情失败:', error)
+        packageEmojisMap[packageId] = []
+      } finally {
+        loadingPackage.value = false
       }
     }
 
-    // 切换表情包收藏状态
-    const togglePackageFavorite = async (pkg?: IEmojiPackageItem) => {
-      const targetPackage = pkg || currentPackage.value
-      if (!targetPackage) return
-      
-      try {
-        const type = targetPackage.isCollected ? 'unfavorite' : 'favorite'
-        await updateFavoriteEmojiPackageApi({
-          packageId: targetPackage.packageId,
-          type
-        })
-        
-        // 更新状态
-        targetPackage.isCollected = !targetPackage.isCollected
-        
-        // 重新加载收藏列表
-        await loadUserFavoritePackages()
-      } catch (error) {
-        console.error('切换收藏状态失败:', error)
+    const onTabTap = async (tabId: string) => {
+      if (tabId === 'shop') {
+        emit('openEmojiStore')
+        return
+      }
+      activeTab.value = tabId
+      if (tabId === 'favorite') {
+        await loadFavoriteEmojis()
+      } else if (tabId !== 'default') {
+        await ensurePackageEmojis(tabId)
       }
     }
 
-    // 添加表情到输入框
-    const addEmoji = (emoji: any) => {
-      const emojiText = emoji.name || emoji.title || '[表情]'
-      emit('addEmoji', emojiText)
-    }
-
-    // 组件挂载时加载数据
     onMounted(async () => {
-      await Promise.all([
-        loadFavoriteEmojis(),
-        loadEmojiPackages(),
-        loadUserFavoritePackages()
-      ])
+      activeTab.value = 'default'
+      await Promise.all([loadFavoriteEmojis(), loadUserFavoritePackages()])
     })
 
     return {
-      currentTab,
-      currentView,
-      currentPackage,
+      activeTab,
       favoriteEmojis,
-      emojiPackages,
       userFavoritePackages,
+      packageEmojisMap,
+      loadingPackage,
       defaultEmojis,
-      currentPackageEmojis,
-      tabs,
-      emojiHeight,
-      scrollTop,
+      shellStyle,
       getImageUrl,
-      onScroll,
-      resetScroll,
-      switchTab,
-      loadFavoriteEmojis,
-      loadEmojiPackages,
-      loadUserFavoritePackages,
-      openPackage,
-      togglePackageFavorite,
-      addEmoji
+      onTabTap,
     }
-  }
+  },
 }
 </script>
 
 <style lang="scss" scoped>
-.emoji-popup {
-  background: #FFFFFF;
-  border-top-left-radius: 32rpx;
-  border-top-right-radius: 32rpx;
-  overflow: hidden;
+.emoji-panel-shell {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 104;
   display: flex;
   flex-direction: column;
+  width: 100%;
+  background: #f8fafc;
+  border-top: 1rpx solid #e9edf2;
+  overflow: hidden;
+  box-sizing: border-box;
+  transform: translateZ(0);
 }
 
 .emoji-content {
   flex: 1;
-  padding: 0 10rpx;
+  min-height: 0;
+  width: 100%;
+  position: relative;
+  overflow-x: hidden;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   box-sizing: border-box;
 }
 
-// 底部导航栏
+.content-inner {
+  width: 100%;
+  min-height: 100%;
+  padding: 0 8rpx;
+  box-sizing: border-box;
+}
+
 .emoji-tabs {
-  display: flex;
-  align-items: center;
-  padding: 16rpx 24rpx;
-  background: #F8F9FA;
-  border-top: 2rpx solid #E9ECEF;
+  flex-shrink: 0;
+  width: 100%;
+  height: 96rpx;
+  background: #ffffff;
+  border-top: 1rpx solid #f1f2f6;
   overflow-x: auto;
-  height: 100rpx;
-  
-  .tab-item {
-    margin-right: 16rpx;
-    
-    &:last-child {
-      margin-right: 0;
-    }
-  }
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.emoji-tabs-inner {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  height: 96rpx;
+  width: max-content;
+  min-width: 100%;
 }
 
 .tab-item {
   flex-shrink: 0;
-  width: 88rpx;
-  height: 88rpx;
-  border-radius: 20rpx;
+  width: 100rpx;
+  height: 96rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s;
-  background: white;
-  color: #636E72;
-  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.1);
+  background: transparent;
 
-  &.active {
-    background: rgba(255, 125, 69, 0.1);
-    color: #FF7D45;
-    transform: scale(1.05);
-    box-shadow: 0 4rpx 12rpx rgba(255, 125, 69, 0.2);
+  &--active {
+    background: #f1f2f6;
   }
 
-  &:active {
-    transform: scale(0.95);
+  &--package {
+    padding: 20rpx;
+    box-sizing: border-box;
   }
 }
 
 .tab-icon {
   width: 48rpx;
   height: 48rpx;
-  border-radius: 8rpx;
+}
+
+.tab-cover {
+  width: 56rpx;
+  height: 56rpx;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80rpx 0;
+
+  .empty-icon {
+    width: 96rpx;
+    height: 96rpx;
+    opacity: 0.35;
+    margin-bottom: 24rpx;
+  }
+
+  .empty-text {
+    font-size: 26rpx;
+    color: #b2bec3;
+  }
+}
+
+.loading-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 80rpx 0;
+
+  .loading-text {
+    font-size: 26rpx;
+    color: #99a3ad;
+  }
 }
 </style>

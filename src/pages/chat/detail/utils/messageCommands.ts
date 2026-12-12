@@ -20,7 +20,7 @@
 import { recallMessageApi, deleteMessagesApi } from '@/api/chat'
 import { addEmojiApi } from '@/api/emoji'
 import { previewOnlineFileApi } from '@/api/file'
-import { messageBusiness } from '@/core/business/messageBusiness'
+import { messageBusiness } from '@/core/business/chat/message'
 import { useMessageStore } from '@/pinia/message/message'
 import { MessageType } from '@/types/store/message'
 import type { IMsg } from '@/types/ajax/chat'

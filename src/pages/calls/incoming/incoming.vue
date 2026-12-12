@@ -34,7 +34,11 @@ import { acceptCallApi, getCallInfoApi, rejectCallApi } from '@/api/call'
 import { useCallStore } from '@/pinia/call/call'
 import { useConversationStore } from '@/pinia/conversation/conversation'
 import { BeaverAvatar } from '@/component'
-import { buildCallRoomPageUrl } from '@/utils/callNavigation'
+import { buildCallRoomPageUrl } from '@/core/message/receivers/call/callNavigation'
+import {
+  isRealtimeCallSupported,
+  REALTIME_CALL_DISABLED_TIP,
+} from '@/core/message/receivers/call/callPolicy'
 
 export default {
   name: 'CallIncomingPage',
@@ -142,6 +146,10 @@ export default {
     }
 
     const accept = async () => {
+      if (!isRealtimeCallSupported()) {
+        uni.showToast({ title: REALTIME_CALL_DISABLED_TIP, icon: 'none' })
+        return
+      }
       stopCountdown()
       try {
         await acceptCallApi(roomId.value)

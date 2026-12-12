@@ -188,13 +188,13 @@ import { computed, ref, reactive, watch } from 'vue';
 import { useUserStore } from '@/pinia/user/user';
 import { getEmailCodeApi } from '@/api/auth';
 import { updateEmailApi } from '@/api/user';
-import { openAlbum, CompressMode } from '@/utils/upload/upload';
-import BeaverLayout from '@/component/layout/layout.vue';
-import BeaverDialog from '@/component/dialog/index.vue';
-import BeaverImage from '@/component/image/image.vue';
+import { openAlbum, CompressMode } from '@/common/upload/upload';
+import BeaverLayout from '@/component/ui/layout/layout.vue';
+import BeaverDialog from '@/component/ui/dialog/index.vue';
+import BeaverImage from '@/component/ui/image/image.vue';
 import { APP_CONFIG } from '@/config/data';
-import Logger from '@/logger/logger';
-import { showToast } from '@/component/toast';
+import Logger from '@/utils/logger/logger';
+import { showToast } from '@/component/ui/toast/index';
 
 export default {
   components: {

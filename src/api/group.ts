@@ -18,7 +18,7 @@
  */
 
 import { request } from '@/utils/request/request'
-import { getBaseUrl } from '@/common/config/env'
+import { baseUrl } from '@/env.json'
 import type {
   IGroupSyncReq,
   IGroupSyncRes,
@@ -46,7 +46,7 @@ import type {
   IGroupJoinRequestHandleRes,
 } from '@/types/ajax/group'
 
-const base = () => getBaseUrl()
+const base = () => baseUrl
 
 export const groupSyncApi = (data: IGroupSyncReq) =>
   request<IGroupSyncRes>({

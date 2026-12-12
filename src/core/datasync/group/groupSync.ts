@@ -18,8 +18,9 @@
 
 import { datasyncGetSyncGroupInfoApi } from '@/api/datasync'
 import { groupSyncApi } from '@/api/group'
-import { DsStore } from '@/storage/dsStore'
-import { StorageUtil } from '@/shared/utils/storageUtil'
+import { datasyncService } from '@/core/database/services/datasync/datasync'
+import { groupService } from '@/core/database/services/group/group'
+import { StorageUtil } from '@/utils/storage/storageUtil'
 
 export const groupSync = {
   async checkAndSync(): Promise<void> {
@@ -27,28 +28,28 @@ export const groupSync = {
     if (!userId) {
       return
     }
-    const localCursor = DsStore.getCursor('groups')
+    const localCursor = datasyncService.get('groups')
     const lastSyncVersion = localCursor?.version ?? 0
     const res = await datasyncGetSyncGroupInfoApi({ since: lastSyncVersion })
     if (res.code !== 0 || !res.result) {
       return
     }
     const need = res.result.groupVersions.filter((v) => {
-      const local = DsStore.getGroups().find(g => String(g.groupId) === v.groupId)
+      const local = groupService.list().find(g => String(g.groupId) === v.groupId)
       const localVersion = (local?.version as number) ?? 0
       return localVersion < v.version
     })
     if (need.length) {
       const syncRes = await groupSyncApi({
         groups: need.map((g) => {
-          const local = DsStore.getGroups().find(row => String(row.groupId) === g.groupId)
+          const local = groupService.list().find(row => String(row.groupId) === g.groupId)
           return { groupId: g.groupId, version: (local?.version as number) ?? 0 }
         }),
       })
       if (syncRes.code === 0 && syncRes.result?.groups?.length) {
-        DsStore.saveGroups(syncRes.result.groups as Record<string, unknown>[])
+        groupService.save(syncRes.result.groups as Record<string, unknown>[])
       }
     }
-    DsStore.upsertCursor('groups', -1, res.result.serverTimestamp)
+    datasyncService.upsert('groups', -1, res.result.serverTimestamp)
   },
 }

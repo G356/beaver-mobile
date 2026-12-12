@@ -1,0 +1,55 @@
+/**
+ * Copyright (c) 2024-2026 Beaver IM Team
+ * SPDX-License-Identifier: MIT
+ * Project: beaver-uniapp
+ * https://github.com/beaver-im/beaver-uniapp
+ *
+ * 中文：
+ * 本文件为海狸 IM（Beaver IM）开源项目源代码。
+ * 版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
+ * 禁止删除、篡改或替换本文件头部版权与许可声明。
+ * 使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
+ *
+ * English:
+ * This file is part of the Beaver IM open-source project.
+ * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
+ * Do not remove, alter, or replace this copyright and license header.
+ * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
+ */
+
+export type AiToolStatus = 'running' | 'done' | 'error'
+
+export interface IAiToolStep {
+  id: string
+  name: string
+  label: string
+  status: AiToolStatus
+  inputText: string
+  outputText: string
+  path: string
+  rawInput: string
+}
+
+export type AiArtifactType = 'md' | 'html'
+
+export interface IAiArtifact {
+  id: string
+  name: string
+  type: AiArtifactType
+  content: string
+  timestamp: number
+  path: string
+}
+
+export interface ILgPayload {
+  name: string
+  content: string
+  dataJson: string
+}
+
+export interface IAiSpace {
+  id: string
+  deviceId: string
+  name: string
+  path: string
+}

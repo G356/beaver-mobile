@@ -18,8 +18,8 @@
  */
 
 import { request } from '@/utils/request/request'
-import { getBaseUrl } from '@/common/config/env'
-import { getLocal } from '@/utils/local'
+import { baseUrl } from '@/env.json'
+import { StorageUtil } from '@/utils/storage/storageUtil'
 import type {
   IPhoneLoginReq,
   IPhoneLoginRes,
@@ -34,7 +34,7 @@ import type {
   IResetPasswordRes,
 } from '@/types/ajax/auth'
 
-const base = () => getBaseUrl()
+const base = () => baseUrl
 
 export const phoneLoginApi = (data: IPhoneLoginReq) =>
   request<IPhoneLoginRes>({
@@ -110,7 +110,7 @@ export const kickDeviceApi = (data: { deviceId: string }) =>
   })
 
 export const checkAuthOrRedirect = async () => {
-  const token = getLocal('token')
+  const token = StorageUtil.getString('token')
   if (!token) {
     return false
   }

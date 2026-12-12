@@ -25,23 +25,27 @@
         </view>
       </view>
     </scroll-view>
+    <createCircleDialog v-model="createOpen" @created="onCreated" />
   </BeaverLayout>
 </template>
 
 <script lang="ts">
 import { ref, onMounted } from 'vue'
-import BeaverLayout from '@/component/layout/layout.vue'
-import BeaverImage from '@/component/image/image.vue'
+import BeaverLayout from '@/component/ui/layout/layout.vue'
+import BeaverImage from '@/component/ui/image/image.vue'
+import createCircleDialog from './components/createCircleDialog.vue'
 import { getMyCircleListApi } from '@/api/circle'
-import type { ICircleListItem } from '@/types/api/circle'
+import type { ICircleListItem, ICreateCircleRes } from '@/types/api/circle'
+import { showToast } from '@/component/ui/toast/index'
 
 export default {
   name: 'CircleList',
-  components: { BeaverLayout, BeaverImage },
+  components: { BeaverLayout, BeaverImage, createCircleDialog },
   setup() {
     const list = ref<ICircleListItem[]>([])
     const loading = ref(false)
     const page = ref(1)
+    const createOpen = ref(false)
 
     const load = async () => {
       loading.value = true
@@ -67,8 +71,19 @@ export default {
       })
     }
 
-    const goCreate = () => uni.navigateTo({ url: '/pages/circle/create/create' })
+    const goCreate = () => {
+      createOpen.value = true
+    }
     const goJoin = () => uni.navigateTo({ url: '/pages/circle/join/join' })
+
+    const onCreated = (result: ICreateCircleRes) => {
+      showToast('创建成功')
+      uni.navigateTo({
+        url: `/pages/circle/feed/feed?circleId=${encodeURIComponent(result.circleId)}&name=${encodeURIComponent(result.name)}&role=1`,
+      })
+      page.value = 1
+      void load()
+    }
 
     onMounted(() => {
       void load()
@@ -79,8 +94,10 @@ export default {
       loading,
       loadMore,
       openCircle,
+      createOpen,
       goCreate,
       goJoin,
+      onCreated,
       goBack: () => uni.navigateBack(),
     }
   },

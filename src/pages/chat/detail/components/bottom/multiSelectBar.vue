@@ -42,7 +42,7 @@ export default {
       if (!hasSelection.value) return
       forwardStore.setPayload([...pageChatStore.selectedMessageIds], mode)
       pageChatStore.cancelMultiSelect()
-      uni.navigateTo({ url: '/pages/chat/forwardPicker/forwardPicker' })
+      uni.navigateTo({ url: '/pages/chat/forward/forward' })
     }
 
     const onForwardOne = () => goPick(1)

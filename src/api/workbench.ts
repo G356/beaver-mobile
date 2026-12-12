@@ -18,10 +18,10 @@
  */
 
 import { request } from '@/utils/request/request'
-import { getBaseUrl } from '@/common/config/env'
+import { baseUrl } from '@/env.json'
 import type { IListWorkbenchAppsRes } from '@/types/api/workbench'
 
-const base = () => getBaseUrl()
+const base = () => baseUrl
 
 /** 移动端工作台应用列表（clientScope=2） */
 export const listWorkbenchAppsApi = () =>

@@ -64,10 +64,10 @@
 import { ref, computed } from 'vue';
 import { createMomentApi } from '@/api/moment';
 import type { ICreateMomentReq } from '@/types/ajax/moment';
-import { openAlbum, CompressMode } from '@/utils/upload/upload';
-import Logger from '@/logger/logger';
-import BeaverImage from '@/component/image/image.vue';
-import BeaverLayout from '@/component/layout/layout.vue';
+import { openAlbum, CompressMode } from '@/common/upload/upload';
+import Logger from '@/utils/logger/logger';
+import BeaverImage from '@/component/ui/image/image.vue';
+import BeaverLayout from '@/component/ui/layout/layout.vue';
 
 export default {
   components: {

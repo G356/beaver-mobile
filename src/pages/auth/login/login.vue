@@ -1,7 +1,11 @@
 <template>
   <view class="container">
     <view class="top-gradient"></view>
-    
+    <!-- #ifndef H5 -->
+    <view class="dev-entry" @click="openDeveloper">
+      <image class="dev-entry-icon" src="/static/img/common/settings.svg" mode="aspectFit" />
+    </view>
+    <!-- #endif -->
     <view class="content">
       <view class="logo-container">
         <view class="logo">
@@ -64,16 +68,14 @@
 
 <script lang="ts">
 import { reactive, ref, watch, computed } from 'vue';
-// import { showMsg } from '@/utils/Toast';
 import { MD5 } from 'crypto-js';
 import { useUserStore } from '@/pinia/user/user';
-import { setLocal } from '@/utils/local';
-import WsManager from '@/ws-manager/ws'
-import { useInitStore } from '@/pinia/init/init';
+import { StorageUtil } from '@/utils/storage/storageUtil';
+import { runLoggedInBootstrap } from '@/app/loggedInBootstrap';
 import { APP_CONFIG } from '@/config/data';
 import { emailPasswordLoginApi } from '@/api/auth';
-import Logger from '@/logger/logger';
-import { showToast } from '@/component/toast';
+import Logger from '@/utils/logger/logger';
+import { showToast } from '@/component/ui/toast/index';
 
 export default {
   setup() {
@@ -83,7 +85,6 @@ export default {
       password: string;
     }
     const sUserInfo = useUserStore();
-    const initStore = useInitStore();
     const userInfo = reactive<userInfo>({
       email: '',
       password: ''
@@ -146,6 +147,10 @@ export default {
       });
     }
 
+    function openDeveloper() {
+      navigateToPage('/pages/developer/developer')
+    }
+
     async function goHome(): Promise<void> {
       // 标记已经点击过登录按钮，以便显示错误提示
       emailTouched.value = true;
@@ -160,13 +165,11 @@ export default {
         
         if (res.code === 0) {
           // 存储token
-          setLocal('token', res.result.token);
-          setLocal('userId', res.result.userId);
+          StorageUtil.setString('token', res.result.token);
+          StorageUtil.setString('userId', res.result.userId);
           
           // 先初始化应用，确保所有接口和数据都准备好
-          await initStore.initApp();
-          
-          // 初始化完成后再跳转页面
+          await runLoggedInBootstrap();
           uni.reLaunch({
             url: '/pages/chat/list/list',
             animationType: 'pop-in',
@@ -191,6 +194,7 @@ export default {
       inputEmail,
       inputPass,
       navigateToPage,
+      openDeveloper,
       goHome,
       userInfo,
       passwordType,
@@ -210,6 +214,19 @@ export default {
   min-height: 100vh;
   background-color: #FFFFFF;
   position: relative;
+}
+
+.dev-entry {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 16rpx);
+  right: 32rpx;
+  z-index: 2;
+  padding: 16rpx;
+
+  .dev-entry-icon {
+    width: 44rpx;
+    height: 44rpx;
+  }
 }
 
 .top-gradient {

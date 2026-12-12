@@ -18,10 +18,10 @@
 
 <script lang="ts">
 import { ref } from 'vue'
-import BeaverLayout from '@/component/layout/layout.vue'
+import BeaverLayout from '@/component/ui/layout/layout.vue'
 import { joinCircleApi, resolveCircleInviteApi } from '@/api/circle'
 import type { IResolveCircleInviteRes } from '@/types/api/circle'
-import { showToast } from '@/component/toast'
+import { showToast } from '@/component/ui/toast/index'
 
 export default {
   name: 'CircleJoin',

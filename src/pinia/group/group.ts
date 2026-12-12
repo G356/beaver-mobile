@@ -1,252 +1,105 @@
-import { defineStore } from 'pinia';
-import { getGroupInfoApi, handleGroupJoinRequestApi } from '@/api/group';
-import { DsStore } from '@/storage/dsStore';
-import { syncManager } from '@/core/datasync/manager';
-import { groupMemberBusiness } from '@/core/business/groupMemberBusiness';
-import { resolveConversationId, resolveGroupId } from '@/utils/groupId';
-import type { IGroupJoinRequestSyncItem } from '@/types/api/group';
-import type {
-  IGroupInfo,
-  IGroupMember,
-} from '@/types/ajax/group';
-import { preloadFiles } from '@/utils/mediaCache/file';
+/**
+ * Copyright (c) 2024-2026 Beaver IM Team
+ * SPDX-License-Identifier: MIT
+ * Project: beaver-uniapp
+ * https://github.com/beaver-im/beaver-uniapp
+ *
+ * 中文：
+ * 本文件为海狸 IM（Beaver IM）开源项目源代码。
+ * 版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
+ * 禁止删除、篡改或替换本文件头部版权与许可声明。
+ * 使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
+ *
+ * English:
+ * This file is part of the Beaver IM open-source project.
+ * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
+ * Do not remove, alter, or replace this copyright and license header.
+ * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
+ */
 
-interface IMemberCache {
-  memberList: IGroupMember[];
-  lastUpdateTime: number;
-}
+import { defineStore } from 'pinia'
+import type { IGroupInfo } from '@/types/ajax/group'
+import { groupBusiness, resolveConversationId, resolveGroupId } from '@/core/business/group/group'
+import { preloadFiles } from '@/utils/file/cache'
 
+/** 对标 Flutter GroupStore：仅群资料镜像 */
 export const useGroupStore = defineStore('useGroupStore', {
-  state: (): {
-    groupList: IGroupInfo[],
-    groupMap: Map<string, IGroupInfo>,
-    _memberMap: Map<string, IMemberCache>,
-  } => ({
-    /**
-     * @description: 群组列表
-     */
-    groupList: [],
-    /**
-     * @description: 群组列表Map形式
-     */
-    groupMap: new Map(),
-    /**
-     * @description: 群成员Map，key为群组ID
-     */
-    _memberMap: new Map(),
+  state: () => ({
+    groupMap: {} as Record<string, IGroupInfo>,
+    version: 0,
   }),
-  
-  getters: {
-    /**
-     * @description: 根据群组ID获取群组信息
-     * @param {string} groupId - 群组ID (实际上是conversationId)
-     * @returns {IGroupInfo | undefined} 群组信息
-     */
-    getGroupById: (state) => (groupId: string): IGroupInfo => {
-      const group = state.groupMap.get(groupId);
-      if (!group) {
-        console.error('当前群组Map keys:', groupId);
-      }
-      return group;
-    },
-    
-    /**
-     * @description: 根据群组ID获取群成员列表
-     * @param {string} groupId - 群组ID
-     * @returns {IGroupMember[]} 群成员列表
-     */
-    getMembersByGroupId: (state) => (idOrConversationId: string): IGroupMember[] => {
-      const cache =
-        state._memberMap.get(idOrConversationId)
-        ?? state._memberMap.get(resolveConversationId(idOrConversationId))
-        ?? state._memberMap.get(resolveGroupId(idOrConversationId));
-      if (!cache) return [];
-      return cache.memberList;
-    },
 
-    getPendingJoinRequests: () => (idOrConversationId: string): IGroupJoinRequestSyncItem[] => {
-      const gid = resolveGroupId(idOrConversationId);
-      return DsStore.getPendingJoinRequestsByGroupId(gid);
+  getters: {
+    groupList: (state): IGroupInfo[] => Object.values(state.groupMap),
+
+    getGroupById: (state) => (idOrConversationId: string): IGroupInfo | undefined => {
+      if (!idOrConversationId) {
+        return undefined
+      }
+      const direct = state.groupMap[idOrConversationId]
+      if (direct) {
+        return direct
+      }
+      const conversationId = resolveConversationId(idOrConversationId)
+      return state.groupMap[conversationId]
     },
   },
-  
+
   actions: {
     reset() {
-      this.groupList = [];
-      this.groupMap = new Map();
-      this._memberMap = new Map();
+      this.groupMap = {}
+      this.version = 0
     },
 
-    /**
-     * @description: 预加载群组头像
-     */
-    async preloadGroupAvatars() {
-      try {
-        const fileNames = this.groupList
-          .filter(group => group.fileName)
-          .map(group => group.fileName!);
-        
-        if (fileNames.length > 0) {
-          console.log('预加载群组头像:', fileNames.length, '张');
-          await preloadFiles(fileNames);
-        }
-      } catch (error) {
-        console.error('预加载群组头像失败:', error);
-      }
-    },
-    
-    /**
-     * @description: 获取群组列表
-     */
     loadFromLocal() {
-      const raw = DsStore.getGroups()
-      this.groupList = raw.map((g) => ({
-        title: String(g.title || ''),
-        fileName: String(g.fileName || ''),
-        conversationId: String(g.conversationId || g.groupId || ''),
-        memberCount: Number(g.memberCount || 0),
-      })) as IGroupInfo[]
-      this.convertGroupListToMap()
-    },
-
-    async refreshFromServer() {
-      await syncManager.autoSync({ isBackground: true })
-      this.loadFromLocal()
-      await this.preloadGroupAvatars()
-    },
-
-    updateGroupInfo(idOrConversationId: string) {
-      const apiGroupId = resolveGroupId(idOrConversationId);
-      return getGroupInfoApi({ groupId: apiGroupId }).then(res => {
-        if (res.code === 0) {
-          const conversationId =
-            res.result.conversationId || resolveConversationId(apiGroupId);
-          const updatedGroup: IGroupInfo = {
-            title: res.result.title,
-            fileName: res.result.fileName,
-            memberCount: res.result.memberCount,
-            conversationId,
-          };
-          DsStore.saveGroups([{
-            groupId: apiGroupId,
-            conversationId,
-            title: updatedGroup.title,
-            fileName: updatedGroup.fileName,
-            memberCount: updatedGroup.memberCount,
-          }]);
-          this.groupMap.set(conversationId, updatedGroup);
-          const index = this.groupList.findIndex(
-            group => group.conversationId === conversationId,
-          );
-          if (index !== -1) {
-            this.groupList[index] = updatedGroup;
-          } else {
-            this.groupList.push(updatedGroup);
-          }
-          return res;
-        }
-        return res;
-      }).catch(error => {
-        console.error('Failed to update group info:', error);
-        throw error;
-      });
-    },
-
-    async handleJoinRequest(
-      idOrConversationId: string,
-      requestId: number,
-      status: 1 | 2,
-    ) {
-      const res = await handleGroupJoinRequestApi({ requestId, status });
-      if (res.code === 0) {
-        await this.refreshFromServer();
-        const gid = resolveGroupId(idOrConversationId);
-        if (res.result?.version) {
-          DsStore.upsertSyncStatus('requests', gid, { version: res.result.version });
-        }
+      const next: Record<string, IGroupInfo> = {}
+      for (const group of groupBusiness.getGroupListForUi()) {
+        next[group.conversationId] = group
       }
-      return res;
-    },
-    
-    /**
-     * @description: 将groupList转换为Map形式
-     */
-    convertGroupListToMap() {
-      const groupMap = new Map();
-      this.groupList?.forEach((group: IGroupInfo) => {
-        groupMap.set(group.conversationId, group);
-      });
-      this.groupMap = groupMap;
+      this.groupMap = next
+      this.version += 1
     },
 
-    /**
-     * @description: 获取群成员列表
-     * @param {string} groupId - 群组ID
-     * @param {boolean} forceUpdate - 是否强制更新
-     * @param {number} page - 页码，可选
-     * @param {number} limit - 每页数量，可选
-     */
-    async fetchGroupMembers(idOrConversationId: string) {
-      const groupId = resolveGroupId(idOrConversationId)
-      const local = DsStore.getSyncStatus('members', groupId)
-      const localVersion = local?.version ?? 0
-      await groupMemberBusiness.syncGroupMembersByVersion(groupId, localVersion)
-      const memberList = groupMemberBusiness.getMembersForUi(groupId)
-      const cacheKey = idOrConversationId
-      this._memberMap.set(cacheKey, {
-        memberList,
-        lastUpdateTime: Date.now(),
-      })
-      if (cacheKey !== groupId) {
-        this._memberMap.set(groupId, {
-          memberList,
-          lastUpdateTime: Date.now(),
-        })
-      }
-      return { code: 0, result: { list: memberList } }
-    },
-
-    /**
-     * @description: 添加群成员
-     * @param {string} groupId - 群组ID
-     * @param {IGroupMember[]} members - 要添加的成员列表
-     */
-    addMembers(groupId: string, members: IGroupMember[]) {
-      const cache = this._memberMap.get(groupId);
-      if (cache) {
-        cache.memberList.push(...members);
-        cache.lastUpdateTime = Date.now();
+    async preloadGroupAvatars() {
+      const fileNames = this.groupList
+        .map(g => g.fileName)
+        .filter((f): f is string => Boolean(f))
+      if (fileNames.length) {
+        await preloadFiles(fileNames)
       }
     },
 
-    /**
-     * @description: 移除群成员
-     * @param {string} groupId - 群组ID
-     * @param {string[]} memberIds - 要移除的成员ID列表
-     */
-    removeMembers(groupId: string, memberIds: string[]) {
-      const cache = this._memberMap.get(groupId);
-      if (cache) {
-        cache.memberList = cache.memberList.filter(member => !memberIds.includes(member.userId));
-        cache.lastUpdateTime = Date.now();
+    async updateGroupsByIds(groupIds: string[]) {
+      if (!groupIds.length) {
+        return
       }
+      const groups = await groupBusiness.fetchGroupsByIds(groupIds)
+      if (!groups.length) {
+        return
+      }
+      const next = { ...this.groupMap }
+      for (const group of groups) {
+        next[group.conversationId] = group
+      }
+      this.groupMap = next
+      this.version += 1
     },
 
-    /**
-     * @description: 移除群组
-     * @param {string} groupId - 群组ID
-     */
+    async updateGroupInfo(idOrConversationId: string) {
+      const apiGroupId = resolveGroupId(idOrConversationId)
+      await this.updateGroupsByIds([apiGroupId])
+    },
+
     removeGroup(idOrConversationId: string) {
-      const conversationId = resolveConversationId(idOrConversationId);
-      const apiGroupId = resolveGroupId(idOrConversationId);
-      this.groupList = this.groupList.filter(
-        group => group.conversationId !== conversationId,
-      );
-      this.groupMap.delete(conversationId);
-      this._memberMap.delete(conversationId);
-      this._memberMap.delete(apiGroupId);
-      DsStore.removeGroupById(apiGroupId);
+      const conversationId = resolveConversationId(idOrConversationId)
+      if (!this.groupMap[conversationId]) {
+        return
+      }
+      const next = { ...this.groupMap }
+      delete next[conversationId]
+      this.groupMap = next
+      this.version += 1
+      groupBusiness.removeLocal(idOrConversationId)
     },
   },
-});
-
+})

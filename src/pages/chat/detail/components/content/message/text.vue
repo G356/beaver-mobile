@@ -1,12 +1,13 @@
 <template>
   <view class="bubble text-bubble" @longpress="$emit('longpress', $event)">
-    <rich-text :nodes="nodes" class="text" />
+    <text v-if="!useRichText" class="text">{{ content }}</text>
+    <rich-text v-else :nodes="nodes" class="text rich" />
   </view>
 </template>
 
 <script lang="ts">
 import { computed } from 'vue'
-import { buildEmojiRichHtml } from './richText'
+import { buildTextRichHtml, textNeedsRichText } from './richText'
 
 export default {
   name: 'ChatMessageText',
@@ -16,8 +17,9 @@ export default {
   },
   emits: ['longpress'],
   setup(props) {
-    const nodes = computed(() => buildEmojiRichHtml(props.content))
-    return { nodes }
+    const useRichText = computed(() => textNeedsRichText(props.content))
+    const nodes = computed(() => buildTextRichHtml(props.content, props.isSelf))
+    return { nodes, useRichText }
   },
 }
 </script>
@@ -26,8 +28,15 @@ export default {
 .text-bubble {
   .text {
     font-size: 30rpx;
-    line-height: 1.4;
+    line-height: 42rpx;
     color: #333;
+    word-break: break-word;
+    white-space: pre-wrap;
+  }
+
+  .rich {
+    display: block;
+    word-break: break-word;
   }
 }
 </style>

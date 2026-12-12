@@ -12,10 +12,10 @@
 
 <script lang="ts">
 import { ref } from 'vue';
-import BeaverLayout from '@/component/layout/layout.vue';
+import BeaverLayout from '@/component/ui/layout/layout.vue';
 import { BeaverButton } from '@/component';
 import { updatePasswordApi } from '@/api/user';
-import { showToast } from '@/component/toast';
+import { showToast } from '@/component/ui/toast/index';
 
 export default {
   name: 'ChangePassword',

@@ -2,7 +2,6 @@
 export interface IPhoneLoginReq {
   phone: string;
   password: string;
-  deviceId?: string;
 }
 
 // 手机号登录响应
@@ -15,7 +14,6 @@ export interface IPhoneLoginRes {
 export interface IEmailPasswordLoginReq {
   email: string;
   password: string;
-  deviceId?: string;
 }
 
 // 邮箱密码登录响应

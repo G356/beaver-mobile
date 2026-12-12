@@ -40,9 +40,10 @@
 import { computed } from 'vue';
 import { onShow } from '@dcloudio/uni-app';
 import { useGroupStore } from '@/pinia/group/group';
+import { useAppStore } from '@/pinia/app/app';
 import type { IGroupInfo } from '@/types/ajax/group';
-import BeaverLayout from '@/component/layout/layout.vue';
-import BeaverImage from '@/component/image/image.vue';
+import BeaverLayout from '@/component/ui/layout/layout.vue';
+import BeaverImage from '@/component/ui/image/image.vue';
 
 interface GroupInfo extends IGroupInfo {
   lastMessage?: string;
@@ -55,11 +56,12 @@ export default {
   },
   setup() {
     const groupStore = useGroupStore();
+    const appStore = useAppStore();
     const groupList = computed(() => groupStore.groupList as GroupInfo[]);
 
     onShow(() => {
       groupStore.loadFromLocal();
-      void groupStore.refreshFromServer();
+      void appStore.refreshData();
     });
 
     const goBack = () => {

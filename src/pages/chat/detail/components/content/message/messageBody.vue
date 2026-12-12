@@ -85,6 +85,18 @@
       :is-self="isSelf"
       @longpress="onLongPress"
     />
+    <linkMessage
+      v-else-if="msgType === MessageType.LINK && message.linkMsg"
+      :link-msg="message.linkMsg"
+      :is-self="isSelf"
+      @longpress="onLongPress"
+    />
+    <markdownMessage
+      v-else-if="msgType === MessageType.CLOUD_DOC && message.cloudDocMsg"
+      :markdown-msg="cloudAsMarkdown"
+      :is-self="isSelf"
+      @longpress="onLongPress"
+    />
     <unknownMessage v-else @longpress="onLongPress" />
   </view>
 </template>
@@ -106,6 +118,7 @@ import callMessage from './call.vue'
 import markdownMessage from './markdown.vue'
 import audioFileMessage from './audioFile.vue'
 import cardMessage from './card.vue'
+import linkMessage from './link.vue'
 import unknownMessage from './unknown.vue'
 
 function pickUrl(payload: Record<string, unknown> | undefined, key = 'fileUrl') {
@@ -128,6 +141,7 @@ export default {
     markdownMessage,
     audioFileMessage,
     cardMessage,
+    linkMessage,
     unknownMessage,
   },
   props: {
@@ -162,6 +176,14 @@ export default {
       return Number(s) || 0
     })
 
+    const cloudAsMarkdown = computed(() => {
+      const raw = props.message.cloudDocMsg as { title?: string; content?: string } | undefined
+      return {
+        title: raw?.title || '云文档',
+        content: raw?.content || '',
+      }
+    })
+
     const onLongPress = (e: Event) => emit('longpress', e)
 
     const previewImage = (fileName: string) => {
@@ -180,6 +202,7 @@ export default {
       videoThumbFile,
       fileUrl,
       fileSize,
+      cloudAsMarkdown,
       onLongPress,
       previewImage,
     }

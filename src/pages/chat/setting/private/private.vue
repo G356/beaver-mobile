@@ -4,8 +4,15 @@
     <view v-else-if="error" class="center">{{ error }}</view>
     <view v-else-if="view" class="page">
       <view class="card profile">
+        <BeaverAvatar
+          v-if="view.peerUserId"
+          class="avatar"
+          :user-id="view.peerUserId"
+          :conversation-id="view.conversationId"
+          mode="aspectFill"
+        />
         <BeaverImage
-          v-if="view.avatarFileName"
+          v-else-if="view.avatarFileName"
           :file-name="view.avatarFileName"
           mode="aspectFill"
           image-class="avatar"
@@ -13,7 +20,7 @@
         <view v-else class="avatar placeholder" />
         <view class="meta">
           <text class="name">{{ view.nickname }}</text>
-          <text class="sub">ID: {{ view.conversationId }}</text>
+          <text class="sub">ID: {{ view.peerUserId || view.conversationId }}</text>
         </view>
       </view>
       <view class="card row">
@@ -60,16 +67,23 @@
 <script lang="ts">
 import { ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
-import BeaverLayout from '@/component/layout/layout.vue'
-import BeaverImage from '@/component/image/image.vue'
-import BeaverDialog from '@/component/dialog/index.vue'
-import { conversationBusiness } from '@/core/business/conversationBusiness'
-import type { IChatSettingView } from '@/core/business/conversationBusiness'
-import { showToast } from '@/component/toast'
+import BeaverLayout from '@/component/ui/layout/layout.vue'
+import BeaverImage from '@/component/ui/image/image.vue'
+import { BeaverAvatar } from '@/component'
+import { syncManager } from '@/core/datasync/manager'
+import { useFriendStore } from '@/pinia/friend/friend'
+import { useConversationStore } from '@/pinia/conversation/conversation'
+import BeaverDialog from '@/component/ui/dialog/index.vue'
+import { conversationBusiness } from '@/core/business/chat/conversation'
+import {
+  userConversationBusiness,
+  type IChatSettingView,
+} from '@/core/business/chat/userConversation'
+import { showToast } from '@/component/ui/toast/index'
 
 export default {
   name: 'PrivateChatSettingPage',
-  components: { BeaverLayout, BeaverImage, BeaverDialog },
+  components: { BeaverLayout, BeaverImage, BeaverAvatar, BeaverDialog },
   setup() {
     const conversationId = ref('')
     const loading = ref(true)
@@ -82,7 +96,7 @@ export default {
     const load = () => {
       loading.value = true
       error.value = ''
-      const v = conversationBusiness.getSettingView(conversationId.value)
+      const v = userConversationBusiness.getSettingView(conversationId.value)
       if (!v) {
         error.value = '会话不存在'
         view.value = null
@@ -94,7 +108,11 @@ export default {
 
     onLoad((q) => {
       conversationId.value = String(q?.id || '')
-      load()
+      void syncManager.autoSync({ isBackground: true }).then(() => {
+        useFriendStore().loadFromLocal()
+        useConversationStore().loadFromLocal()
+        load()
+      })
     })
 
     const goBack = () => uni.navigateBack()
@@ -104,7 +122,7 @@ export default {
       const next = !view.value.isTop
       saving.value = true
       try {
-        await conversationBusiness.togglePin(conversationId.value, next)
+        await userConversationBusiness.togglePin(conversationId.value, next)
         view.value = { ...view.value, isTop: next }
       } catch (e) {
         showToast(e instanceof Error ? e.message : '操作失败', 2000, 'none')
@@ -118,7 +136,7 @@ export default {
       const next = !view.value.isMuted
       saving.value = true
       try {
-        await conversationBusiness.toggleMute(conversationId.value, next)
+        await userConversationBusiness.toggleMute(conversationId.value, next)
         view.value = { ...view.value, isMuted: next }
       } catch (e) {
         showToast(e instanceof Error ? e.message : '操作失败', 2000, 'none')
@@ -200,10 +218,18 @@ export default {
   height: 104rpx;
   border-radius: 24rpx;
   flex-shrink: 0;
+  overflow: hidden;
 
   &.placeholder {
     background: #f1f2f6;
   }
+}
+
+:deep(.avatar .avatar-img),
+:deep(.avatar image) {
+  width: 104rpx;
+  height: 104rpx;
+  border-radius: 24rpx;
 }
 
 .meta {

@@ -17,25 +17,18 @@
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
 
-import { emojiMap } from '@/utils/emoji'
+import { marked } from 'marked'
+import { emojiMap } from '@/utils/emoji/emoji'
 
-/** 将文本中的 [表情] 转为 rich-text 可用的 HTML（对标 Flutter TextMessage） */
-export function buildEmojiRichHtml(content: string): string {
-  if (!content) return ''
-  let html = content
-  const matches = content.match(/\[[^\]]+\]/g)
-  if (!matches) return html
-  for (const match of matches) {
-    const url = emojiMap(match)
-    if (url) {
-      const imgTag = `<img src="${url}" style="width:1.8em;height:1.8em;display:inline-block;vertical-align:middle;margin:0 2px;"></img>`
-      html = html.replace(match, imgTag)
-    }
-  }
-  return html
-}
+const EMOJI_TOKEN = /\[[^\]]+\]/g
+const URL_IN_TEXT = /(https?:\/\/[^\s<]+|beaver:\/\/[^\s<]+)/i
 
-function escapeHtml(text: string): string {
+marked.setOptions({
+  breaks: true,
+  gfm: true,
+})
+
+export function escapeHtml(text: string): string {
   return text
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -43,23 +36,64 @@ function escapeHtml(text: string): string {
     .replace(/"/g, '&quot;')
 }
 
-/** 轻量 Markdown → rich-text HTML（标题/粗体/链接/换行） */
-export function buildMarkdownRichHtml(content: string): string {
+function contentHasEmojiToken(raw: string): boolean {
+  const matches = raw.match(EMOJI_TOKEN)
+  if (!matches) return false
+  return matches.some(m => Boolean(emojiMap(m)))
+}
+
+/** 纯文本气泡：转义 + 表情 + 链接（对标 PC / Flutter TextMessage，不做 Markdown） */
+export function textNeedsRichText(content: string): boolean {
+  if (!content) return false
+  if (contentHasEmojiToken(content)) return true
+  return URL_IN_TEXT.test(content)
+}
+
+export function buildTextRichHtml(content: string, isSelf = false): string {
   if (!content) return ''
+  const linkColor = isSelf ? '#1A73E8' : '#576B95'
   let html = escapeHtml(content)
-  html = html.replace(/^### (.+)$/gm, '<div style="font-size:1.05em;font-weight:600;margin:6px 0 4px;">$1</div>')
-  html = html.replace(/^## (.+)$/gm, '<div style="font-size:1.1em;font-weight:600;margin:8px 0 4px;">$1</div>')
-  html = html.replace(/^# (.+)$/gm, '<div style="font-size:1.15em;font-weight:600;margin:8px 0 6px;">$1</div>')
-  html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-  html = html.replace(/`([^`]+)`/g, '<code style="background:rgba(0,0,0,0.06);padding:0 4px;border-radius:4px;">$1</code>')
+
+  html = html.replace(EMOJI_TOKEN, (match) => {
+    const url = emojiMap(match)
+    if (url) {
+      return `<img src="${url}" style="width:1.8em;height:1.8em;display:inline-block;vertical-align:middle;margin:0 2px;"></img>`
+    }
+    return match
+  })
+
   html = html.replace(
-    /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
-    '<a href="$2" style="color:#ff7d45;">$1</a>',
+    /(https?:\/\/[^\s<]+|beaver:\/\/[^\s<]+)/gi,
+    (url) =>
+      `<a href="${url}" style="color:${linkColor};text-decoration:underline;word-break:break-all;">${url}</a>`,
   )
-  html = html.replace(
-    /(https?:\/\/[^\s<]+)/g,
-    '<a href="$1" style="color:#ff7d45;">$1</a>',
-  )
+
   html = html.replace(/\n/g, '<br/>')
   return html
+}
+
+/** @deprecated 使用 buildTextRichHtml */
+export function buildEmojiRichHtml(content: string): string {
+  return buildTextRichHtml(content, false)
+}
+
+function themedMarkdownLink(html: string, isSelf: boolean): string {
+  const linkColor = isSelf ? '#FFD4B8' : '#FF7D45'
+  return html.replace(/<a\s/gi, `<a style="color:${linkColor};text-decoration:underline;" `)
+}
+
+/** Markdown 消息正文（对标 PC marked） */
+export function renderMarkdownHtml(content: string, isSelf = false): string {
+  if (!content) return ''
+  try {
+    const raw = marked.parse(content) as string
+    return themedMarkdownLink(raw, isSelf)
+  } catch {
+    return buildTextRichHtml(content, isSelf)
+  }
+}
+
+/** @deprecated 使用 renderMarkdownHtml */
+export function buildMarkdownRichHtml(content: string): string {
+  return renderMarkdownHtml(content, false)
 }

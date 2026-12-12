@@ -46,7 +46,7 @@
         
         <!-- 卡片底部 -->
         <view class="card-footer">
-          <view class="qrcode-text">扫一扫上面的二维码，添加我为好友</view>
+          <view class="qrcode-text">分享二维码，添加我为好友</view>
         </view>
       </view>
       
@@ -67,12 +67,12 @@
 <script lang="ts">
 import { computed, ref, nextTick, getCurrentInstance, watch } from 'vue';
 import { useUserStore } from '@/pinia/user/user';
-import BeaverLayout from '@/component/layout/layout.vue';
-import BeaverImage from '@/component/image/image.vue';
+import BeaverLayout from '@/component/ui/layout/layout.vue';
+import BeaverImage from '@/component/ui/image/image.vue';
 import { APP_CONFIG } from '@/config/data';
-import Logger from '@/logger/logger';
-import { showToast } from '@/component/toast';
-import { getCurrentVersion } from '@/utils/update/update';
+import Logger from '@/utils/logger/logger';
+import { showToast } from '@/component/ui/toast/index';
+import { appVersion } from '@/common/config/header';
 import type { QRCodeData } from '@/types/utils/qrcode';
 
 export default {
@@ -143,7 +143,7 @@ export default {
       const qrData: QRCodeData<'addFriend'> = {
         action: "addFriend",
         appName: APP_CONFIG.englishName,
-        version: getCurrentVersion(),
+        version: appVersion(),
         timestamp: Date.now(),
         expireAt: -1, // 24小时过期
         payload: {

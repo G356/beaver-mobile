@@ -18,9 +18,9 @@
  */
 
 import { request } from '@/utils/request/request'
-import { getBaseUrl } from '@/common/config/env'
+import { baseUrl } from '@/env.json'
 
-const base = () => getBaseUrl()
+const base = () => baseUrl
 
 export interface IStartCallReq {
   conversationId: string

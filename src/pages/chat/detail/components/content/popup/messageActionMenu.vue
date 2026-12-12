@@ -1,3 +1,3 @@
 <script lang="ts">
-export { default } from '../../../popup/MessageActionMenu.vue'
+export { default } from '../../../popup/messageActionMenu.vue'
 </script>

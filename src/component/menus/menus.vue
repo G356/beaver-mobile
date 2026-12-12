@@ -49,7 +49,6 @@ export default defineComponent({
       default: () => [
         { title: '创建群聊', icon: '&#xe616;', id: 1 },
         { title: '创建小组', icon: '&#xe605;', id: 2 },
-        { title: '扫一扫', icon: '&#xe8b5;', id: 3 },
       ],
     },
   },

@@ -96,7 +96,7 @@
 </template>
 
 <script lang="ts">
-import BeaverLayout from '@/component/layout/layout.vue';
+import BeaverLayout from '@/component/ui/layout/layout.vue';
 import { APP_CONFIG } from '@/config/data';
 
 export default {

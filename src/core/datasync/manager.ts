@@ -17,22 +17,37 @@
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
 
-import { userSync } from '@/core/datasync/user/userSync'
+import { userDatasync } from '@/core/datasync/user/user'
 import { chatDatasync } from '@/core/datasync/chat/index'
-import { friendSync } from '@/core/datasync/friend/friendSync'
-import { friendVerifySync } from '@/core/datasync/friend/friendVerifySync'
-import { groupSync } from '@/core/datasync/group/groupSync'
-import { groupMemberSync } from '@/core/datasync/group/groupMemberSync'
-import { groupJoinRequestSync } from '@/core/datasync/group/groupJoinRequestSync'
-import { notificationSync } from '@/core/datasync/notification/notificationSync'
-import { DsStore } from '@/storage/dsStore'
+import { friendDatasync } from '@/core/datasync/friend/friend'
+import { groupDatasync } from '@/core/datasync/group/group'
+import { notificationDatasync } from '@/core/datasync/notification/notification'
+import { circleDatasync } from '@/core/datasync/circle/circle'
+import { emojiSync } from '@/core/datasync/emoji/sync'
+import { datasyncService } from '@/core/database/services/datasync/datasync'
+
+export type DataSyncLifecycleStatus = 'syncing' | 'ready' | 'error'
+
+type StatusListener = (status: DataSyncLifecycleStatus) => void
 
 class DataSyncManager {
   private isSyncing = false
   private lastSyncTime = 0
+  private statusListeners = new Set<StatusListener>()
 
   get syncing() {
     return this.isSyncing
+  }
+
+  onStatusChange(listener: StatusListener): () => void {
+    this.statusListeners.add(listener)
+    return () => this.statusListeners.delete(listener)
+  }
+
+  private emitStatus(status: DataSyncLifecycleStatus) {
+    for (const listener of this.statusListeners) {
+      listener(status)
+    }
   }
 
   async autoSync(options?: { isBackground?: boolean }): Promise<void> {
@@ -44,18 +59,30 @@ class DataSyncManager {
     if (isBackground && now - this.lastSyncTime < 60_000) {
       return
     }
-    this.isSyncing = true
+
     try {
-      DsStore.runCleanup()
-      await userSync.checkAndSync()
+      if (!isBackground) {
+        this.emitStatus('syncing')
+      }
+      this.isSyncing = true
+      datasyncService.runCleanup()
+      await userDatasync.checkAndSync()
       await chatDatasync.checkAndSync()
-      await friendSync.checkAndSync()
-      await friendVerifySync.checkAndSync()
-      await groupSync.checkAndSync()
-      await groupMemberSync.checkAndSync()
-      await groupJoinRequestSync.checkAndSync()
-      await notificationSync.checkAndSync()
+      await friendDatasync.checkAndSync()
+      await groupDatasync.checkAndSync()
+      await notificationDatasync.checkAndSync()
+      await circleDatasync.checkAndSync()
+      await emojiSync.checkAndSync()
       this.lastSyncTime = Date.now()
+      if (!isBackground) {
+        this.emitStatus('ready')
+      }
+    } catch (e) {
+      console.error('全量同步失败:', e)
+      if (!isBackground) {
+        this.emitStatus('error')
+      }
+      throw e
     } finally {
       this.isSyncing = false
     }

@@ -18,9 +18,9 @@
 <script lang="ts">
 import { ref, computed } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
-import BeaverLayout from '@/component/layout/layout.vue'
+import BeaverLayout from '@/component/ui/layout/layout.vue'
 import { createPostApi } from '@/api/circle'
-import { showToast } from '@/component/toast'
+import { showToast } from '@/component/ui/toast/index'
 
 export default {
   name: 'CirclePost',

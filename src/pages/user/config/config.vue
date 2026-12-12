@@ -79,10 +79,10 @@ import { useFriendStore } from '@/pinia/friend/friend';
 import { useConversationStore } from '@/pinia/conversation/conversation';
 import { pinnedChatApi } from '@/api/chat';
 import { deleteFriendApi } from '@/api/friend';
-import { useInitStore } from '@/pinia/init/init';
-import BeaverLayout from '@/component/layout/layout.vue';
-import BeaverImage from '@/component/image/image.vue';
-import Logger from '@/logger/logger';
+import { useAppStore } from '@/pinia/app/app';
+import BeaverLayout from '@/component/ui/layout/layout.vue';
+import BeaverImage from '@/component/ui/image/image.vue';
+import Logger from '@/utils/logger/logger';
 
 export default {
   components: {
@@ -97,7 +97,7 @@ export default {
     // Store
     const friendStore = useFriendStore();
     const conversationStore = useConversationStore();
-    const initStore = useInitStore();
+    const appStore = useAppStore();
 
     // 计算属性
     const friendInfo = computed(() => {
@@ -184,7 +184,7 @@ export default {
         .then(async (res) => {
           hideDeleteConfirm();
           if (res.code === 0) {
-            await initStore.refreshData();
+            await appStore.refreshData();
             uni.showToast({ title: '删除成功', icon: 'success' });
             setTimeout(() => {
               uni.switchTab({ url: '/pages/chat/list/list' });

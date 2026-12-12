@@ -32,18 +32,18 @@
 
 <script lang="ts">
 import { ref, onMounted } from 'vue'
-import BeaverLayout from '@/component/layout/layout.vue'
-import BeaverImage from '@/component/image/image.vue'
+import BeaverLayout from '@/component/ui/layout/layout.vue'
+import BeaverImage from '@/component/ui/image/image.vue'
 import { getInboxListApi, markReadByEventApi } from '@/api/notification'
 import { userSyncApi } from '@/api/user'
-import { DsStore } from '@/storage/dsStore'
+import { userService } from '@/core/database/services/user/user'
 import { useNotificationStore } from '@/pinia/notification/notification'
 import {
   formatNotificationTime,
   toNotificationEntry,
   type INotificationEntry,
-} from '@/utils/notificationPresent'
-import { refreshTabBarBadges } from '@/utils/tabBarBadge'
+} from '@/core/business/notification/inbox'
+import { refreshTabBarBadges } from '@/app/tabBar/tabBarBadge'
 
 const PAGE_SIZE = 20
 const CATEGORIES = ['moment']
@@ -60,13 +60,13 @@ export default {
     const notificationStore = useNotificationStore()
 
     const ensureUsers = async (fromUserIds: string[]) => {
-      const need = [...new Set(fromUserIds.filter(id => id && !DsStore.getUser(id)))]
+      const need = [...new Set(fromUserIds.filter(id => id && !userService.get(id)))]
       if (!need.length) return
       const syncRes = await userSyncApi({
         userVersions: need.map(userId => ({ userId, version: 0 })),
       })
       if (syncRes.code === 0 && syncRes.result?.users?.length) {
-        DsStore.saveUsers(syncRes.result.users)
+        userService.save(syncRes.result.users)
       }
     }
 

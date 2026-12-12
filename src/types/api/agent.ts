@@ -24,10 +24,19 @@ export interface IAgentConversationItem {
   latestTopicId: string
   preview: string
   updatedAt: number
+  workspaceId?: string
+}
+
+export interface IAgentWorkspaceItem {
+  workspaceId: string
+  deviceId: string
+  name: string
+  path: string
 }
 
 export interface IListAgentConversationsRes {
   list: IAgentConversationItem[]
+  workspaces?: IAgentWorkspaceItem[]
 }
 
 export interface IAgentMessageItem {
@@ -47,6 +56,11 @@ export interface ISendAgentMessageReq {
   parts: { type: string; text: string }[]
   module?: string
   clientMsgId?: string
+  targetDeviceId?: string
+  workspaceId?: string
+  workspacePath?: string
+  modelId?: string
+  modelSource?: string
 }
 
 export interface ISendAgentMessageRes {
@@ -54,4 +68,26 @@ export interface ISendAgentMessageRes {
   topicId: string
   messageId: string
   status: string
+}
+
+export interface IAgentModelItem {
+  modelId: string
+  name: string
+  source: string
+  provider?: string
+  tier?: string
+}
+
+export interface IListAgentModelsRes {
+  official: IAgentModelItem[]
+  custom: IAgentModelItem[]
+}
+
+export interface IAgentTopicItem {
+  topicId: string
+  title: string
+}
+
+export interface IListAgentTopicsRes {
+  list: IAgentTopicItem[]
 }

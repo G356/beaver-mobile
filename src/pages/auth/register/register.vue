@@ -80,8 +80,8 @@ import { emailRegisterApi, getEmailCodeApi } from '@/api/auth';
 import { ref, computed } from 'vue';
 import { MD5 } from 'crypto-js';
 import { APP_CONFIG } from '@/config/data';
-import Logger from '@/logger/logger';
-import { showToast } from '@/component/toast';
+import Logger from '@/utils/logger/logger';
+import { showToast } from '@/component/ui/toast/index';
 
 export default {
   setup() {

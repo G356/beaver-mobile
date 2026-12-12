@@ -32,6 +32,18 @@
 			}
 		},
 		{
+			"path": "pages/chat/forward/forward",
+			"style": {
+				"navigationStyle": "custom"
+			}
+		},
+		{
+			"path": "pages/chat/share/share",
+			"style": {
+				"navigationStyle": "custom"
+			}
+		},
+		{
 			"path": "pages/chat/forwardPicker/forwardPicker",
 			"style": {
 				"navigationStyle": "custom"
@@ -117,14 +129,6 @@
 			}
 		},
 		{
-			"path": "pages/contact/newFriends/new-friends",
-			"style": {
-				"navigationBarTitleText": "new-friends",
-				"enablePullDownRefresh": false,
-				"disableScroll": false
-			}
-		},
-		{
 			"path": "pages/auth/register/register",
 			"style": {
 				"navigationBarTitleText": "register",
@@ -138,6 +142,13 @@
 				"navigationBarTitleText": "login",
 				"enablePullDownRefresh": false,
 				"disableScroll": true
+			}
+		},
+		{
+			"path": "pages/developer/developer",
+			"style": {
+				"navigationStyle": "custom",
+				"enablePullDownRefresh": false
 			}
 		},
 		{
@@ -293,15 +304,6 @@
 			}
 		},
 		{
-			"path": "pages/setting/update/update",
-			"style": {
-				"navigationBarTitleText": "检查更新",
-				"enablePullDownRefresh": false,
-				"backgroundTextStyle": "dark",
-				"onReachBottomDistance": 0
-			}
-		},
-		{
 			"path": "pages/setting/disclaimer/disclaimer",
 			"style": {
 				"navigationBarTitleText": "项目声明",
@@ -375,7 +377,7 @@
 			}
 		},
 		{
-			"path": "pages/circle/create/create",
+			"path": "pages/common/selectFriend/selectFriend",
 			"style": {
 				"enablePullDownRefresh": false,
 				"backgroundTextStyle": "dark",
@@ -383,11 +385,27 @@
 			}
 		},
 		{
-			"path": "pages/common/selectFriend/selectFriend",
+			"path": "pages/common/selectConversation/selectConversation",
 			"style": {
-				"enablePullDownRefresh": false,
-				"backgroundTextStyle": "dark",
-				"onReachBottomDistance": 0
+				"navigationStyle": "custom"
+			}
+		},
+		{
+			"path": "pages/common/share/share",
+			"style": {
+				"navigationStyle": "custom"
+			}
+		},
+		{
+			"path": "pages/common/webview/webview",
+			"style": {
+				"navigationStyle": "custom"
+			}
+		},
+		{
+			"path": "pages/discover/main/main",
+			"style": {
+				"navigationStyle": "custom"
 			}
 		},
 		{

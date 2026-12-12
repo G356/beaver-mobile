@@ -130,18 +130,21 @@
 import { ref, computed } from 'vue';
 import { onLoad } from '@dcloudio/uni-app';
 import { useGroupStore } from '@/pinia/group/group';
+import { useGroupMemberStore } from '@/pinia/group/groupMember';
+import { useGroupJoinRequestStore } from '@/pinia/group/groupJoinRequest';
+import { useAppStore } from '@/pinia/app/app';
 import { useUserStore } from '@/pinia/user/user';
-import { openAlbum, CompressMode } from '@/utils/upload/upload';
+import { openAlbum, CompressMode } from '@/common/upload/upload';
 import type { IGroupInfo, IGroupMember } from '@/types/ajax/group';
 import { updateGroupInfoApi, quitGroupApi } from '@/api/group';
-import { resolveGroupId } from '@/utils/groupId';
-import { DsStore } from '@/storage/dsStore';
+import { resolveGroupId } from '@/core/business/group/group';
+import { userService } from '@/core/database/services/user/user';
 import type { IGroupJoinRequestSyncItem } from '@/types/api/group';
-import BeaverLayout from '@/component/layout/layout.vue';
-import BeaverImage from '@/component/image/image.vue';
-import BeaverDialog from '@/component/dialog/index.vue';
-import { showToast } from '@/component/toast';
-import Logger from '@/logger/logger';
+import BeaverLayout from '@/component/ui/layout/layout.vue';
+import BeaverImage from '@/component/ui/image/image.vue';
+import BeaverDialog from '@/component/ui/dialog/index.vue';
+import { showToast } from '@/component/ui/toast/index';
+import Logger from '@/utils/logger/logger';
 
 export default {
   name: 'GroupSetting',
@@ -152,6 +155,9 @@ export default {
   },
   setup() {
     const groupStore = useGroupStore();
+    const groupMemberStore = useGroupMemberStore();
+    const groupJoinRequestStore = useGroupJoinRequestStore();
+    const appStore = useAppStore();
     const userStore = useUserStore();
     const groupId = ref('');
     const showNameModal = ref(false);
@@ -165,25 +171,25 @@ export default {
     });
 
     const groupMembers = computed(() => {
-      return groupStore.getMembersByGroupId(groupId.value);
+      return groupMemberStore.getMembersByGroupId(groupId.value);
     });
 
     const pendingJoinRequests = computed(() =>
-      groupStore.getPendingJoinRequests(groupId.value),
+      groupJoinRequestStore.getPendingJoinRequests(groupId.value),
     );
 
     const apiGroupId = () => resolveGroupId(groupId.value);
 
     const joinRequestLabel = (req: IGroupJoinRequestSyncItem) => {
-      const user = DsStore.getUser(req.applicantUserId);
+      const user = userService.get(req.applicantUserId);
       return user?.nickName || req.applicantUserId;
     };
 
     const onJoinRequest = async (requestId: number, status: 1 | 2) => {
-      const res = await groupStore.handleJoinRequest(groupId.value, requestId, status);
+      const res = await groupJoinRequestStore.handleJoinRequest(groupId.value, requestId, status);
       if (res.code === 0) {
         showToast(status === 1 ? '已同意' : '已拒绝');
-        await groupStore.fetchGroupMembers(groupId.value);
+        await groupMemberStore.fetchGroupMembers(groupId.value);
       } else {
         showToast(res.msg || '操作失败');
       }
@@ -191,19 +197,19 @@ export default {
 
     // 判断是否是管理员或群主
     const isAdmin = computed(() => {
-      const members = groupStore.getMembersByGroupId(groupId.value);
+      const members = groupMemberStore.getMembersByGroupId(groupId.value);
       const userInfo = members.find(member => member.userId === userStore.userInfo.userId);
       return userInfo?.role === 1 || userInfo?.role === 2;
     });
 
     const getGroupsMembers = async () => {
-      await groupStore.fetchGroupMembers(groupId.value);
+      await groupMemberStore.fetchGroupMembers(groupId.value);
     };
 
     onLoad((option: any) => {
       if (option.id) {
         groupId.value = option.id;
-        void groupStore.refreshFromServer().then(() => getGroupsMembers());
+        void appStore.refreshData().then(() => getGroupsMembers());
       }
     });
 
@@ -247,7 +253,7 @@ export default {
         if (result.code === 0) {
           showToast('修改成功');
           showNameModal.value = false;
-          groupStore.refreshFromServer();
+          void appStore.refreshData();
         } else {
           showToast(result.msg || '修改失败');
         }
@@ -270,7 +276,7 @@ export default {
         }).then((res) => {
           if (res.code === 0) {
             showToast('修改成功');
-            groupStore.refreshFromServer();
+            void appStore.refreshData();
           } else {
             showToast(res.msg || '修改失败');
           }

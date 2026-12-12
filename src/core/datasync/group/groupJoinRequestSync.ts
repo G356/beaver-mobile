@@ -19,8 +19,10 @@
 
 import { datasyncGetSyncGroupRequestsApi } from '@/api/datasync'
 import { groupJoinRequestSyncApi } from '@/api/group'
-import { DsStore } from '@/storage/dsStore'
-import { StorageUtil } from '@/shared/utils/storageUtil'
+import { datasyncService } from '@/core/database/services/datasync/datasync'
+import { groupJoinRequestService } from '@/core/database/services/group/groupJoinRequest'
+import { chatSyncStatusService } from '@/core/database/services/chat/syncStatus'
+import { StorageUtil } from '@/utils/storage/storageUtil'
 import type { IGroupRequestsVersionItem } from '@/types/api/datasync'
 import type { IGroupVersionSyncItem } from '@/types/api/group'
 
@@ -30,7 +32,7 @@ export const groupJoinRequestSync = {
     if (!userId) {
       return
     }
-    const localCursor = DsStore.getCursor('group_join_requests')
+    const localCursor = datasyncService.get('group_join_requests')
     const lastSyncVersion = localCursor?.version ?? 0
     const res = await datasyncGetSyncGroupRequestsApi({ since: lastSyncVersion })
     if (res.code !== 0 || !res.result) {
@@ -40,7 +42,7 @@ export const groupJoinRequestSync = {
     if (need.length) {
       await syncRequestData(need)
     }
-    DsStore.upsertCursor('group_join_requests', -1, res.result.serverTimestamp)
+    datasyncService.upsert('group_join_requests', -1, res.result.serverTimestamp)
   },
 }
 
@@ -51,7 +53,7 @@ function filterNeedUpdate(
     return []
   }
   const ids = groupVersions.map(v => v.groupId)
-  const localList = DsStore.getModuleVersions('requests', ids)
+  const localList = chatSyncStatusService.list('requests', ids)
   const localMap = new Map(localList.map(s => [s.conversationId, s.version ?? 0]))
   const out: IGroupVersionSyncItem[] = []
   for (const item of groupVersions) {
@@ -68,8 +70,8 @@ async function syncRequestData(groups: IGroupVersionSyncItem[]): Promise<void> {
   if (res.code !== 0 || !res.result?.groupJoinRequests?.length) {
     return
   }
-  DsStore.mergeGroupJoinRequests(res.result.groupJoinRequests)
+  groupJoinRequestService.merge(res.result.groupJoinRequests)
   for (const req of res.result.groupJoinRequests) {
-    DsStore.upsertSyncStatus('requests', req.groupId, { version: req.version })
+    chatSyncStatusService.upsert('requests', req.groupId, { version: req.version })
   }
 }

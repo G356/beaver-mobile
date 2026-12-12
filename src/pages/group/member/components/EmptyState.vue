@@ -8,7 +8,7 @@
 
 <script lang="ts">
 export default {
-  name: 'EmptyState',
+  name: 'emptyState',
   props: {
     title: {
       type: String,

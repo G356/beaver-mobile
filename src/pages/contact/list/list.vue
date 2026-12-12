@@ -6,68 +6,53 @@
       :show-back="false"
     />
     
-    <!-- 索引栏 -->
+    <view class="quick-actions" :style="{ top: bodyTop }">
+      <view
+        v-for="entry in quickEntries"
+        :key="entry.key"
+        class="quick-action-item"
+        @click="navigateTo(entry.url)"
+      >
+        <view class="action-icon-wrap">
+          <view class="action-icon">
+            <image :src="entry.icon" mode="aspectFit" class="action-icon-img" />
+          </view>
+          <view v-if="entry.badge > 0" class="action-badge">
+            <text class="action-badge-text">{{ entry.badge > 99 ? '99+' : entry.badge }}</text>
+          </view>
+        </view>
+        <text class="action-label">{{ entry.title }}</text>
+      </view>
+    </view>
+
     <view class="index-bar">
-      <view 
-        v-for="(item, index) in indexList" 
-        :key="index" 
-        class="index-item" 
-        :class="{ 'active': currentIndex === item }"
+      <view
+        v-for="(item, index) in indexList"
+        :key="index"
+        class="index-item"
+        :class="{ active: currentIndex === item }"
         @click="scrollToSection(item)"
       >
         {{ item }}
       </view>
     </view>
-    
-    <!-- 内容区域 -->
-    <scroll-view 
-      scroll-y 
+
+    <scroll-view
+      scroll-y
       class="content"
-      :style="{ top: statusBarHeight + 88 + 'rpx' }"
+      :style="scrollStyle"
       :scroll-into-view="'section-' + currentIndex"
       @scroll="onScroll"
     >
       <view class="search-wrapper">
         <view class="search-bar" @click="navigateTo('/pages/contact/search/search')">
           <view class="search-icon">
-            <image src="@/static/img/friend/search-icon.svg" mode="aspectFit" class="icon-img" />
+            <image src="/static/img/friend/search-icon.svg" mode="aspectFit" class="icon-img" />
           </view>
-          <text class="search-placeholder">搜索好友</text>
+          <text class="search-placeholder">搜索</text>
         </view>
       </view>
-      
-      <view class="quick-actions">
-        <view class="quick-action-item" @click="navigateTo('/pages/notification/inbox/inbox')">
-          <view class="action-icon-wrap">
-            <view class="action-icon">
-              <image src="@/static/img/common/message.svg" mode="aspectFit" class="icon-img" />
-            </view>
-            <view v-if="contactInboxUnread > 0" class="action-badge">
-              <text class="action-badge-text">{{ inboxBadgeText }}</text>
-            </view>
-          </view>
-          <text class="action-label">通知</text>
-        </view>
-        <view class="quick-action-item" @click="navigateTo('/pages/circle/list/list')">
-          <view class="action-icon">
-            <image src="@/static/img/common/users.svg" mode="aspectFit" class="icon-img" />
-          </view>
-          <text class="action-label">圈子</text>
-        </view>
-        <view class="quick-action-item" @click="navigateTo('/pages/group/list/list')">
-          <view class="action-icon">
-            <image src="@/static/img/friend/group-chat.svg" mode="aspectFit" class="icon-img" />
-          </view>
-          <text class="action-label">群聊</text>
-        </view>
-        <view class="quick-action-item" @click="navigateTo('/pages/contact/robots/robots')">
-          <view class="action-icon">
-            <image src="@/static/img/friend/ai-icon.svg" mode="aspectFit" class="icon-img" />
-          </view>
-          <text class="action-label">机器人</text>
-        </view>
-      </view>
-      
+
       <!-- 好友列表区域 -->
       <view class="friend-list-container">
         <!-- 根据分组动态渲染好友列表 -->
@@ -78,29 +63,27 @@
           :id="'section-' + letter"
         >
           <view class="section-header">
-            <view class="section-title">{{ letter }}</view>
-            <view class="section-count">{{ friends.length }}</view>
+            <text class="section-title">{{ letter }}</text>
+            <text class="section-count">{{ friends.length }}</text>
           </view>
           <view class="friend-list">
-            <view 
-              v-for="friend in friends" 
+            <view
+              v-for="friend in friends"
               :key="friend.userId"
-              class="friend-item" 
-              @click="handlecreateConversation(friend)"
+              class="friend-item"
+              @click="handleContactTap(friend)"
             >
-              <view 
-                class="avatar"
-              >
-                <beaver-image 
-                  v-if="friend.fileName" 
-                  :file-name="friend.fileName" 
-                  mode="aspectFill" 
-                  class="avatar-img" 
+              <view class="avatar">
+                <beaver-image
+                  v-if="friend.fileName"
+                  :file-name="friend.fileName"
+                  mode="aspectFill"
+                  class="avatar-img"
                 />
-                <text v-else>{{ friend.nickname.charAt(0).toUpperCase() }}</text>
+                <text v-else>{{ friendDisplayInitial(friend) }}</text>
               </view>
               <view class="friend-content">
-                <view class="friend-name">{{ friend.notice || friend.nickname }}</view>
+                <text class="friend-name">{{ friendDisplayName(friend) }}</text>
               </view>
             </view>
           </view>
@@ -115,10 +98,10 @@
 import { ref, computed } from 'vue';
 import { onShow } from '@dcloudio/uni-app';
 import { useFriendStore } from '@/pinia/friend/friend';
-import BeaverImage from '@/component/image/image.vue';
-import PageHeader from '@/component/header/header.vue';
-import { refreshTabBarBadges } from '@/utils/tabBarBadge';
-import { syncCustomTabBarSelected } from '@/utils/tabBarRoute';
+import BeaverImage from '@/component/ui/image/image.vue';
+import PageHeader from '@/component/ui/header/header.vue';
+import { refreshTabBarBadges } from '@/app/tabBar/tabBarBadge';
+import { syncCustomTabBarSelected } from '@/app/tabBar/tabBarRoute';
 import { useNotificationStore } from '@/pinia/notification/notification';
 
 export default {
@@ -129,15 +112,47 @@ export default {
   setup() {
     const currentIndex = ref('A');
     const statusBarHeight = uni.getSystemInfoSync().statusBarHeight || 0;
+    const navBarPx = uni.upx2px(88);
+    const quickBarPx = uni.upx2px(148);
+    const bodyTop = `${statusBarHeight + navBarPx}px`;
+    const scrollStyle = computed(() => ({
+      top: `${statusBarHeight + navBarPx + quickBarPx}px`,
+    }));
     
     // 使用Friend Store
     const friendStore = useFriendStore();
     const notificationStore = useNotificationStore();
     const contactInboxUnread = computed(() => notificationStore.contactInboxUnread);
-    const inboxBadgeText = computed(() => {
-      const n = contactInboxUnread.value;
-      return n > 99 ? '99+' : String(n);
-    });
+    const quickEntries = computed(() => [
+      {
+        key: 'notification',
+        title: '通知',
+        icon: '/static/img/common/message.svg',
+        url: '/pages/notification/inbox/inbox',
+        badge: contactInboxUnread.value,
+      },
+      {
+        key: 'circle',
+        title: '圈子',
+        icon: '/static/img/friend/circle.svg',
+        url: '/pages/circle/list/list',
+        badge: 0,
+      },
+      {
+        key: 'group',
+        title: '群聊',
+        icon: '/static/img/friend/group-chat.svg',
+        url: '/pages/group/list/list',
+        badge: 0,
+      },
+      {
+        key: 'robot',
+        title: '机器人',
+        icon: '/static/img/friend/ai-icon.svg',
+        url: '/pages/contact/robots/robots',
+        badge: 0,
+      },
+    ]);
     
     // 使用computed获取好友列表
     const friendList = computed(() => friendStore.humanFriendList);
@@ -169,17 +184,16 @@ export default {
         }
       });
       
-      // 将好友分到对应的组
       friendList.value.forEach(friend => {
         const displayName = friend.notice || friend.nickname || '';
         const firstChar = displayName.charAt(0).toUpperCase();
         const group = /[A-Z]/.test(firstChar) ? firstChar : '#';
-        
-        if (groups[group]) {
-          groups[group].push(friend);
+        if (!groups[group]) {
+          groups[group] = [];
         }
+        groups[group].push(friend);
       });
-      
+
       return groups;
     });
     
@@ -211,8 +225,19 @@ export default {
       });
     };
 
-    // 点击好友项创建会话
-    const handlecreateConversation = (friend: any) => {
+    const friendDisplayName = (friend: { notice?: string; nickname?: string }) => {
+      const name = (friend.notice && friend.notice.trim())
+        ? friend.notice
+        : (friend.nickname || '');
+      return name;
+    };
+
+    const friendDisplayInitial = (friend: { notice?: string; nickname?: string }) => {
+      const name = friendDisplayName(friend);
+      return name ? name.charAt(0).toUpperCase() : '?';
+    };
+
+    const handleContactTap = (friend: { userId: string }) => {
       uni.navigateTo({
         url: `/pages/contact/detail/detail?id=${friend.userId}`,
         animationType: 'slide-in-right',
@@ -227,17 +252,21 @@ export default {
       void friendStore.refreshFromServer().then(() => refreshTabBarBadges());
     });
 
-    return { statusBarHeight,
+    return {
+      bodyTop,
+      scrollStyle,
+      quickEntries,
       contactInboxUnread,
-      inboxBadgeText,
       currentIndex,
       indexList,
       friendList,
       friendsGroupedByLetter,
       scrollToSection,
       navigateTo,
-      handlecreateConversation,
-      onScroll
+      handleContactTap,
+      friendDisplayName,
+      friendDisplayInitial,
+      onScroll,
     };
   }
 }
@@ -265,10 +294,8 @@ export default {
 
 
 
-/* 内容区域 */
 .content {
   position: fixed;
-  top: 0;
   left: 0;
   right: 0;
   bottom: var(--window-bottom);
@@ -338,29 +365,23 @@ export default {
 }
 
 .section-header {
-  padding: 8px 0;
+  padding: 16rpx 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 14px;
-  color: #636E72;
-  font-weight: 600;
-  position: sticky;
-  top: 0;
-  background: #FFFFFF;
-  z-index: 5;
+  border-top: 1rpx solid rgba(0, 0, 0, 0.06);
+  background: #ffffff;
 }
 
 .section-title {
-  display: flex;
-  align-items: center;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #636e72;
 }
 
 .section-count {
-  font-size: 12px;
-  font-weight: 400;
-  color: #B2BEC3;
-  margin-left: 5px;
+  font-size: 24rpx;
+  color: #b2bec3;
 }
 
 /* 好友列表 */
@@ -458,14 +479,16 @@ export default {
   text-overflow: ellipsis;
 }
 
-/* 快捷操作区 */
+/* 快捷操作区（对标 Flutter _buildQuickEntries） */
 .quick-actions {
-  padding: 16px;
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 2;
   display: flex;
-  background: #F9FAFB;
-  margin-bottom: 10px;
-  border-radius: 12px;
-  margin: 0 10px;
+  flex-direction: row;
+  padding: 20rpx 16rpx;
+  background: #ffffff;
 }
 
 .quick-action-item {
@@ -473,12 +496,11 @@ export default {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
 }
 
 .action-icon-wrap {
   position: relative;
-  margin-bottom: 8px;
 }
 
 .action-icon {
@@ -489,17 +511,23 @@ export default {
   align-items: center;
   justify-content: center;
   background: #fff0e8;
-  padding: 20rpx;
+}
+
+.action-icon-img {
+  width: 44rpx;
+  height: 44rpx;
+  filter: invert(58%) sepia(56%) saturate(2876%) hue-rotate(339deg) brightness(101%) contrast(101%);
 }
 
 .action-badge {
   position: absolute;
   right: -12rpx;
-  top: -8rpx;
+  top: -10rpx;
   min-width: 32rpx;
   padding: 2rpx 10rpx;
-  background: #ff4757;
-  border-radius: 20rpx;
+  background: #ff5252;
+  border: 3rpx solid #ffffff;
+  border-radius: 16rpx;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -508,13 +536,15 @@ export default {
 .action-badge-text {
   color: #fff;
   font-size: 20rpx;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.2;
 }
 
 .action-label {
-  font-size: 12px;
-  color: #636E72;
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  font-weight: 500;
+  color: #2d3436;
 }
 
 

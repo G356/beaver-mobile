@@ -32,14 +32,15 @@
 
 <script lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import BeaverLayout from '@/component/layout/layout.vue'
-import BeaverImage from '@/component/image/image.vue'
+import BeaverLayout from '@/component/ui/layout/layout.vue'
+import BeaverImage from '@/component/ui/image/image.vue'
 import { useForwardStore } from '@/pinia/forward/forward'
 import { useFriendStore } from '@/pinia/friend/friend'
 import { useGroupStore } from '@/pinia/group/group'
+import { useAppStore } from '@/pinia/app/app'
 import { forwardMessageApi } from '@/api/chat'
-import { showToast } from '@/component/toast'
-import { resolveGroupId } from '@/utils/groupId'
+import { showToast } from '@/component/ui/toast/index'
+import { resolveGroupId } from '@/core/business/group/group'
 
 interface IForwardTarget {
   id: string
@@ -55,6 +56,7 @@ export default {
     const forwardStore = useForwardStore()
     const friendStore = useFriendStore()
     const groupStore = useGroupStore()
+    const appStore = useAppStore()
     const keyword = ref('')
     const loading = ref(false)
     const executing = ref(false)
@@ -91,7 +93,7 @@ export default {
         friendStore.loadFromLocal()
         await friendStore.refreshFromServer()
         groupStore.loadFromLocal()
-        await groupStore.refreshFromServer()
+        await appStore.refreshData()
       } finally {
         loading.value = false
       }

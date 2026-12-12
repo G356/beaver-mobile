@@ -1,11 +1,11 @@
 import { defineStore } from 'pinia'
 import type { IMessage } from '@/types/ajax/chat'
 import { MessageStatus, MessageType } from '@/types/store/message'
-import { messageBusiness } from '@/core/business/messageBusiness'
+import { messageBusiness } from '@/core/business/chat/message'
 import { messageSync } from '@/core/datasync/chat/messageSync'
-import { DsStore } from '@/storage/dsStore'
-import { preloadFiles } from '@/utils/mediaCache/file'
-import Logger from '@/logger/logger'
+import { chatMessageService } from '@/core/database/services/chat/message'
+import { preloadFiles } from '@/utils/file/cache'
+import Logger from '@/utils/logger/logger'
 
 interface IConvPagination {
   hasMore: boolean
@@ -46,7 +46,7 @@ export const useMessageStore = defineStore('useMessageStore', {
     },
 
     initPagination(conversationId: string) {
-      const list = DsStore.getMessages(conversationId)
+      const list = chatMessageService.list(conversationId)
       const minSeq = list.length ? Math.min(...list.map(m => m.seq)) : 0
       this.pagination.set(conversationId, {
         hasMore: minSeq > 1,

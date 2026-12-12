@@ -18,7 +18,7 @@
  */
 
 import { request } from '@/utils/request/request'
-import { getBaseUrl } from '@/common/config/env'
+import { baseUrl } from '@/env.json'
 import type {
   IChatSyncReq,
   IChatSyncRes,
@@ -37,7 +37,7 @@ import type {
 } from '@/types/api/chat'
 import type { IMuteChatReq, IPinnedChatReq, IRecallMessageReq } from '@/types/ajax/chat'
 
-const base = () => getBaseUrl()
+const base = () => baseUrl
 
 export const chatSyncApi = (data: IChatSyncReq) =>
   request<IChatSyncRes>({

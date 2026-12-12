@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import type { IConversationInfoRes } from '@/types/ajax/chat'
-import { DsStore } from '@/storage/dsStore'
+import { chatConversationService } from '@/core/database/services/chat/conversation'
 import { syncManager } from '@/core/datasync/manager'
 
 export const useConversationStore = defineStore('useConversationStore', {
@@ -31,7 +31,7 @@ export const useConversationStore = defineStore('useConversationStore', {
     },
 
     loadFromLocal() {
-      this._recentChatList = DsStore.buildConversationListForUi()
+      this._recentChatList = chatConversationService.buildListForUi()
     },
 
     async refreshFromServer() {

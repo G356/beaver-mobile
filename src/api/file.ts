@@ -17,11 +17,11 @@
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
 
-import { getBaseUrl } from '@/common/config/env'
-import { getLocal } from '@/utils/local'
+import { baseUrl } from '@/env.json'
+import { StorageUtil } from '@/utils/storage/storageUtil'
 import { request } from '@/utils/request/request'
 
-const base = () => getBaseUrl()
+const base = () => baseUrl
 
 export const previewOnlineFileApi = (fileKey: string) => {
   if (!fileKey) {
@@ -77,7 +77,7 @@ export const uploadFileApi = async (filePath: string): Promise<IFileUploadResult
       name: 'file',
       header: {
         Authorization: `Bearer ${uploadToken}`,
-        token: getLocal('token'),
+        token: StorageUtil.getString('token'),
       },
       success: (res) => {
         try {

@@ -64,6 +64,7 @@ export interface IGetNotificationInboxByIdsRes {
 }
 
 export interface INotificationListItem {
+  id: number
   eventId: string
   eventType: string
   category: string
@@ -84,12 +85,14 @@ export interface INotificationListItem {
 export interface IGetInboxListReq {
   categories?: string[]
   limit?: number
-  offset?: number
+  /** 游标：只返回 id 小于该值的记录，首页不传 */
+  beforeId?: number
 }
 
 export interface IGetInboxListRes {
   items: INotificationListItem[]
   hasMore: boolean
+  nextCursor: number
 }
 
 export interface IMarkReadByCategoryReq {

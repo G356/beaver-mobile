@@ -28,7 +28,6 @@ import { FriendReceiver } from './receivers/friend/friendReceiver';
 import { GroupReceiver } from './receivers/group/groupReceiver';
 import { UserReceiver } from './receivers/user/userReceiver';
 import { SystemNotificationReceiver } from './receivers/notification/systemNotificationReceiver';
-import { CallReceiver } from './receivers/call/callReceiver';
 import { syncManager } from '@/core/datasync/manager';
 import { useAppStore } from '@/pinia/app/app';
 import { wsStatus } from '@/core/ws/wsStatus';
@@ -43,7 +42,6 @@ class MessageManager {
   private groupReceiver = new GroupReceiver();
   private userReceiver = new UserReceiver();
   private systemNotificationReceiver = new SystemNotificationReceiver();
-  private callReceiver = new CallReceiver();
   private pendingMessages = new Map<string, IMessage>();
   private wsMessageQueue: IWsMessage[] = [];
   private isDataSyncing = false;
@@ -146,9 +144,6 @@ class MessageManager {
         break;
       case WsCommand.SYSTEM_NOTIFICATION:
         this.systemNotificationReceiver.handleSystemNotification(wsMessage);
-        break;
-      case WsCommand.CALL:
-        this.callReceiver.handleCallMessage(wsMessage.content);
         break;
       case WsCommand.HEARTBEAT:
         break;

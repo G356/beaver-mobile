@@ -40,7 +40,7 @@ export async function getVideo(fileName: string): Promise<string> {
         videoCache.set(fileName, url);
         return url;
       } else {
-        // APP环境：下载到本地
+        // 小程序：获取在线地址
         const localPath = await downloadFile(fileName);
         videoCache.set(fileName, localPath);
         return localPath;
@@ -97,7 +97,7 @@ export async function preloadVideo(fileName: string): Promise<void> {
       video.src = videoUrl;
     });
   } else {
-    // APP环境：同步预加载，等待完成
+    // 小程序：等待获取完成
     await getVideo(fileName);
   }
 }
@@ -108,12 +108,12 @@ export async function preloadVideo(fileName: string): Promise<void> {
 export function getLocalVideoPath(fileName: string): string | null {
   const platform = getPlatform();
   
-  // H5环境：没有本地文件
+  // H5：没有本地沙箱路径
   if (platform === 'h5') {
     return null;
   }
   
-  // APP环境：返回本地路径
+  // 小程序：返回缓存地址
   return videoCache.get(fileName) || null;
 }
 
@@ -121,30 +121,8 @@ export function getLocalVideoPath(fileName: string): string | null {
  * 检查视频是否已缓存到本地
  */
 export function isVideoCached(fileName: string): boolean {
-  const platform = getPlatform();
-  
-  // 检查缓存映射
-  if (!videoCache.has(fileName)) {
-    return false;
-  }
-  
-  // APP环境：需要检查本地文件是否存在
-  if (platform !== 'h5') {
-    try {
-      // #ifdef APP-PLUS
-      const filePath = videoCache.get(fileName)!;
-      // 这里可以添加文件存在性检查
-      // 暂时返回true，实际使用时可以根据需要添加检查逻辑
-      return true;
-      // #endif
-    } catch {
-      videoCache.delete(fileName);
-      return false;
-    }
-  }
-  
-  // H5环境：只要在缓存中就认为已缓存
-  return true;
+  // 缓存中记录的是在线 URL（H5 / 小程序一致），命中即视为已缓存
+  return videoCache.has(fileName);
 }
 
 /**

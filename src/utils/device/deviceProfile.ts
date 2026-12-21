@@ -55,12 +55,8 @@ export const getDeviceProfile = (): IDeviceProfile => {
 
 function mapDeviceOs(info: UniApp.GetSystemInfoResult): string {
   const osName = `${info.osName || ''}`.toLowerCase()
-  const uniPlatform = `${info.uniPlatform || ''}`.toLowerCase()
   const platform = `${info.platform || ''}`.toLowerCase()
 
-  if (osName.includes('harmony') || osName.includes('ohos') || uniPlatform.includes('harmony')) {
-    return 'harmonyos'
-  }
   if (platform === 'ios' || osName.includes('ios')) {
     return 'ios'
   }
@@ -75,23 +71,6 @@ function mapDeviceOs(info: UniApp.GetSystemInfoResult): string {
   }
   if (platform === 'linux' || osName.includes('linux')) {
     return 'linux'
-  }
-  if (platform === 'h5' || uniPlatform === 'web') {
-    if (osName.includes('ios')) {
-      return 'ios'
-    }
-    if (osName.includes('android')) {
-      return 'android'
-    }
-    if (osName.includes('windows')) {
-      return 'windows'
-    }
-    if (osName.includes('mac') || osName.includes('os x')) {
-      return 'macos'
-    }
-    if (osName.includes('linux')) {
-      return 'linux'
-    }
   }
   return platform
 }

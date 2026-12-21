@@ -1,5 +1,4 @@
 <template>
-  <incomingCallBanner />
 </template>
 
 <script lang="ts">
@@ -7,22 +6,18 @@ import { onLaunch, onShow } from "@dcloudio/uni-app";
 import { StorageUtil } from '@/utils/storage/storageUtil';
 import { useThemeStore } from '@/pinia/theme/theme'
 import Logger from '@/utils/logger/logger'
-import incomingCallBanner from '@/component/call/incomingCallBanner.vue'
 import { initDeviceProfile } from '@/utils/device/deviceProfile'
-import { applyBeaverMobileUserAgent } from '@/utils/device/userAgent'
 import { runLoggedInBootstrap } from '@/app/loggedInBootstrap'
 import { syncManager } from '@/core/datasync/manager'
 import WsManager from '@/ws-manager/ws'
 
 export default {
-  components: { incomingCallBanner },
 	setup() {
 		const logger = new Logger('应用启动');		
 		onLaunch(() => {
 			console.log("App Launch");
 			void (async () => {
 				initDeviceProfile();
-				await applyBeaverMobileUserAgent();
 
 				const themeStore = useThemeStore();
 				themeStore.initTheme();

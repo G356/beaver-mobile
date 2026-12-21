@@ -1,5 +1,5 @@
 {
-  "name": "uni-preset-vue",
+  "name": "beaver-uniapp",
   "version": "0.0.0",
   "scripts": {
     "build_dev": "node upload.js dev",
@@ -15,20 +15,9 @@
   },
   "dependencies": {
     "@dcloudio/uni-app": "3.0.0-4030620241128001",
-    "@dcloudio/uni-app-harmony": "3.0.0-4030620241128001",
-    "@dcloudio/uni-app-plus": "3.0.0-4030620241128001",
     "@dcloudio/uni-components": "3.0.0-4030620241128001",
     "@dcloudio/uni-h5": "3.0.0-4030620241128001",
-    "@dcloudio/uni-mp-alipay": "3.0.0-4030620241128001",
-    "@dcloudio/uni-mp-baidu": "3.0.0-4030620241128001",
-    "@dcloudio/uni-mp-jd": "3.0.0-4030620241128001",
-    "@dcloudio/uni-mp-kuaishou": "3.0.0-4030620241128001",
-    "@dcloudio/uni-mp-lark": "3.0.0-4030620241128001",
-    "@dcloudio/uni-mp-qq": "3.0.0-4030620241128001",
-    "@dcloudio/uni-mp-toutiao": "3.0.0-4030620241128001",
     "@dcloudio/uni-mp-weixin": "3.0.0-4030620241128001",
-    "@dcloudio/uni-mp-xhs": "3.0.0-4030620241128001",
-    "@dcloudio/uni-quickapp-webview": "3.0.0-4030620241128001",
     "dayjs": "^1.11.13",
     "livekit-client": "^2.26.3",
     "marked": "^18.4.1",

@@ -31,20 +31,22 @@ import {
 
 export type AppLifecycleStatus = 'connecting' | 'syncing' | 'ready' | 'error'
 
-function wireSyncStatusToAppStore() {
+function wireSyncToAppStore() {
   syncManager.onStatusChange((status) => {
     const appStore = useAppStore()
-    if (status === 'ready') {
-      void appStore.initApp()
-    } else if (status === 'syncing') {
+    if (status === 'syncing') {
       appStore.$patch({ status: 'syncing' })
+    } else if (status === 'ready') {
+      appStore.$patch({ status: 'ready', isInitComplete: true })
     } else if (status === 'error') {
       appStore.$patch({ status: 'error' })
     }
   })
+  // 同步完成 ⇒ 本地库最新 ⇒ 统一重载内存 Store（含当前用户资料）
+  syncManager.onSyncComplete(() => loadBusinessStoresFromLocal({ preloadGroupAvatars: true }))
 }
 
-wireSyncStatusToAppStore()
+wireSyncToAppStore()
 
 /** 对标 Flutter lib/store/app AppStore */
 export const useAppStore = defineStore('useAppStore', {
@@ -62,7 +64,7 @@ export const useAppStore = defineStore('useAppStore', {
       this.status = 'syncing'
       this.errorMessage = null
       try {
-        await loadBusinessStoresFromLocal({ includeUser: true })
+        await loadBusinessStoresFromLocal()
         this.status = 'ready'
         this.isInitComplete = true
       } catch (e) {
@@ -72,9 +74,9 @@ export const useAppStore = defineStore('useAppStore', {
       }
     },
 
+    /** 刷新数据：同步返回即代表本地库与内存 Store 均已刷新 */
     async refreshData() {
       await syncManager.autoSync({ isBackground: true })
-      await loadBusinessStoresFromLocal({ preloadGroupAvatars: true })
     },
 
     async logout() {
@@ -95,7 +97,6 @@ export const useAppStore = defineStore('useAppStore', {
       datasyncService.clearUserData()
       resetAllBusinessStores()
       await syncManager.autoSync()
-      await loadBusinessStoresFromLocal({ includeUser: true })
       this.isInitComplete = true
       this.status = 'ready'
     },

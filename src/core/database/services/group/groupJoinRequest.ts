@@ -27,4 +27,7 @@ export const groupJoinRequestService = {
   listPendingByGroupId(groupId: string): IGroupJoinRequestSyncItem[] {
     return db.getPendingJoinRequestsByGroupId(groupId)
   },
+  list(): IGroupJoinRequestSyncItem[] {
+    return db.getGroupJoinRequestRecords()
+  },
 }

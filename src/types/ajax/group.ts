@@ -265,6 +265,29 @@ export interface IResolveGroupInviteRes {
   alreadyJoined: boolean;
 }
 
+export interface IGroupJoinRequestListReq {
+  page?: number
+  limit?: number
+}
+
+export interface IGroupJoinRequestItem {
+  requestId: number
+  groupId: string
+  groupName: string
+  applicantId: string
+  applicantName: string
+  applicantAvatar: string
+  message: string
+  status: number
+  createdAt: number
+  version: number
+}
+
+export interface IGroupJoinRequestListRes {
+  list: IGroupJoinRequestItem[]
+  count: number
+}
+
 export interface IGroupJoinRequestHandleReq {
   requestId: number;
   status: number;

@@ -1,14 +1,14 @@
 // 好友验证信息
 export interface IFriendValidInfo {
-  userId: string; // 用户Id
-  nickname: string; // 昵称
-  fileName: string; // 头像
-  message: string; // 附加消息
-  source: string; // 添加好友来源：email/qrcode
-  id: number; // 验证记录Id
-  flag: string; // send 发送者 receive 接收者
-  status: number; // 状态 0 未处理 1 同意 2 拒绝
-  createdAt: string; // 验证时间
+  userId: string
+  nickName: string
+  avatar: string
+  message: string
+  source: string
+  verifyId: string
+  flag: string
+  status: number
+  createdAt: number
 }
 
 // 好友验证列表响应

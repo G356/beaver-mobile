@@ -32,6 +32,8 @@ import type {
   ISearchReq,
   ISearchRes,
   IValiFriendReq,
+  IValidListReq,
+  IValidListRes,
 } from '@/types/ajax/friend'
 
 const base = () => baseUrl
@@ -62,6 +64,13 @@ export const applyAddFriendApi = (data: IAddFriendReq) =>
     method: 'POST',
     data,
     url: `${base()}/beaver/api/relation/friend/v1/add_friend`,
+  })
+
+export const getValidListApi = (data: IValidListReq) =>
+  request<IValidListRes>({
+    method: 'POST',
+    data,
+    url: `${base()}/beaver/api/relation/friend/v1/valid_list`,
   })
 
 export const valiFriendApi = (data: IValiFriendReq) =>

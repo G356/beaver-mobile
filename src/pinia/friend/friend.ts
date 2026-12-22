@@ -56,7 +56,6 @@ export const useFriendStore = defineStore('useFriendStore', {
 
     async refreshFromServer() {
       await syncManager.autoSync({ isBackground: true })
-      this.loadFromLocal()
     },
 
     async preloadFriendAvatars() {

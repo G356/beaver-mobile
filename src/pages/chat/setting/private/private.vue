@@ -71,8 +71,6 @@ import BeaverLayout from '@/component/ui/layout/layout.vue'
 import BeaverImage from '@/component/ui/image/image.vue'
 import { BeaverAvatar } from '@/component'
 import { syncManager } from '@/core/datasync/manager'
-import { useFriendStore } from '@/pinia/friend/friend'
-import { useConversationStore } from '@/pinia/conversation/conversation'
 import BeaverDialog from '@/component/ui/dialog/index.vue'
 import { conversationBusiness } from '@/core/business/chat/conversation'
 import {
@@ -109,8 +107,6 @@ export default {
     onLoad((q) => {
       conversationId.value = String(q?.id || '')
       void syncManager.autoSync({ isBackground: true }).then(() => {
-        useFriendStore().loadFromLocal()
-        useConversationStore().loadFromLocal()
         load()
       })
     })

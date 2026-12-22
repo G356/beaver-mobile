@@ -44,6 +44,8 @@ import type {
   IResolveGroupInviteRes,
   IGroupJoinRequestHandleReq,
   IGroupJoinRequestHandleRes,
+  IGroupJoinRequestListReq,
+  IGroupJoinRequestListRes,
 } from '@/types/ajax/group'
 
 const base = () => baseUrl
@@ -129,6 +131,13 @@ export const resolveGroupInviteApi = (data: IResolveGroupInviteReq) =>
   request<IResolveGroupInviteRes>({
     method: 'GET',
     url: `${base()}/beaver/api/relation/group/v1/invite_code?code=${encodeURIComponent(data.code)}`,
+  })
+
+export const getGroupJoinRequestListApi = (data: IGroupJoinRequestListReq) =>
+  request<IGroupJoinRequestListRes>({
+    method: 'POST',
+    data,
+    url: `${base()}/beaver/api/relation/group/v1/join_request_list`,
   })
 
 export const handleGroupJoinRequestApi = (data: IGroupJoinRequestHandleReq) =>

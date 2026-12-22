@@ -78,8 +78,7 @@ export enum WsType {
   GROUP_UPDATE = 'group_update',                    // 服务端->客户端 群组更新（包含群信息更新、群主转让等）
 
   // 用户信息类型
-  PROFILE_UPDATE = 'profile_update',                // 客户端->服务端 更新个人信息
-  PROFILE_CHANGE_NOTIFY = 'profile_change_notify',  // 服务端->客户端 他人资料变更通知
+  USER_RECEIVE = 'user_receive',                    // 服务端->客户端 用户资料同步通知
 }
 
 /**

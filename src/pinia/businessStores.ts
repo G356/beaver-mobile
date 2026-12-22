@@ -33,8 +33,6 @@ import { usePageChatStore } from '@/pinia/page/pageChat/pageChat'
 import { useUserStore } from '@/pinia/user/user'
 
 export type LoadBusinessStoresOptions = {
-  /** 从 user 表加载当前用户资料（启动首屏需要） */
-  includeUser?: boolean
   /** 群头像预加载（刷新数据时用） */
   preloadGroupAvatars?: boolean
 }
@@ -43,10 +41,8 @@ export type LoadBusinessStoresOptions = {
 export async function loadBusinessStoresFromLocal(
   options: LoadBusinessStoresOptions = {},
 ): Promise<void> {
-  const { includeUser = false, preloadGroupAvatars = false } = options
-  if (includeUser) {
-    useUserStore().initFromLocal()
-  }
+  const { preloadGroupAvatars = false } = options
+  useUserStore().initFromLocal()
   useFriendStore().loadFromLocal()
   useConversationStore().loadFromLocal()
   const groupStore = useGroupStore()

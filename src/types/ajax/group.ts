@@ -71,7 +71,7 @@ export interface IGroupMineReq {
   limit?: number;
 }
 
-// 群组信息
+// 群组信息（与服务端 GroupInfoRes 字段一致，字段名以服务端为准）
 export interface IGroupInfo {
   /**
    * @description: 群组名称
@@ -80,7 +80,7 @@ export interface IGroupInfo {
   /**
    * @description: 群组头像文件ID
    */
-  fileName: string;
+  avatar: string;
   /**
    * @description: 成员数量
    */
@@ -112,11 +112,11 @@ export interface IUpdateGroupInfoReq {
   /**
    * @description: 新群名称，可选
    */
-  name?: string;
+  title?: string;
   /**
    * @description: 新群头像文件ID，可选
    */
-  fileName?: string;
+  avatar?: string;
   /**
    * @description: 新群公告，可选
    */
@@ -420,8 +420,12 @@ export interface IGroupInfoReq {
   groupId: string;
 }
 
-// 群组信息响应
+// 群组信息响应（与服务端 GroupInfoRes 一致）
 export interface IGroupInfoRes {
+  /**
+   * @description: 群组ID
+   */
+  groupId: string;
   /**
    * @description: 群组名称
    */
@@ -429,7 +433,7 @@ export interface IGroupInfoRes {
   /**
    * @description: 群组头像文件ID
    */
-  fileName: string;
+  avatar: string;
   /**
    * @description: 成员数量
    */
@@ -438,5 +442,12 @@ export interface IGroupInfoRes {
    * @description: 会话ID
    */
   conversationId: string;
+  creatorId: string;
+  notice: string;
+  joinType: number;
+  status: number;
+  createdAt: number;
+  updatedAt: number;
+  version: number;
   inviteUrl?: string;
 }

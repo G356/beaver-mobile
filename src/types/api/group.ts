@@ -28,11 +28,15 @@ export interface IGroupSyncReq {
 
 export interface IGroupSyncItem {
   groupId: string
-  conversationId: string
-  title?: string
-  fileName?: string
+  title: string
+  avatar: string
+  creatorId: string
+  joinType: number
+  status: number
+  notice: string
   version: number
-  isDeleted?: boolean
+  createdAt: number
+  updatedAt: number
 }
 
 export interface IGroupSyncRes {

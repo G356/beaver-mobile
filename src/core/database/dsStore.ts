@@ -260,18 +260,16 @@ export class DsStore {
 
   static saveGroups(items: Record<string, unknown>[]): void {
     const userId = this.requireUserId()
-    const map = new Map(this.getGroups().map(g => [String(g.conversationId || g.groupId), g]))
+    const map = new Map(this.getGroups().map(g => [String(g.groupId), g]))
     for (const item of items) {
-      map.set(String(item.conversationId || item.groupId), item)
+      map.set(String(item.groupId), item)
     }
     StorageUtil.setJson(keyGroups(userId), Array.from(map.values()))
   }
 
   static removeGroupById(groupId: string): void {
     const userId = this.requireUserId()
-    const next = this.getGroups().filter(
-      g => String(g.groupId) !== groupId && String(g.conversationId) !== groupId,
-    )
+    const next = this.getGroups().filter(g => String(g.groupId) !== groupId)
     StorageUtil.setJson(keyGroups(userId), next)
   }
 
@@ -504,12 +502,15 @@ export class DsStore {
           }
         }
       } else {
+        const groupId = c.conversationId.startsWith('group_')
+          ? c.conversationId.slice('group_'.length)
+          : c.conversationId
         const group = this.getGroups().find(
-          g => g.conversationId === c.conversationId || g.groupId === c.conversationId,
-        ) as { title?: string; fileName?: string } | undefined
+          g => String(g.groupId) === groupId,
+        ) as { title?: string; avatar?: string } | undefined
         if (group) {
           nickname = group.title || nickname
-          fileName = group.fileName || fileName
+          fileName = group.avatar || fileName
         }
       }
       const unreadCount = Math.max(0, (c.maxSeq || 0) - (uc?.userReadSeq || 0))

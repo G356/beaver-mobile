@@ -45,12 +45,7 @@ export const buildGroupConversationId = (groupId: string): string =>
 export const resolveGroupId = (idOrConversationId: string): string => {
   const normalized = normalizeGroupId(idOrConversationId)
   const groups = groupService.list()
-  const hit = groups.find(
-    g =>
-      String(g.groupId) === normalized
-      || String(g.conversationId) === idOrConversationId
-      || String(g.conversationId) === normalized,
-  )
+  const hit = groups.find(g => String(g.groupId) === normalized)
   if (hit?.groupId) {
     return String(hit.groupId)
   }
@@ -59,22 +54,16 @@ export const resolveGroupId = (idOrConversationId: string): string => {
 }
 
 export const resolveConversationId = (idOrConversationId: string): string => {
-  const groupId = resolveGroupId(idOrConversationId)
-  const groups = groupService.list()
-  const hit = groups.find(g => String(g.groupId) === groupId)
-  if (hit?.conversationId) {
-    return String(hit.conversationId)
-  }
   if (idOrConversationId.startsWith('group_')) {
     return idOrConversationId
   }
-  return buildGroupConversationId(groupId)
+  return buildGroupConversationId(normalizeGroupId(idOrConversationId))
 }
 
 const mapRowToGroupInfo = (g: Record<string, unknown>): IGroupInfo => ({
   title: String(g.title || ''),
-  fileName: String(g.fileName || ''),
-  conversationId: String(g.conversationId || buildGroupConversationId(String(g.groupId || ''))),
+  avatar: String(g.avatar || ''),
+  conversationId: buildGroupConversationId(String(g.groupId || '')),
   memberCount: Number(g.memberCount || 0),
 })
 
@@ -105,16 +94,21 @@ export const groupBusiness = {
       res.result.conversationId || resolveConversationId(apiGroupId)
     const info: IGroupInfo = {
       title: res.result.title,
-      fileName: res.result.fileName,
+      avatar: res.result.avatar,
       memberCount: res.result.memberCount,
       conversationId,
     }
     groupService.save([{
       groupId: apiGroupId,
-      conversationId,
-      title: info.title,
-      fileName: info.fileName,
-      memberCount: info.memberCount,
+      title: res.result.title,
+      avatar: res.result.avatar,
+      creatorId: res.result.creatorId,
+      joinType: res.result.joinType,
+      status: res.result.status,
+      notice: res.result.notice,
+      version: res.result.version,
+      createdAt: res.result.createdAt,
+      updatedAt: res.result.updatedAt,
     }])
     return info
   },

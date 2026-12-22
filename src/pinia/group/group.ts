@@ -62,7 +62,7 @@ export const useGroupStore = defineStore('useGroupStore', {
 
     async preloadGroupAvatars() {
       const fileNames = this.groupList
-        .map(g => g.fileName)
+        .map(g => g.avatar)
         .filter((f): f is string => Boolean(f))
       if (fileNames.length) {
         await preloadFiles(fileNames)

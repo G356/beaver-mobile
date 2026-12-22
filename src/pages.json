@@ -56,24 +56,6 @@
 			}
 		},
 		{
-			"path": "pages/calls/room/room",
-			"style": {
-				"navigationStyle": "custom"
-			}
-		},
-		{
-			"path": "pages/calls/incoming/incoming",
-			"style": {
-				"navigationStyle": "custom"
-			}
-		},
-		{
-			"path": "pages/calls/list/list",
-			"style": {
-				"navigationStyle": "custom"
-			}
-		},
-		{
 			"path": "pages/emoji/shop/shop",
 			"style": {
 				"navigationStyle": "custom"

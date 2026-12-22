@@ -148,11 +148,7 @@ export default {
 			// #ifdef H5
 			window.open(url, '_blank');
 			// #endif
-			
-			// #ifdef APP-PLUS
-			plus.runtime.openURL(url);
-			// #endif
-			
+
 			// #ifdef MP
 			uni.setClipboardData({
 				data: url,

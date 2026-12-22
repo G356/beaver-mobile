@@ -25,12 +25,6 @@ import { usePageChatStore } from '@/pinia/page/pageChat/pageChat';
 import { MessageType } from '@/types/store/message';
 import Logger from '@/utils/logger/logger';
 import { optionList } from '../utils/message';
-import { startCallApi } from '@/api/call';
-import { buildCallRoomPageUrl } from '@/core/message/receivers/call/callNavigation';
-import {
-  isRealtimeCallSupported,
-  REALTIME_CALL_DISABLED_TIP,
-} from '@/core/message/receivers/call/callPolicy';
 import { uploadFileApi } from '@/api/file';
 interface MenuItem {
   icon: string;
@@ -50,37 +44,7 @@ export default {
     const pageChatStore = usePageChatStore();
     const logger = new Logger('更多功能面板');
 
-    const menuItems: MenuItem[] = optionList.filter(
-      item =>
-        isRealtimeCallSupported() ||
-        (item.action !== 'audio' && item.action !== 'vedio'),
-    )
-
-    const startCall = async (callMode: number) => {
-      if (!isRealtimeCallSupported()) {
-        uni.showToast({ title: REALTIME_CALL_DISABLED_TIP, icon: 'none' });
-        return;
-      }
-      const cid = pageChatStore.conversationId;
-      if (!cid) return;
-      const callType = cid.startsWith('group_') ? 2 : 1;
-      try {
-        const res = await startCallApi({ conversationId: cid, callType, callMode });
-        if (res.code !== 0 || !res.result) {
-          uni.showToast({ title: res.msg || '发起通话失败', icon: 'none' });
-          return;
-        }
-        const info = res.result;
-        uni.navigateTo({
-          url: buildCallRoomPageUrl(info, callMode === 2 ? 'video' : 'audio', {
-            conversationId: cid,
-            isGroup: callType === 2,
-          }),
-        });
-      } catch {
-        uni.showToast({ title: '发起通话失败', icon: 'none' });
-      }
-    };
+    const menuItems: MenuItem[] = optionList
 
     const pickAndSendFiles = () => {
       const sendOne = async (path: string, size: number, name?: string) => {
@@ -178,12 +142,6 @@ export default {
               icon: 'none'
             });
           }
-          break;
-        case 'vedio':
-          await startCall(2);
-          break;
-        case 'audio':
-          await startCall(1);
           break;
         case 'file':
           pickAndSendFiles();

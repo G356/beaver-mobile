@@ -61,12 +61,6 @@
       :is-self="isSelf"
       @longpress="onLongPress"
     />
-    <callMessage
-      v-else-if="msgType === MessageType.CALL"
-      :call-msg="message.callMsg || {}"
-      :is-self="isSelf"
-      @longpress="onLongPress"
-    />
     <markdownMessage
       v-else-if="msgType === MessageType.MARKDOWN && message.markdownMsg"
       :markdown-msg="message.markdownMsg"
@@ -114,7 +108,6 @@ import voiceMessage from './voice.vue'
 import fileMessage from './file.vue'
 import emojiMessage from './emoji.vue'
 import forwardMessage from './forward.vue'
-import callMessage from './call.vue'
 import markdownMessage from './markdown.vue'
 import audioFileMessage from './audioFile.vue'
 import cardMessage from './card.vue'
@@ -137,7 +130,6 @@ export default {
     fileMessage,
     emojiMessage,
     forwardMessage,
-    callMessage,
     markdownMessage,
     audioFileMessage,
     cardMessage,

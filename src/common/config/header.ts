@@ -23,24 +23,22 @@ import { getDeviceProfile, initDeviceProfile } from '@/utils/device/deviceProfil
 
 /** 本仓库仅发行 H5 / 小程序：本地区分容器（文件预加载等），不是北向公参 */
 export const getPlatform = (): 'h5' | 'mp' => {
-  // #ifdef H5
-  return 'h5'
-  // #endif
   // #ifdef MP
   return 'mp'
   // #endif
+  // #ifdef H5
   return 'h5'
+  // #endif
 }
 
 /** 北向 deviceMode：H5 → web，小程序 → miniapp */
 export const getClientMode = (): 'web' | 'miniapp' => {
-  // #ifdef H5
-  return 'web'
-  // #endif
   // #ifdef MP
   return 'miniapp'
   // #endif
+  // #ifdef H5
   return 'web'
+  // #endif
 }
 
 export const appVersion = (): string => '1.0.0'
@@ -53,7 +51,7 @@ export const getCommonHeader = async (): Promise<Record<string, string>> => {
   initDeviceProfile()
   const profile = getDeviceProfile()
   const headers: Record<string, string> = {
-    'device-id': deviceId,
+    deviceId: deviceId,
     deviceMode: getClientMode(),
     deviceOs: profile.deviceOs,
     version: appVersion(),

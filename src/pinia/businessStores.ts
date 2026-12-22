@@ -19,7 +19,6 @@
 
 import { refreshTabBarBadges } from '@/app/tabBar/tabBarBadge'
 import { useAiStore } from '@/pinia/ai/ai'
-import { useCallStore } from '@/pinia/call/call'
 import { useConversationStore } from '@/pinia/conversation/conversation'
 import { useForwardStore } from '@/pinia/forward/forward'
 import { useFriendStore } from '@/pinia/friend/friend'
@@ -72,7 +71,6 @@ export function resetAllBusinessStores(): void {
   useAiStore().reset()
   useNotificationStore().reset()
   useMessageMediaStore().reset()
-  useCallStore().reset()
   useForwardStore().reset()
   usePageChatStore().reset()
   useMomentStore().reset()

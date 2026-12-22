@@ -83,7 +83,7 @@ export default {
     const loading = ref(false)
     const loadingMore = ref(false)
     const hasMore = ref(true)
-    const offset = ref(0)
+    const cursor = ref(0)
     const error = ref('')
     const processingId = ref('')
     const groupJoinRequestStore = useGroupJoinRequestStore()
@@ -105,7 +105,7 @@ export default {
       const res = await getInboxListApi({
         categories: CATEGORIES,
         limit: PAGE_SIZE,
-        offset: offset.value,
+        beforeId: cursor.value || undefined,
       })
       if (res.code !== 0) {
         throw new Error(res.msg || '加载失败')
@@ -114,7 +114,7 @@ export default {
       const ids = rows.map(r => r.fromUserId).filter(Boolean) as string[]
       await ensureUsers(ids)
       const mapped = rows.map(toNotificationEntry)
-      offset.value += rows.length
+      cursor.value = res.result?.nextCursor ?? cursor.value
       hasMore.value = res.result?.hasMore ?? false
       return mapped
     }
@@ -122,7 +122,7 @@ export default {
     const reload = async () => {
       loading.value = true
       error.value = ''
-      offset.value = 0
+      cursor.value = 0
       hasMore.value = true
       try {
         entries.value = await fetchPage()

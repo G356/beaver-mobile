@@ -22,7 +22,6 @@ import { userSyncApi } from '@/api/user'
 import { datasyncService } from '@/core/database/services/datasync/datasync'
 import { userService } from '@/core/database/services/user/user'
 import { StorageUtil } from '@/utils/storage/storageUtil'
-import type { IUserVersionItem } from '@/types/api/datasync'
 
 export const userSync = {
   async checkAndSync(): Promise<void> {
@@ -36,26 +35,16 @@ export const userSync = {
     if (res.code !== 0 || !res.result) {
       return
     }
-    const changed = res.result.userVersions
-    const need: IUserVersionItem[] = []
-    for (const item of changed) {
+    const need = res.result.userVersions.filter((item) => {
       const local = userService.get(item.userId)
-      if (!local || local.version < item.version) {
-        need.push(item)
-      }
-    }
+      return !local || local.version < item.version
+    })
     if (need.length) {
       const syncRes = await userSyncApi({ userVersions: need })
       if (syncRes.code === 0 && syncRes.result?.users?.length) {
         userService.save(syncRes.result.users)
       }
     }
-    let maxVersion = localCursor?.version ?? 0
-    for (const item of changed) {
-      if (item.version > maxVersion) {
-        maxVersion = item.version
-      }
-    }
-    datasyncService.upsert('users', need.length ? maxVersion : null, res.result.serverTimestamp)
+    datasyncService.upsert('users', null, res.result.serverTimestamp)
   },
 }

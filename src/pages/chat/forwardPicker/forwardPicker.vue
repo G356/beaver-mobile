@@ -75,7 +75,7 @@ export default {
       const groups = (groupStore.groupList || []).map(g => ({
         id: resolveGroupId(g.conversationId),
         name: g.title || g.conversationId,
-        avatar: g.fileName,
+        avatar: g.avatar,
         forwardType: 2,
       }))
       return [...friends, ...groups]

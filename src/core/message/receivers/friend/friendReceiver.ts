@@ -1,6 +1,7 @@
 import type { IWsMessage } from '@/types/ws/command';
 import { WsType } from '@/types/ws/command';
 import { useFriendStore } from '@/pinia/friend/friend';
+import { refreshTabBarBadges } from '@/app/tabBar/tabBarBadge';
 
 /**
  * @description: 好友操作接收器
@@ -41,7 +42,7 @@ export class FriendReceiver {
    */
   private handleFriendRequest(requestData: any) {
     console.log('处理好友请求:', requestData);
-    void this.friendStore.refreshFromServer();
+    void this.friendStore.refreshFromServer().then(() => refreshTabBarBadges());
   }
 
   /**

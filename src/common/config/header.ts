@@ -43,7 +43,7 @@ export const getClientMode = (): 'web' | 'miniapp' => {
 
 export const appVersion = (): string => '1.0.0'
 
-/** 北向公参：device-id + deviceMode + deviceOs */
+/** 北向公参：deviceId + deviceMode + deviceOs */
 export const getCommonHeader = async (): Promise<Record<string, string>> => {
   const token = StorageUtil.getString('token')
   const deviceId = await StorageUtil.getDeviceId()

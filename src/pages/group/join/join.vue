@@ -127,7 +127,7 @@ export default {
       }
       applyPreview({
         title: infoRes.result.title,
-        avatar: infoRes.result.fileName,
+        avatar: infoRes.result.avatar,
         notice: '',
         memberCount: infoRes.result.memberCount,
         groupId: apiGroupId.value,

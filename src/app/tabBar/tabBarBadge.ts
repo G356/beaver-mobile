@@ -18,8 +18,6 @@
  */
 
 import { chatConversationService } from '@/core/database/services/chat/conversation'
-import { friendVerifyService } from '@/core/database/services/friend/friendVerify'
-import { StorageUtil } from '@/utils/storage/storageUtil'
 import { useNotificationStore } from '@/pinia/notification/notification'
 import { useTabBarStore } from '@/pinia/tabBar/tabBar'
 
@@ -29,16 +27,12 @@ export const refreshTabBarBadges = () => {
     const chats = chatConversationService.buildListForUi()
     const chatUnread = chats.reduce((sum, c) => sum + (c.unreadCount || 0), 0)
 
-    const selfId = StorageUtil.getString('userId')
-    const verifyUnread = friendVerifyService.list().filter(
-      v => v.revUserId === selfId && v.status === 0,
-    ).length
-
     const notificationStore = useNotificationStore()
     notificationStore.refreshFromLocal()
+    const contactUnread = notificationStore.contactInboxUnread
     const workbenchUnread = notificationStore.momentUnread
 
-    const badges = [chatUnread, verifyUnread, 0, workbenchUnread, 0]
+    const badges = [chatUnread, contactUnread, 0, workbenchUnread, 0]
     useTabBarStore().setBadges(badges)
   } catch {
     // ignore when store/db not ready

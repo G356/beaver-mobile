@@ -11,7 +11,7 @@
     <view class="header">
       <view class="group-info">
         <view class="group-avatar" @click="chooseAvatar">
-          <BeaverImage class="avatar-img" :fileName="groupInfo.fileName" mode="aspectFill" />
+          <BeaverImage class="avatar-img" :fileName="groupInfo.avatar" mode="aspectFill" />
           <view v-if="isAdmin" class="edit-icon">更换</view>
         </view>
         <view class="group-text">
@@ -248,7 +248,7 @@ export default {
       try {
         const result = await updateGroupInfoApi({
           groupId: apiGroupId(),
-          name: formData.value.name
+          title: formData.value.name
         });
         if (result.code === 0) {
           showToast('修改成功');
@@ -272,7 +272,7 @@ export default {
       openAlbum('album', 1, CompressMode.CUSTOM, maxSize).then((result: any) => {
         updateGroupInfoApi({
           groupId: apiGroupId(),
-          fileName: result.fileName
+          avatar: result.fileName
         }).then((res) => {
           if (res.code === 0) {
             showToast('修改成功');

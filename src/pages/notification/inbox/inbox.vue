@@ -3,7 +3,6 @@
     <scroll-view
       scroll-y
       class="scroll"
-      @scrolltolower="loadMore"
     >
       <view v-if="loading && entries.length === 0" class="center">加载中...</view>
       <view v-else-if="error && entries.length === 0" class="center error">
@@ -26,7 +25,6 @@
               image-class="avatar"
             />
             <view v-else class="avatar placeholder" />
-            <view v-if="!entry.isRead" class="dot" />
           </view>
           <view class="body">
             <view class="top">
@@ -47,7 +45,6 @@
             </view>
           </view>
         </view>
-        <view v-if="loadingMore" class="center more">加载中...</view>
       </view>
     </scroll-view>
   </BeaverLayout>
@@ -57,23 +54,81 @@
 import { ref, onMounted } from 'vue'
 import BeaverLayout from '@/component/ui/layout/layout.vue'
 import BeaverImage from '@/component/ui/image/image.vue'
-import { getInboxListApi, markReadByEventApi } from '@/api/notification'
-import { valiFriendApi } from '@/api/friend'
+import { getValidListApi, valiFriendApi } from '@/api/friend'
+import { getGroupJoinRequestListApi } from '@/api/group'
 import { useGroupJoinRequestStore } from '@/pinia/group/groupJoinRequest'
 import { useAppStore } from '@/pinia/app/app'
-import { useNotificationStore } from '@/pinia/notification/notification'
-import { userSyncApi } from '@/api/user'
-import { userService } from '@/core/database/services/user/user'
+import { StorageUtil } from '@/utils/storage/storageUtil'
 import {
-  toNotificationEntry,
   formatNotificationTime,
   type INotificationEntry,
 } from '@/core/business/notification/inbox'
 import { showToast } from '@/component/ui/toast/index'
 import { refreshTabBarBadges } from '@/app/tabBar/tabBarBadge'
+import type { IFriendValidInfo } from '@/types/ajax/friend'
+import type { IGroupJoinRequestItem } from '@/types/ajax/group'
 
-const PAGE_SIZE = 20
-const CATEGORIES = ['social', 'group']
+const APPLY_LIST_LIMIT = 1000
+
+const toMs = (timestamp: number) => (timestamp > 0 && timestamp < 1e12 ? timestamp * 1000 : timestamp)
+
+const fromFriend = (row: IFriendValidInfo): INotificationEntry => {
+  const pendingReceive = row.flag === 'receive' && row.status === 0
+  let title = '请求加你为好友'
+  if (row.flag === 'send') {
+    if (row.status === 1) title = '对方通过了你的好友申请'
+    else if (row.status === 2) title = '对方拒绝了你的好友申请'
+    else title = '等待对方验证'
+  } else if (row.status === 1) {
+    title = '你已同意该好友申请'
+  } else if (row.status === 2) {
+    title = '你已拒绝该好友申请'
+  }
+  return {
+    eventId: `friend:${row.verifyId}`,
+    eventType: 'friend_verify',
+    category: 'social',
+    title,
+    desc: row.message || '',
+    name: row.nickName || '',
+    avatar: row.avatar || '',
+    groupId: '',
+    createdAt: toMs(row.createdAt || 0),
+    isRead: true,
+    action: pendingReceive ? 'friendVerify' : undefined,
+    actionRef: pendingReceive ? row.verifyId : '',
+  }
+}
+
+const fromGroup = (row: IGroupJoinRequestItem, currentUserId: string): INotificationEntry => {
+  const isApplicant = row.applicantId === currentUserId
+  const pendingHandle = !isApplicant && row.status === 0
+  const groupName = row.groupName || ''
+  let title = groupName ? `申请加入群聊「${groupName}」` : '申请加入你管理的群聊'
+  if (isApplicant) {
+    if (row.status === 1) title = groupName ? `入群申请已通过（${groupName}）` : '入群申请已通过'
+    else if (row.status === 2) title = groupName ? `入群申请已拒绝（${groupName}）` : '入群申请已拒绝'
+    else title = groupName ? `等待「${groupName}」审核` : '等待群管理员审核'
+  } else if (row.status === 1) {
+    title = groupName ? `已同意加入「${groupName}」` : '已同意该入群申请'
+  } else if (row.status === 2) {
+    title = groupName ? `已拒绝加入「${groupName}」` : '已拒绝该入群申请'
+  }
+  return {
+    eventId: `group:${row.requestId}`,
+    eventType: 'group_join_request',
+    category: 'group',
+    title,
+    desc: row.message || '',
+    name: isApplicant ? (groupName || '群聊') : (row.applicantName || ''),
+    avatar: isApplicant ? '' : (row.applicantAvatar || ''),
+    groupId: row.groupId,
+    createdAt: toMs(row.createdAt || 0),
+    isRead: true,
+    action: pendingHandle ? 'groupJoin' : undefined,
+    actionRef: pendingHandle ? String(row.requestId) : '',
+  }
+}
 
 export default {
   name: 'NotificationInbox',
@@ -81,68 +136,33 @@ export default {
   setup() {
     const entries = ref<INotificationEntry[]>([])
     const loading = ref(false)
-    const loadingMore = ref(false)
-    const hasMore = ref(true)
-    const cursor = ref(0)
     const error = ref('')
     const processingId = ref('')
     const groupJoinRequestStore = useGroupJoinRequestStore()
     const appStore = useAppStore()
-    const notificationStore = useNotificationStore()
-
-    const ensureUsers = async (fromUserIds: string[]) => {
-      const need = [...new Set(fromUserIds.filter(id => id && !userService.get(id)))]
-      if (!need.length) return
-      const syncRes = await userSyncApi({
-        userVersions: need.map(userId => ({ userId, version: 0 })),
-      })
-      if (syncRes.code === 0 && syncRes.result?.users?.length) {
-        userService.save(syncRes.result.users)
-      }
-    }
-
-    const fetchPage = async () => {
-      const res = await getInboxListApi({
-        categories: CATEGORIES,
-        limit: PAGE_SIZE,
-        beforeId: cursor.value || undefined,
-      })
-      if (res.code !== 0) {
-        throw new Error(res.msg || '加载失败')
-      }
-      const rows = res.result?.items || []
-      const ids = rows.map(r => r.fromUserId).filter(Boolean) as string[]
-      await ensureUsers(ids)
-      const mapped = rows.map(toNotificationEntry)
-      cursor.value = res.result?.nextCursor ?? cursor.value
-      hasMore.value = res.result?.hasMore ?? false
-      return mapped
-    }
 
     const reload = async () => {
       loading.value = true
       error.value = ''
-      cursor.value = 0
-      hasMore.value = true
       try {
-        entries.value = await fetchPage()
+        const [friendRes, groupRes] = await Promise.all([
+          getValidListApi({ page: 1, limit: APPLY_LIST_LIMIT }),
+          getGroupJoinRequestListApi({ page: 1, limit: APPLY_LIST_LIMIT }),
+        ])
+        if (friendRes.code !== 0) {
+          throw new Error(friendRes.msg || '加载好友申请失败')
+        }
+        if (groupRes.code !== 0) {
+          throw new Error(groupRes.msg || '加载入群申请失败')
+        }
+        const currentUserId = StorageUtil.getString('userId')
+        const friendItems = (friendRes.result?.list || []).map(fromFriend)
+        const groupItems = (groupRes.result?.list || []).map(row => fromGroup(row, currentUserId))
+        entries.value = [...friendItems, ...groupItems].sort((a, b) => b.createdAt - a.createdAt)
       } catch (e) {
         error.value = e instanceof Error ? e.message : '加载失败'
       } finally {
         loading.value = false
-      }
-    }
-
-    const loadMore = async () => {
-      if (!hasMore.value || loadingMore.value || loading.value) return
-      loadingMore.value = true
-      try {
-        const page = await fetchPage()
-        entries.value = [...entries.value, ...page]
-      } catch {
-        showToast('加载更多失败', 2000, 'none')
-      } finally {
-        loadingMore.value = false
       }
     }
 
@@ -166,19 +186,9 @@ export default {
           }
         }
         if (ok) {
-          await markReadByEventApi({ eventId: entry.eventId })
-          entries.value = entries.value.map(item =>
-            item.eventId === entry.eventId
-              ? {
-                ...item,
-                title: approve ? '你已同意该申请' : '你已拒绝该申请',
-                isRead: true,
-                action: undefined,
-                actionRef: '',
-              }
-              : item,
-          )
           await appStore.refreshData()
+          await reload()
+          refreshTabBarBadges()
         }
       } finally {
         processingId.value = ''
@@ -186,7 +196,7 @@ export default {
     }
 
     const onRowTap = (entry: INotificationEntry) => {
-      if (entry.groupId) {
+      if (entry.groupId && entry.eventType === 'group_join_request') {
         uni.navigateTo({ url: `/pages/chat/detail/detail?id=group_${entry.groupId}` })
       }
     }
@@ -194,8 +204,6 @@ export default {
     const goBack = () => uni.navigateBack()
 
     onMounted(async () => {
-      await notificationStore.markCategoryAsViewed('social', true)
-      await notificationStore.markCategoryAsViewed('group', true)
       refreshTabBarBadges()
       await reload()
     })
@@ -203,11 +211,9 @@ export default {
     return {
       entries,
       loading,
-      loadingMore,
       error,
       processingId,
       reload,
-      loadMore,
       handleAction,
       onRowTap,
       goBack,
@@ -261,17 +267,6 @@ export default {
     &.placeholder {
       background: #eee;
     }
-  }
-
-  .dot {
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 16rpx;
-    height: 16rpx;
-    background: #ff5252;
-    border-radius: 50%;
-    border: 2rpx solid #fff;
   }
 }
 

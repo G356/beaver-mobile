@@ -65,19 +65,33 @@ export const useUserStore = defineStore('useUserStore', {
      */
     initFromLocal() {
       const userId = StorageUtil.getString('userId')
-      const profile = userService.get(userId)
-      if (profile) {
-        this.userInfo = {
-          userId: profile.userId,
-          nickName: profile.nickName,
-          fileName: profile.avatar || '',
-          abstract: profile.abstract || '',
-          gender: profile.gender,
-          email: profile.email || '',
-          phone: profile.phone || '',
-        }
-        void this.preloadUserAvatar()
+      if (!userId) {
+        return
       }
+      const profile = userService.get(userId)
+      if (!profile) {
+        // 本地还没有该用户资料（首次登录 / 刚清空本地数据），先保留 userId，等同步落库后再刷新
+        this.userInfo = {
+          userId,
+          nickName: '',
+          fileName: '',
+          abstract: '',
+          gender: 0,
+          email: '',
+          phone: '',
+        }
+        return
+      }
+      this.userInfo = {
+        userId: profile.userId,
+        nickName: profile.nickName,
+        fileName: profile.avatar || '',
+        abstract: profile.abstract || '',
+        gender: profile.gender,
+        email: profile.email || '',
+        phone: profile.phone || '',
+      }
+      void this.preloadUserAvatar()
     },
 
 

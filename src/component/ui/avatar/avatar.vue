@@ -109,7 +109,7 @@ export default {
           return friendInfo?.fileName || '';
         }
         const groupInfo = groupStore.getGroupById(props.conversationId);
-        return groupInfo?.fileName || '';
+        return groupInfo?.avatar || '';
       }
 
       return '';

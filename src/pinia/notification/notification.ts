@@ -19,19 +19,22 @@
 
 import { defineStore } from 'pinia'
 import { notificationInboxService } from '@/core/database/services/notification/inbox'
+import { friendVerifyService } from '@/core/database/services/friend/friendVerify'
+import { groupJoinRequestService } from '@/core/database/services/group/groupJoinRequest'
 import { markReadByCategoryApi } from '@/api/notification'
+import { StorageUtil } from '@/utils/storage/storageUtil'
 
 export const useNotificationStore = defineStore('useNotificationStore', {
   state: () => ({
     unreadByCategory: {} as Record<string, number>,
     unreadCount: 0,
+    applyUnread: 0,
   }),
 
   getters: {
     categoryUnread: (state) => (category: string) => state.unreadByCategory[category] ?? 0,
     momentUnread: (state) => state.unreadByCategory.moment ?? 0,
-    contactInboxUnread: (state) =>
-      (state.unreadByCategory.social ?? 0) + (state.unreadByCategory.group ?? 0),
+    contactInboxUnread: (state) => state.applyUnread,
   },
 
   actions: {
@@ -41,14 +44,27 @@ export const useNotificationStore = defineStore('useNotificationStore', {
       let total = 0
       for (const row of rows) {
         if (row.isRead) continue
+        if (row.category !== 'moment') continue
         byCat[row.category] = (byCat[row.category] ?? 0) + 1
         total += 1
       }
       this.unreadByCategory = byCat
       this.unreadCount = total
+
+      const selfId = StorageUtil.getString('userId')
+      const pendingFriends = friendVerifyService.list().filter(
+        v => v.revUserId === selfId && v.status === 0,
+      ).length
+      const pendingGroups = groupJoinRequestService.list().filter(
+        r => r.status === 0 && r.applicantUserId !== selfId,
+      ).length
+      this.applyUnread = pendingFriends + pendingGroups
     },
 
     async markCategoryAsViewed(category: string, force = false) {
+      if (category !== 'moment') {
+        return
+      }
       if (!force && (this.unreadByCategory[category] ?? 0) === 0) {
         return
       }
@@ -67,6 +83,7 @@ export const useNotificationStore = defineStore('useNotificationStore', {
     reset() {
       this.unreadByCategory = {}
       this.unreadCount = 0
+      this.applyUnread = 0
     },
   },
 })

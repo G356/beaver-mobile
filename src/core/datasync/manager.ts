@@ -29,19 +29,30 @@ import { datasyncService } from '@/core/database/services/datasync/datasync'
 export type DataSyncLifecycleStatus = 'syncing' | 'ready' | 'error'
 
 type StatusListener = (status: DataSyncLifecycleStatus) => void
+type SyncCompleteListener = () => void | Promise<void>
 
+/**
+ * 数据同步管理器：负责本地库落盘，不依赖任何 Pinia Store。
+ * 同步返回后保证本地库已是最新；内存 Store 由组合根通过 onSyncComplete 统一重载。
+ */
 class DataSyncManager {
-  private isSyncing = false
+  private syncPromise: Promise<void> | null = null
   private lastSyncTime = 0
   private statusListeners = new Set<StatusListener>()
+  private syncCompleteListeners = new Set<SyncCompleteListener>()
 
   get syncing() {
-    return this.isSyncing
+    return this.syncPromise !== null
   }
 
   onStatusChange(listener: StatusListener): () => void {
     this.statusListeners.add(listener)
     return () => this.statusListeners.delete(listener)
+  }
+
+  onSyncComplete(listener: SyncCompleteListener): () => void {
+    this.syncCompleteListeners.add(listener)
+    return () => this.syncCompleteListeners.delete(listener)
   }
 
   private emitStatus(status: DataSyncLifecycleStatus) {
@@ -50,21 +61,37 @@ class DataSyncManager {
     }
   }
 
-  async autoSync(options?: { isBackground?: boolean }): Promise<void> {
-    const isBackground = options?.isBackground ?? false
-    if (this.isSyncing) {
-      return
+  private async notifySyncComplete(): Promise<void> {
+    for (const listener of this.syncCompleteListeners) {
+      await listener()
     }
+  }
+
+  /** 并发调用合并为同一次同步，调用方统一等到本次同步与 Store 重载完成 */
+  async autoSync(options?: { isBackground?: boolean }): Promise<void> {
+    if (this.syncPromise) {
+      return this.syncPromise
+    }
+    const isBackground = options?.isBackground ?? false
     const now = Date.now()
     if (isBackground && now - this.lastSyncTime < 60_000) {
+      await this.notifySyncComplete()
       return
     }
+    const task = this.runSync(isBackground)
+    this.syncPromise = task
+    try {
+      await task
+    } finally {
+      this.syncPromise = null
+    }
+  }
 
+  private async runSync(isBackground: boolean): Promise<void> {
     try {
       if (!isBackground) {
         this.emitStatus('syncing')
       }
-      this.isSyncing = true
       datasyncService.runCleanup()
       await userDatasync.checkAndSync()
       await chatDatasync.checkAndSync()
@@ -74,6 +101,7 @@ class DataSyncManager {
       await circleDatasync.checkAndSync()
       await emojiSync.checkAndSync()
       this.lastSyncTime = Date.now()
+      await this.notifySyncComplete()
       if (!isBackground) {
         this.emitStatus('ready')
       }
@@ -83,8 +111,6 @@ class DataSyncManager {
         this.emitStatus('error')
       }
       throw e
-    } finally {
-      this.isSyncing = false
     }
   }
 }

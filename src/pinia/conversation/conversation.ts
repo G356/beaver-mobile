@@ -36,7 +36,6 @@ export const useConversationStore = defineStore('useConversationStore', {
 
     async refreshFromServer() {
       await syncManager.autoSync({ isBackground: true })
-      this.loadFromLocal()
     },
 
     setCurrentChat(conversationId: string) {

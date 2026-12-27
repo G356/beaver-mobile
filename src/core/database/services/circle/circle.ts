@@ -17,9 +17,18 @@
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
 
-/** 圈子本地表（对标 Flutter `CircleService`；Storage 落点待接入） */
+import { db } from '@/core/database/services/base'
+import type { ICircleSyncItem } from '@/types/api/circle'
+
+/** 圈子本地表（对标 Flutter `CircleService`） */
 export const circleService = {
-  list(): unknown[] {
-    return []
+  list(): ICircleSyncItem[] {
+    return db.getCircles()
+  },
+  save(items: ICircleSyncItem[]): void {
+    db.saveCircles(items)
+  },
+  removeById(circleId: string): void {
+    db.removeCircleById(circleId)
   },
 }

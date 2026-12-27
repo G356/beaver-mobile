@@ -65,18 +65,4 @@ export class StorageUtil {
     }
     return deviceId
   }
-
-  static clearExcept(keys: string[]): void {
-    const keep = new Set(keys)
-    try {
-      const info = uni.getStorageInfoSync()
-      for (const key of info.keys) {
-        if (!keep.has(key)) {
-          uni.removeStorageSync(key)
-        }
-      }
-    } catch {
-      // ignore
-    }
-  }
 }

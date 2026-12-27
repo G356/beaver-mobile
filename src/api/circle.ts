@@ -20,6 +20,8 @@
 import { request } from '@/utils/request/request'
 import { baseUrl } from '@/env.json'
 import type {
+  ICircleSyncReq,
+  ICircleSyncRes,
   ICreateCircleCommentReq,
   ICreateCircleReq,
   ICreateCircleRes,
@@ -49,6 +51,13 @@ export const createCircleApi = (data: ICreateCircleReq) =>
     method: 'POST',
     data,
     url: `${base()}/beaver-social/api/social/circle/v1/create`,
+  })
+
+export const circleSyncApi = (data: ICircleSyncReq) =>
+  request<ICircleSyncRes>({
+    method: 'POST',
+    data,
+    url: `${base()}/beaver-social/api/social/circle/v1/sync`,
   })
 
 export const getCircleDetailApi = (circleId: string) =>

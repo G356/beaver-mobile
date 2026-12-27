@@ -23,15 +23,18 @@
     </view>
 
     <!-- 内容区域 -->
-    <view class="content-wrapper" >
+    <view class="content-wrapper" :class="{ 'content-wrapper--static': !scrollable }">
 
       <!-- 滚动内容 -->
-      <scroll-view class="scroll-content" scroll-y="true" scroll-x="false"
+      <scroll-view v-if="scrollable" class="scroll-content" scroll-y="true" scroll-x="false"
         scroll-top="0" scroll-left="0" scroll-into-view=""
         scroll-with-animation="true" enable-back-to-top="true"
         show-scrollbar="false" :style="scrollContentStyle">
         <slot></slot>
       </scroll-view>
+
+      <!-- 非滚动内容：由页面自行控制滚动容器 -->
+      <slot v-else></slot>
     </view>
 
     <!-- 后置内容区域 -->
@@ -64,6 +67,9 @@ export interface PageLayoutProps {
   // 高度配置 (rpx)
   beforeHeight?: number;
   afterHeight?: number;
+
+  // 内容是否由 Layout 内置 scroll-view 滚动
+  scrollable?: boolean;
 }
 
 export default {
@@ -119,6 +125,10 @@ export default {
     afterHeight: {
       type: Number,
       default: 0
+    },
+    scrollable: {
+      type: Boolean,
+      default: true
     }
   },
   emits: ['back'],
@@ -263,6 +273,12 @@ export default {
   flex: 1;
   position: relative;
   z-index: 1;
+
+  &--static {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
 }
 
 /* 滚动内容 */

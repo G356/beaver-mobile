@@ -102,6 +102,7 @@ import type { IChatInfo } from '@/types/ajax/chat';
 import { getChatType, parseConversation } from '@/core/business/chat/conversation';
 import { useUserStore } from '@/pinia/user/user';
 import { useGroupStore } from '@/pinia/group/group';
+import { useCircleStore } from '@/pinia/circle/circle';
 import { BeaverAvatar, BeaverHeader } from '@/component';
 import Logger from '@/utils/logger/logger';
 import { showToast } from '@/component/ui/toast/index';
@@ -127,6 +128,7 @@ export default {
     const friendStore = useFriendStore();
     const userStore = useUserStore();
     const groupStore = useGroupStore();
+    const circleStore = useCircleStore();
     const appStore = useAppStore();
 
     const chatList = computed(() => conversationStore.getRecentChatList());
@@ -136,6 +138,10 @@ export default {
     };
 
     const getChatName = (chat: IChatInfo) => {
+      if (chat.conversationId.startsWith('circle_')) {
+        const circle = circleStore.getCircleById(chat.conversationId);
+        return circle?.name || chat.nickname || '圈子';
+      }
       if (getChatType(chat.conversationId) === 'group') {
         const group = groupStore.getGroupById(chat.conversationId);
         return group?.title || chat.nickname || '';
@@ -225,6 +231,25 @@ export default {
 
     // 点击聊天项
     const handleChatClick = (chat: any) => {
+      // 圈子会话：进入圈子动态，而非聊天页
+      if (chat.conversationId.startsWith('circle_')) {
+        const circle = circleStore.getCircleById(chat.conversationId);
+        const circleId = chat.conversationId.slice('circle_'.length);
+        const query = [
+          `circleId=${encodeURIComponent(circleId)}`,
+          `name=${encodeURIComponent(circle?.name || chat.nickname || '圈子')}`,
+          `memberCount=${circle?.memberCount ?? 0}`,
+          `role=${circle?.role ?? 1}`,
+        ];
+        const avatar = circle?.avatar || chat.fileName;
+        if (avatar) query.push(`avatar=${encodeURIComponent(avatar)}`);
+        uni.navigateTo({
+          url: `/pages/circle/feed/feed?${query.join('&')}`,
+          animationType: 'slide-in-right',
+          animationDuration: 300
+        });
+        return;
+      }
       uni.navigateTo({
         url: `/pages/chat/detail/detail?id=${chat.conversationId}`,
         animationType: 'slide-in-right',

@@ -22,7 +22,7 @@
 						</view>
 					</view>
 					<view class="profile-name">{{ userInfo.nickName || 'Beaver' }}</view>
-					<view class="profile-name">ID: {{ userInfo.userId || '未设置' }}</view>
+					<view class="profile-name">用户ID：{{ userInfo.userId || '未设置' }}</view>
 				</view>
 			</view>
 			

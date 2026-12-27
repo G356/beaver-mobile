@@ -67,7 +67,8 @@ export interface IFriendDeleteRes {}
 
 // 搜索请求
 export interface ISearchReq {
-  email: string;
+  keyword: string;
+  type: 'userId' | 'email';
 }
 
 // 搜索响应

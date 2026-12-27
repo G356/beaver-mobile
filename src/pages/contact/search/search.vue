@@ -13,7 +13,7 @@
             <view class="search-icon">
               <image src="@/static/img/searchFriend/search-icon.svg" mode="aspectFit" class="icon-img" />
             </view>
-            <input type="text" class="search-input" v-model="searchQuery" placeholder="输入邮箱搜索好友"
+            <input type="text" class="search-input" v-model="searchQuery" placeholder="输入用户ID或邮箱搜索好友"
               placeholder-class="search-placeholder" />
             <view class="search-button" @click="performSearch">
               <text>搜索</text>
@@ -31,7 +31,7 @@
                 </view>
                 <view class="user-info">
                   <text class="user-name">{{ searchResult.nickname }}</text>
-                  <text class="user-id">ID: {{ searchResult.userId }}</text>
+                  <text class="user-id">用户ID：{{ searchResult.userId }}</text>
                 </view>
               </view>
               <view class="view-detail-hint">
@@ -49,7 +49,8 @@
 </template>
 
 <script lang="ts">
-import { ref, computed } from 'vue';
+import { ref } from 'vue';
+import { onLoad } from '@dcloudio/uni-app';
 import BeaverLayout from '@/component/ui/layout/layout.vue';
 import BeaverImage from '@/component/ui/image/image.vue';
 import { applyAddFriendApi, getSearchFriendApi } from '@/api/friend';
@@ -73,6 +74,7 @@ export default {
   setup() {
     const logger = new Logger('搜索好友页面');
     const searchQuery = ref('');
+    const searchType = ref<'userId' | 'email'>('userId');
     const searchResults = ref<SearchUserInfo[]>([]);
     const isLoading = ref(false);
     const showResult = ref(false);
@@ -92,22 +94,14 @@ export default {
       showToast(message, 3000, 'none');
     };
 
-    // 邮箱格式验证
-    const validateEmail = (email: string): boolean => {
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      return emailRegex.test(email);
-    };
-
     const performSearch = async () => {
-      if (searchQuery.value.length > 0) {
-        // 验证邮箱格式
-        if (!validateEmail(searchQuery.value)) {
-          displayToast('请输入正确的邮箱格式');
-          return;
-        }
+      const keyword = searchQuery.value.trim();
+      if (keyword) {
+        const type = keyword.includes('@') ? 'email' : 'userId';
+        searchType.value = type;
         isLoading.value = true;
         try {
-          const res = await getSearchFriendApi({ email: searchQuery.value });
+          const res = await getSearchFriendApi({ keyword, type });
           if (res.code === 0) {
             searchResult.value = res.result;
             showResult.value = true;
@@ -120,7 +114,8 @@ export default {
             text: '搜索用户失败',
             data: {
               error: error instanceof Error ? error.message : String(error),
-              email: searchQuery.value
+              keyword,
+              type: searchType.value
             }
           });
           console.error('Search failed:', error);
@@ -129,9 +124,17 @@ export default {
           isLoading.value = false;
         }
       } else {
-        displayToast('请输入邮箱地址');
+        displayToast('请输入用户ID或邮箱');
       }
     };
+
+    onLoad((query) => {
+      const preset = String(query?.userId || '').trim();
+      if (preset) {
+        searchQuery.value = preset;
+        void performSearch();
+      }
+    });
 
     const handleClickGoBack = () => {
       uni.navigateBack();
@@ -141,7 +144,7 @@ export default {
       applyAddFriendApi({
         friendId: searchResult.value.userId,
         verify: verificationMessage.value,
-        source: 'email'
+        source: searchType.value
       }).then((res) => {
         if (res.code === 0) {
           displayToast('好友请求发送成功');
@@ -165,7 +168,7 @@ export default {
 
     const goToDetail = () => {
       uni.navigateTo({
-        url: `/pages/contact/detail/detail?id=${searchResult.value.userId}&source=${'email'}`
+        url: `/pages/contact/detail/detail?id=${searchResult.value.userId}&source=${searchType.value}`
       });
     };
 

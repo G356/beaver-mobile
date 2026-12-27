@@ -20,7 +20,7 @@
         <view v-else class="avatar placeholder" />
         <view class="meta">
           <text class="name">{{ view.nickname }}</text>
-          <text class="sub">ID: {{ view.peerUserId || view.conversationId }}</text>
+          <text class="sub">用户ID：{{ view.peerUserId || view.conversationId }}</text>
         </view>
       </view>
       <view class="card row">

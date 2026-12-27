@@ -7,8 +7,8 @@
 				<input
 					type="text"
 					placeholder-class="place"
-					v-model="email"
-					placeholder="请输入邮箱"
+				v-model="keyword"
+				placeholder="请输入用户ID或邮箱"
 				/>
 			</view>
 			<view @click="getFriendInfo">搜索</view>
@@ -35,15 +35,19 @@
 
 	export default defineComponent({
 		setup() {
-			const email = ref('')
+			const keyword = ref('')
+			const searchType = ref<'userId' | 'email'>('userId')
 			const userInfo = ref<ISearchRes | null>(null)
 
 			const getFriendInfo = async () => {
-				if (!email.value.trim()) {
-					uni.showToast({ title: '请输入邮箱', icon: 'none' })
+				const value = keyword.value.trim()
+				if (!value) {
+					uni.showToast({ title: '请输入用户ID或邮箱', icon: 'none' })
 					return
 				}
-				const res = await getSearchFriendApi({ email: email.value.trim() })
+				const type = value.includes('@') ? 'email' : 'userId'
+				searchType.value = type
+				const res = await getSearchFriendApi({ keyword: value, type })
 				if (res.code === 0 && res.result) {
 					userInfo.value = res.result
 				} else {
@@ -63,7 +67,7 @@
 				const res = await applyAddFriendApi({
 					friendId: userInfo.value.userId,
 					verify: '你好',
-					source: 'email',
+					source: searchType.value,
 				})
 				if (res.code === 0) {
 					uni.showToast({ title: '已发送申请', icon: 'success' })
@@ -73,7 +77,7 @@
 			}
 
 			return {
-				email,
+				keyword,
 				getFriendInfo,
 				userInfo,
 				goBack,

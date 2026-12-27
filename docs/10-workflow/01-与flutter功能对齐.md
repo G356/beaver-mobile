@@ -36,6 +36,7 @@
 | 合并转发 | 已完成 | `FORWARD` + forwardDetail |
 | 链接 / Markdown(云文档) | 已完成 |
 | 名片 / 通话记录气泡 / 撤回 / 通知 | 已完成 | 名片预览对齐 preview_dialog |
+| 群聊 @ 提及 | 分叉 | 对齐桌面端：输入 `@` 选成员/`@所有人`（仅群主/管理员），发送带 `atUserIds` / `atAll`，气泡按元数据高亮；Flutter 暂无 |
 | 未知类型 | 已完成 | unknown 占位 |
 
 ## 基础设施

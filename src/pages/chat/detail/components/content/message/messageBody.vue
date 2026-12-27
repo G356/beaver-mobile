@@ -4,6 +4,9 @@
       v-if="msgType === MessageType.TEXT"
       :content="message.textMsg?.content || ''"
       :is-self="isSelf"
+      :conversation-id="conversationId"
+      :at-user-ids="message.atUserIds || []"
+      :at-all="!!message.atAll"
       @longpress="onLongPress"
     />
     <replyMessage
@@ -132,6 +135,7 @@ export default {
     message: { type: Object as () => IMsg, default: () => ({ type: 0 }) },
     messageId: { type: String, default: '' },
     isSelf: { type: Boolean, default: false },
+    conversationId: { type: String, default: '' },
   },
   emits: ['longpress', 'scroll-bottom'],
   setup(props, { emit }) {

@@ -22,7 +22,7 @@
           </view>
           <view class="user-info">
             <view class="user-name">{{ userInfo.nickName || APP_CONFIG.name }}</view>
-            <view class="user-id">ID: {{ userInfo.userId || '未设置' }}</view>
+            <view class="user-id">用户ID：{{ userInfo.userId || '未设置' }}</view>
           </view>
         </view>
         

@@ -1,5 +1,5 @@
 import { MessageType, MessageStatus } from '@/types/store/message';
-import type { IMessage } from '@/types/ajax/chat';
+import type { IChatMentionPayload, IMessage, IMsg } from '@/types/ajax/chat';
 import type { IWsMessage } from '@/types/ws/command';
 import { WsCommand, WsType } from '@/types/ws/command';
 import { useMessageStore } from '@/pinia/message/message';
@@ -32,22 +32,32 @@ export class ChatSender {
    * @param {any} content - 消息内容
    * @param {MessageType} type - 消息类型
    * @param {Map<string, IMessage>} pendingMessages - 待确认消息列表
+   * @param {IChatMentionPayload} mention - 群聊 @ 提及元数据
    * @return {Promise<string>} 消息ID
    */
   async sendMessage(
     conversationId: string, 
     content: any, 
     type: MessageType,
-    pendingMessages: Map<string, IMessage>
+    pendingMessages: Map<string, IMessage>,
+    mention?: IChatMentionPayload,
   ): Promise<string> {
     const messageId = this.generateMessageId();
+    const msg = this.buildMessageContent(content, type);
+    // @ 提及元数据挂在消息根节点（对齐桌面端 / 服务端 msg.atUserIds / msg.atAll）
+    if (mention?.atUserIds?.length) {
+      msg.atUserIds = mention.atUserIds;
+    }
+    if (mention?.atAll) {
+      msg.atAll = true;
+    }
     
     // 构建消息对象
     const message: IMessage = {
       id: 0, // 临时ID，服务器会分配真实ID
       messageId: messageId,
       conversationId: conversationId,
-      msg: this.buildMessageContent(content, type),
+      msg,
       sender: {
         userId: this.userStore.userInfo.userId,
         fileName: this.userStore.userInfo.fileName,
@@ -96,7 +106,7 @@ export class ChatSender {
    * @param {MessageType} type - 消息类型
    * @return {any} 消息内容对象
    */
-  private buildMessageContent(content: any, type: MessageType): any {
+  private buildMessageContent(content: any, type: MessageType): IMsg {
     switch (type) {
       case MessageType.TEXT:
         return {

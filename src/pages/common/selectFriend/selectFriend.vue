@@ -103,6 +103,9 @@ const decodeParam = (raw: string): string => {
 
 export default {
   name: 'SelectFriend',
+  // uni-app 会把路由 query（title/disabled 等）作为 attrs 透传到页面根节点，
+  // 根节点是 BeaverLayout 且同名 prop 为 title，透传会把 setup 里解码后的标题覆盖掉
+  inheritAttrs: false,
   components: { BeaverLayout, BeaverImage },
   setup() {
     const title = ref('选择好友')

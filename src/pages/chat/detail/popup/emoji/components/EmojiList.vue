@@ -50,7 +50,7 @@ export default {
 
     const addEmoji = (emoji: Record<string, unknown>) => {
       const emojiData = {
-        fileName: emoji.fileName || emoji.file_id,
+        fileUrl: emoji.fileName || emoji.file_id,
         emojiId: emoji.emojiId || emoji.emoji_id || emoji.id,
         packageId: emoji.packageId || emoji.package_id,
       }

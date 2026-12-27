@@ -5,44 +5,41 @@ export interface ITextMsg {
 
 // 文件消息
 export interface IFileMsg {
-  fileName: string;
-  fileUrl?: string;
+  fileUrl: string;
+  fileName?: string;
   size?: number;
   mimeType?: string;
 }
 
 // 语音消息
 export interface IVoiceMsg {
-  fileName: string;
-  fileUrl?: string;
+  fileUrl: string;
   duration: number;
   size?: number;
 }
 
 // 视频消息
 export interface IVideoMsg {
-  fileName: string;
-  fileUrl?: string;
+  fileUrl: string;
   width: number;
   height: number;
   duration: number;
   thumbnailUrl?: string;
-  thumbnailFileName?: string;
   size?: number;
 }
 
 // 图片消息
 export interface IImageMsg {
-  fileName: string;
+  fileUrl: string;
   width: number;
   height: number;
 }
 
 // 表情消息
 export interface IEmojiMsg {
-  fileName: string;
-  emojiId: number;
-  packageId: number;
+  fileUrl: string;
+  emojiId: number | string;
+  packageId: number | string;
 }
 
 // 回复消息

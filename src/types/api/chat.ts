@@ -49,6 +49,18 @@ export interface IChatSyncRes {
   messages: IChatMessageItem[]
 }
 
+/** 服务端 get_conversations_list_by_ids 返回的会话元数据 */
+export interface IConversationByID {
+  conversationId: string
+  type: number
+  maxSeq: number
+  lastMessage?: string
+  version: number
+  createdAt: number
+  updatedAt: number
+}
+
+/** 本地会话元数据（落盘时由服务端 type 归一化为 conversationType） */
 export interface IConversationItem {
   conversationId: string
   conversationType: number
@@ -66,7 +78,7 @@ export interface IGetConversationsListByIdsReq {
 }
 
 export interface IGetConversationsListByIdsRes {
-  conversations: IConversationItem[]
+  conversations: IConversationByID[]
 }
 
 export interface IForwardMessageReq {

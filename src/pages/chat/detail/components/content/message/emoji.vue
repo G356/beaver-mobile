@@ -1,7 +1,7 @@
 <template>
   <view class="content-emoji" @longpress="$emit('longpress', $event)">
     <BeaverImage
-      :file-name="fileName"
+      :file-name="fileUrl"
       class="emoji-msg"
       mode="aspectFit"
       @click="$emit('preview')"
@@ -16,7 +16,7 @@ export default {
   name: 'ChatMessageEmoji',
   components: { BeaverImage },
   props: {
-    fileName: { type: String, default: '' },
+    fileUrl: { type: String, default: '' },
   },
   emits: ['longpress', 'preview'],
 }

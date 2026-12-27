@@ -14,19 +14,17 @@
     />
     <imageMessage
       v-else-if="msgType === MessageType.IMAGE && message.imageMsg"
-      :file-name="message.imageMsg.fileName"
+      :file-url="message.imageMsg.fileUrl"
       :width="message.imageMsg.width"
       :height="message.imageMsg.height"
       @longpress="onLongPress"
-      @preview="previewImage(message.imageMsg.fileName)"
+      @preview="previewImage(message.imageMsg.fileUrl)"
       @load="$emit('scroll-bottom')"
     />
     <videoMessage
       v-else-if="msgType === MessageType.VIDEO && message.videoMsg"
-      :file-name="message.videoMsg.fileName"
-      :file-url="videoFileUrl"
-      :thumbnail-url="videoThumbUrl"
-      :thumbnail-file-name="videoThumbFile"
+      :file-url="message.videoMsg.fileUrl"
+      :thumbnail-url="message.videoMsg.thumbnailUrl"
       :width="message.videoMsg.width"
       :height="message.videoMsg.height"
       :duration="message.videoMsg.duration"
@@ -34,8 +32,7 @@
     />
     <voiceMessage
       v-else-if="msgType === MessageType.VOICE && message.voiceMsg"
-      :file-name="message.voiceMsg.fileName"
-      :file-url="voiceFileUrl"
+      :file-url="message.voiceMsg.fileUrl"
       :duration="message.voiceMsg.duration"
       :message-id="messageId"
       :is-self="isSelf"
@@ -44,16 +41,16 @@
     <fileMessage
       v-else-if="msgType === MessageType.FILE && message.fileMsg"
       :file-name="message.fileMsg.fileName"
-      :file-url="fileUrl"
-      :size="fileSize"
+      :file-url="message.fileMsg.fileUrl"
+      :size="message.fileMsg.size"
       :is-self="isSelf"
       @longpress="onLongPress"
     />
     <emojiMessage
       v-else-if="msgType === MessageType.EMOJI && message.emojiMsg"
-      :file-name="message.emojiMsg.fileName"
+      :file-url="message.emojiMsg.fileUrl"
       @longpress="onLongPress"
-      @preview="previewImage(message.emojiMsg.fileName)"
+      @preview="previewImage(message.emojiMsg.fileUrl)"
     />
     <forwardMessage
       v-else-if="msgType === MessageType.FORWARD && message.forwardMsg"
@@ -114,11 +111,6 @@ import cardMessage from './card.vue'
 import linkMessage from './link.vue'
 import unknownMessage from './unknown.vue'
 
-function pickUrl(payload: Record<string, unknown> | undefined, key = 'fileUrl') {
-  const v = payload?.[key]
-  return typeof v === 'string' ? v : ''
-}
-
 export default {
   name: 'ChatMessageBody',
   components: {
@@ -145,29 +137,6 @@ export default {
   setup(props, { emit }) {
     const msgType = computed(() => Number(props.message?.type ?? 0))
 
-    const voiceFileUrl = computed(() =>
-      pickUrl(props.message.voiceMsg as Record<string, unknown>),
-    )
-    const videoFileUrl = computed(() =>
-      pickUrl(props.message.videoMsg as Record<string, unknown>),
-    )
-    const videoThumbUrl = computed(() => {
-      const v = props.message.videoMsg as Record<string, unknown> | undefined
-      return pickUrl(v, 'thumbnailUrl')
-    })
-    const videoThumbFile = computed(() => {
-      const v = props.message.videoMsg as Record<string, unknown> | undefined
-      const thumb = pickUrl(v, 'thumbnailFileName')
-      return thumb
-    })
-    const fileUrl = computed(() =>
-      pickUrl(props.message.fileMsg as Record<string, unknown>),
-    )
-    const fileSize = computed(() => {
-      const s = (props.message.fileMsg as { size?: number } | undefined)?.size
-      return Number(s) || 0
-    })
-
     const cloudAsMarkdown = computed(() => {
       const raw = props.message.cloudDocMsg as { title?: string; content?: string } | undefined
       return {
@@ -188,12 +157,6 @@ export default {
     return {
       MessageType,
       msgType,
-      voiceFileUrl,
-      videoFileUrl,
-      videoThumbUrl,
-      videoThumbFile,
-      fileUrl,
-      fileSize,
       cloudAsMarkdown,
       onLongPress,
       previewImage,

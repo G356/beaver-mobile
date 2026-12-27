@@ -23,6 +23,7 @@ import type { IDsSyncCursor, IDsModuleSyncStatus } from '@/types/api/datasync'
 import type { IUserSyncItem } from '@/types/api/user'
 import type { IFriendInfo } from '@/types/ajax/friend'
 import { ChatType, isP2PChatType, parsePrivatePeerId } from '@/core/business/chat/conversation'
+import { parseCircleIdFromConversation } from '@/core/business/circle/circle'
 import type { IFriendSyncItem, IFriendVerifySyncItem } from '@/types/api/friend'
 import type { IGroupJoinRequestSyncItem, IGroupMemberSyncItem } from '@/types/api/group'
 import type { ICircleSyncItem } from '@/types/api/circle'
@@ -536,14 +537,11 @@ export class DsStore {
             fileName = peer.avatar || fileName
           }
         }
-      } else if (
-        c.conversationType === ChatType.CIRCLE ||
-        c.conversationId.startsWith('circle_')
-      ) {
-        const circleId = c.conversationId.startsWith('circle_')
-          ? c.conversationId.slice('circle_'.length)
-          : c.conversationId
-        const circle = this.getCircles().find(x => x.circleId === circleId)
+      } else if (c.conversationType === ChatType.CIRCLE) {
+        const circleId = parseCircleIdFromConversation(c.conversationId)
+        const circle = circleId
+          ? this.getCircles().find(x => x.circleId === circleId)
+          : undefined
         nickname = circle?.name || nickname || '圈子'
         fileName = circle?.avatar || fileName
       } else {

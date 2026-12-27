@@ -73,7 +73,7 @@ export default {
       if (!fileName.value) return
       const ok = await pageChatStore.sendMessage(
         {
-          fileName: fileName.value,
+          fileUrl: fileName.value,
           emojiId: emojiId.value,
           packageId: packageId.value,
         },

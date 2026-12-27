@@ -126,7 +126,7 @@ export class ChatSender {
       case MessageType.EMOJI:
         return {
           type: MessageType.EMOJI,
-          emojiMsg: { fileName: content.fileName, emojiId: content.emojiId, packageId: content.packageId }
+          emojiMsg: { fileUrl: content.fileUrl, emojiId: content.emojiId, packageId: content.packageId }
         };
       case MessageType.REPLY:
         return {

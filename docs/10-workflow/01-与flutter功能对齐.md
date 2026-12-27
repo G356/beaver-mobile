@@ -10,12 +10,12 @@
 | 模块 | 状态 | 说明 |
 |---|---|---|
 | 认证 / 注册 / 忘记密码 / 引导 / 开发者 | 已完成 | |
-| 会话列表 / 详情 / 设置 / 转发 / 合并转发 | 已完成 | 路由别名 `chat/forward`、`chat/share` |
+| 会话列表 / 详情 / 设置 / 转发 / 合并转发 | 已完成 | 路由别名 `chat/forward`、`chat/share`；名称旁 `ChatTypeBadge` 对齐 Electron / Flutter |
 | 联系人 / 搜索 / 添加 / 详情 / 机器人 | 已完成 | |
 | 通知 inbox | 已完成 | 统一好友/群通知流 |
 | 朋友圈 | 已完成 | list/detail/post/messages |
-| 群组 | 已完成 | |
-| 圈子 | 已完成 | 创建为列表弹窗（Flutter 为 Dialog，等价） |
+| 群组 | 已完成 | 群主键 `groupId`，头像字段 `avatar` 对齐服务端 |
+| 圈子 | 已完成 | 列表弹窗创建（选图即上传，与 Flutter 一致）；本地圈子表、圈子同步、Store、会话映射与跳转齐备 |
 | 表情商城 | 已完成 | |
 | 发现 | 已完成 | 空列表，同 Flutter DiscoverRepository |
 | 工作台 / webview | 已完成 | `common/webview` |
@@ -45,7 +45,7 @@
 | 环境三件套 | 已完成 | `env.ts` + `upload.js` |
 | HTTP + 公参 | 已完成 | `utils/request`、`common/config/header` |
 | WS + 分发 | 已完成 | `ws-manager`、`core/message` |
-| 数据同步 | 部分 | 对照 Flutter `06-data` 持续对齐 |
+| 数据同步 | 部分 | `autoSync()` 返回即本地库与内存 Store 最新；单账号缓存归属校验、账号切换 generation 防串写、圈子同步已接入；其余继续对照 Flutter `06-data` 对齐 |
 | 日志 | 部分 | `utils/logger/`（含 `log/` 上传），规范同 Flutter |
 | 组件库分层 | 已完成 | `component/ui/` |
 

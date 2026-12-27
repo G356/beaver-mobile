@@ -26,6 +26,8 @@ import type {
   IGetSyncFriendsRes,
   IGetSyncGroupInfoReq,
   IGetSyncGroupInfoRes,
+  IGetSyncCircleInfoReq,
+  IGetSyncCircleInfoRes,
   IGetSyncGroupMembersReq,
   IGetSyncGroupMembersRes,
   IGetSyncGroupRequestsReq,
@@ -69,6 +71,13 @@ export const datasyncGetSyncGroupInfoApi = (data: IGetSyncGroupInfoReq) =>
     method: 'POST',
     data,
     url: `${base()}/beaver/api/datasync/sync/v1/get_sync_group_info`,
+  })
+
+export const datasyncGetSyncCircleInfoApi = (data: IGetSyncCircleInfoReq) =>
+  request<IGetSyncCircleInfoRes>({
+    method: 'POST',
+    data,
+    url: `${base()}/beaver/api/datasync/sync/v1/get_sync_circle_info`,
   })
 
 export const datasyncGetSyncGroupMembersApi = (data: IGetSyncGroupMembersReq) =>

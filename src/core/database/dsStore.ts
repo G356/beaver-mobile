@@ -93,8 +93,9 @@ function keyMessageMedias(userId: string) {
   return `ds_message_medias_${userId}`
 }
 
-/** 本地缓存归属账号标记：本地业务数据只允许属于当前登录账号 */
+/** 本地缓存归属账号标记：本地业务数据只允许属于当前登录账号；schema 变更时整批重建缓存 */
 const ACCOUNT_CACHE_OWNER_KEY = 'account_cache_owner'
+const ACCOUNT_CACHE_SCHEMA = 2
 
 export class DsStore {
   static requireUserId(): string {
@@ -606,12 +607,12 @@ export class DsStore {
     if (!userId) {
       return
     }
-    const owner = StorageUtil.getString(ACCOUNT_CACHE_OWNER_KEY)
-    if (owner === userId) {
+    const expected = `${userId}:${ACCOUNT_CACHE_SCHEMA}`
+    if (StorageUtil.getString(ACCOUNT_CACHE_OWNER_KEY) === expected) {
       return
     }
     this.clearAllUserData()
-    StorageUtil.setString(ACCOUNT_CACHE_OWNER_KEY, userId)
+    StorageUtil.setString(ACCOUNT_CACHE_OWNER_KEY, expected)
   }
 
   /** 清空所有账号的本地业务数据（保留凭证、设备标识、主题等设备级数据） */

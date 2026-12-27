@@ -45,7 +45,10 @@
               />
             </view>
             <view class="pinned-info">
-              <view class="pinned-name">{{ getChatName(chat) }}</view>
+              <view class="pinned-name-wrap">
+                <text class="pinned-name">{{ getChatName(chat) }}</text>
+                <ChatTypeBadge :chat-type="chat.chatType" />
+              </view>
               <view class="pinned-message" :class="{ 'is-draft': hasDraft(chat.conversationId) }">{{ getMessagePreview(chat) }}</view>
             </view>
           </view>
@@ -76,7 +79,10 @@
                 </view>
                 <view class="message-content">
                   <view class="message-header">
-                    <view class="message-name">{{ getChatName(chat) }}</view>
+                    <view class="message-name-wrap">
+                      <text class="message-name">{{ getChatName(chat) }}</text>
+                      <ChatTypeBadge :chat-type="chat.chatType" />
+                    </view>
                     <view class="message-time">{{ chat.update_at }}</view>
                   </view>
                   <view class="message-preview" :class="{ 'is-draft': hasDraft(chat.conversationId) }">{{ getMessagePreview(chat) }}</view>
@@ -103,6 +109,7 @@ import { getChatType, parseConversation } from '@/core/business/chat/conversatio
 import { useUserStore } from '@/pinia/user/user';
 import { useGroupStore } from '@/pinia/group/group';
 import { useCircleStore } from '@/pinia/circle/circle';
+import ChatTypeBadge from '@/component/ui/chatTypeBadge/chatTypeBadge.vue';
 import { BeaverAvatar, BeaverHeader } from '@/component';
 import Logger from '@/utils/logger/logger';
 import { showToast } from '@/component/ui/toast/index';
@@ -117,7 +124,8 @@ import { formatChatListDraftPreview, listChatDraftPreviews } from '@/core/busine
 export default {
   components: {
     BeaverAvatar,
-    BeaverHeader
+    BeaverHeader,
+    ChatTypeBadge
   },
   setup() {
     const logger = new Logger('首页');
@@ -481,7 +489,7 @@ export default {
 .pinned-item {
   display: inline-flex;
   align-items: center;
-  width: 200rpx;
+  width: 280rpx;
   padding: 16rpx;
   background: #F9FAFB;
   border-radius: 20rpx;
@@ -513,7 +521,16 @@ export default {
   min-width: 0;
 }
 
+.pinned-name-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  min-width: 0;
+}
+
 .pinned-name {
+  flex: 1;
+  min-width: 0;
   font-size: 24rpx;
   font-weight: 600;
   color: #2D3436;
@@ -639,19 +656,28 @@ export default {
 
 .message-header {
   display: flex;
-  justify-content: space-between;
   align-items: center;
   margin-bottom: 8rpx;
 }
 
+.message-name-wrap {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  gap: 12rpx;
+  margin-right: 16rpx;
+}
+
 .message-name {
+  flex: 0 1 auto;
+  min-width: 0;
   font-size: 32rpx;
   font-weight: 600;
   color: #2D3436;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 70%;
 }
 
 .message-time {

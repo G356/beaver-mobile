@@ -22,7 +22,7 @@ import type { IConversationItem, IChatMessageItem, IUserConversationSettingItem 
 import type { IDsSyncCursor, IDsModuleSyncStatus } from '@/types/api/datasync'
 import type { IUserSyncItem } from '@/types/api/user'
 import type { IFriendInfo } from '@/types/ajax/friend'
-import { parsePrivatePeerId } from '@/core/business/chat/conversation'
+import { ChatType, isP2PChatType, parsePrivatePeerId } from '@/core/business/chat/conversation'
 import type { IFriendSyncItem, IFriendVerifySyncItem } from '@/types/api/friend'
 import type { IGroupJoinRequestSyncItem, IGroupMemberSyncItem } from '@/types/api/group'
 import type { ICircleSyncItem } from '@/types/api/circle'
@@ -519,7 +519,7 @@ export class DsStore {
       }
       let nickname = c.title || ''
       let fileName = c.avatar || ''
-      if (c.conversationType === 1) {
+      if (isP2PChatType(c.conversationType)) {
         const peerId = parsePrivatePeerId(c.conversationId, selfId)
         const friend =
           this.getFriends().find(f => f.conversationId === c.conversationId)
@@ -537,7 +537,7 @@ export class DsStore {
           }
         }
       } else if (
-        c.conversationType === 3 ||
+        c.conversationType === ChatType.CIRCLE ||
         c.conversationId.startsWith('circle_')
       ) {
         const circleId = c.conversationId.startsWith('circle_')

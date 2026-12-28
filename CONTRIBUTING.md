@@ -1,307 +1,164 @@
- # 🤝 Contributing to Beaver Mobile
+# 🤝 贡献指南（Beaver IM UniApp）
 
-Thank you for your interest in contributing to Beaver Mobile! This document provides guidelines and information for contributors.
+移动端请使用 Flutter 版本：[beaver-flutter](https://github.com/beaver-im/beaver-flutter)。本仓库为 UniApp 历史实现，欢迎围绕现有页面与链路提交修正。
 
-## 📋 Table of Contents
+## 📋 目录
 
-- [How Can I Contribute?](#how-can-i-contribute)
-- [Development Setup](#development-setup)
-- [Coding Standards](#coding-standards)
-- [Commit Guidelines](#commit-guidelines)
-- [Pull Request Process](#pull-request-process)
-- [Reporting Bugs](#reporting-bugs)
-- [Feature Requests](#feature-requests)
+- [如何贡献](#如何贡献)
+- [开发环境](#开发环境)
+- [编码规范](#编码规范)
+- [提交规范](#提交规范)
+- [Pull Request 流程](#pull-request-流程)
 
-## 🎯 How Can I Contribute?
+## 🎯 如何贡献
 
-### 🐛 Reporting Bugs
+### 🐛 报告 Bug
 
-Before creating bug reports, please check the existing issues to avoid duplicates.
+提交前请先搜索已有 Issue，避免重复。
 
-**Bug Report Template:**
+**Bug 报告模板：**
 
 ```markdown
-## Bug Description
-Brief description of the bug
+## Bug 描述
+简要说明问题
 
-## Steps to Reproduce
-1. Go to '...'
-2. Click on '....'
-3. Scroll down to '....'
-4. See error
+## 复现步骤
+1. ...
+2. ...
 
-## Expected Behavior
-What you expected to happen
+## 期望行为
+应该发生什么
 
-## Actual Behavior
-What actually happened
+## 实际行为
+实际发生了什么
 
-## Environment
-- OS: [e.g. Windows 10, macOS 12.0]
-- Node Version: [e.g. 20.0.0]
-- UniApp Version: [e.g. 3.0.0]
+## 环境
+- OS / 平台: [H5 / 微信小程序 / App]
+- Node Version: [如 20.x]
+- Beaver UniApp Version: [VERSION 文件版本]
 
-## Additional Information
-Any additional context, logs, or screenshots
+## 附加信息
+日志、截图等
 ```
 
-### 💡 Suggesting Enhancements
-
-**Feature Request Template:**
+### 💡 功能建议
 
 ```markdown
-## Problem Statement
-Clear description of the problem this feature would solve
+## 问题背景
+希望解决什么问题
 
-## Proposed Solution
-Description of the proposed solution
+## 建议方案
+描述期望实现
 
-## Alternative Solutions
-Any alternative solutions you've considered
-
-## Additional Context
-Any other context, screenshots, or examples
+## 替代方案
+其他可行思路（可选）
 ```
 
-### 🔧 Code Contributions
+### 🔧 代码贡献
 
-We welcome code contributions! Here's how to get started:
+1. **Fork** 仓库
+2. **创建** 特性分支
+3. **开发** 并自测
+4. **提交** Pull Request
 
-1. **Fork** the repository
-2. **Create** a feature branch
-3. **Make** your changes
-4. **Test** your changes
-5. **Submit** a pull request
+## 🛠️ 开发环境
 
-## 🛠️ Development Setup
-
-### Prerequisites
+### 环境要求
 
 - Node.js >= 20.0.0
-- UniApp Development Tools
-- Git
+- HBuilderX 或支持 UniApp 的 IDE
 
-### Local Development
+### 本地启动
 
-1. **Clone your fork**
 ```bash
-git clone https://github.com/YOUR_USERNAME/beaver-mobile.git
-cd beaver-mobile
-```
-
-2. **Add upstream remote**
-```bash
-git remote add upstream https://github.com/wsrh8888/beaver-mobile.git
-```
-
-3. **Install dependencies**
-```bash
+git clone https://github.com/YOUR_USERNAME/beaver-uniapp.git
+cd beaver-uniapp
 npm install
+npm run dev:h5
 ```
 
-4. **Build project**
+添加上游远程：
+
 ```bash
-npm run build_test
+git remote add upstream https://github.com/beaver-im/beaver-uniapp.git
 ```
 
-5. **Import to UniApp client for testing**
+### 常用命令
 
-## 📝 Coding Standards
+```bash
+node upload.js dev|test|prod   # 写入 src/env.json（环境事实源）
+npm run dev:h5                 # 启动 H5 开发服务
+npm run dev:mp-weixin          # 启动微信小程序开发
+npm run build:h5               # 构建 H5
+npm run type-check             # TypeScript 检查
+```
 
-### Vue 3 Code Style
+## 📝 编码规范
 
-- Use Composition API
-- Follow Vue 3 best practices
-- Use TypeScript for type safety
-- Use Pinia for state management
+- 遵循 Vue 3 Composition API 与仓库现有风格，使用 TypeScript 保持类型安全
+- 状态管理使用 Pinia，数据同步与存储分层放在 `src/core/`，不依赖 Pinia
+- 服务端契约字段以 `beaver-server` 的 `.api` 定义为事实源，不写兼容层
+- UI 与交互对齐 [beaver-flutter](https://github.com/beaver-im/beaver-flutter) 对应页面
+- 接口与公参统一走 `src/utils/request` 与 `src/common/config/header`，业务代码不硬编码域名
+- 修改实现后同步更新相关文档（`README.md`、`docs/`），不留与实现打架的说明
 
-### Project Structure
+### 目录结构（简要）
 
 ```
 src/
-├── api/              # API interfaces
-├── component/        # Shared components
-├── pages/           # Page components
-├── pinia/           # State management
-├── static/          # Static resources
-├── types/           # TypeScript types
-├── utils/           # Utility functions
-└── ws-manager/      # WebSocket management
+├── api/              # 接口定义
+├── common/           # 公共配置
+├── component/        # 通用组件
+├── core/             # 同步、存储、消息与业务能力
+├── pages/            # 页面
+├── pinia/            # 状态管理
+├── static/           # 静态资源
+├── types/            # TypeScript 类型
+└── utils/            # 工具函数
 ```
 
-### Component Guidelines
+## 📝 提交规范
 
-- Use PascalCase for component names
-- Use camelCase for props and events
-- Keep components focused and reusable
-- Add proper TypeScript types
-
-### Error Handling
-
-- Always handle API errors gracefully
-- Provide meaningful error messages
-- Log errors appropriately
-- Use try-catch blocks where necessary
-
-### Testing
-
-- Test components in different scenarios
-- Verify API integrations
-- Test on different devices/screens
-- Ensure responsive design works
-
-## 📝 Commit Guidelines
-
-We follow the [Conventional Commits](https://www.conventionalcommits.org/) specification.
-
-### Commit Message Format
+建议使用 `[type] 描述` 格式，与仓库历史保持一致：
 
 ```
-<type>[optional scope]: <description>
-
-[optional body]
-
-[optional footer(s)]
+[feat] 补齐圈子会话与类型标记
+[fix] 修复群头像字段错位
+[docs] 更新 README 链接
+[refactor] 整理数据同步入口
 ```
 
-### Types
+## 🔄 Pull Request 流程
 
-- `feat`: A new feature
-- `fix`: A bug fix
-- `docs`: Documentation only changes
-- `style`: Changes that do not affect the meaning of the code
-- `refactor`: A code change that neither fixes a bug nor adds a feature
-- `perf`: A code change that improves performance
-- `test`: Adding missing tests or correcting existing tests
-- `chore`: Changes to the build process or auxiliary tools
+### 提交前检查
 
-### Examples
+- [ ] `npm run build:h5` 构建通过
+- [ ] 相关功能已在目标平台自测（H5 / 微信小程序至少其一）
+- [ ] 未引入无关改动或兼容代码
+- [ ] 必要时更新 README、docs 或 VERSION
 
-```bash
-feat(chat): add emoji picker functionality
-fix(auth): resolve login validation issue
-docs: update README with new features
-refactor(ui): simplify component structure
-test(api): add integration tests for chat endpoints
-```
-
-## 🔄 Pull Request Process
-
-### Before Submitting
-
-1. **Update your branch**
-```bash
-git fetch upstream
-git rebase upstream/main
-```
-
-2. **Run tests**
-```bash
-npm run build_test
-```
-
-3. **Check formatting**
-```bash
-# Ensure code follows project standards
-```
-
-### Pull Request Template
+### PR 描述
 
 ```markdown
-## Description
-Brief description of changes
+## 变更说明
+简要描述改动内容与动机
 
-## Type of Change
-- [ ] Bug fix (non-breaking change which fixes an issue)
-- [ ] New feature (non-breaking change which adds functionality)
-- [ ] Breaking change (fix or feature that would cause existing functionality to not work as expected)
-- [ ] Documentation update
+## 变更类型
+- [ ] Bug 修复
+- [ ] 新功能
+- [ ] 重构
+- [ ] 文档
 
-## Testing
-- [ ] Unit tests pass
-- [ ] Manual testing completed
-- [ ] Cross-platform testing completed
-
-## Checklist
-- [ ] My code follows the style guidelines of this project
-- [ ] I have performed a self-review of my own code
-- [ ] I have commented my code, particularly in hard-to-understand areas
-- [ ] I have made corresponding changes to the documentation
-- [ ] My changes generate no new warnings
-- [ ] I have tested my changes on multiple devices
+## 测试说明
+说明如何验证本次改动
 ```
 
-### Review Process
+## 🆘 获取帮助
 
-1. **Automated Checks**
-   - Build process runs successfully
-   - Code follows project standards
-   - No TypeScript errors
-
-2. **Code Review**
-   - At least one maintainer must approve
-   - Address all review comments
-   - Update documentation if needed
-
-3. **Merge**
-   - Squash commits if requested
-   - Use conventional commit message
-   - Delete feature branch after merge
-
-## 📚 Documentation
-
-### Code Documentation
-
-- Document complex functions and components
-- Use clear and concise comments
-- Include examples for reusable components
-
-### API Documentation
-
-- Update API documentation for new endpoints
-- Include request/response examples
-- Document error handling
-
-### README Updates
-
-- Update README.md for new features
-- Add installation instructions for new dependencies
-- Update configuration examples
-
-## 🏷️ Release Process
-
-### Versioning
-
-We follow [Semantic Versioning](https://semver.org/):
-
-- `MAJOR.MINOR.PATCH`
-- `MAJOR`: Breaking changes
-- `MINOR`: New features (backward compatible)
-- `PATCH`: Bug fixes (backward compatible)
-
-### Release Checklist
-
-- [ ] All tests pass
-- [ ] Documentation is updated
-- [ ] Changelog is updated
-- [ ] Version is bumped
-- [ ] Release notes are written
-
-## 🆘 Getting Help
-
-- **Issues**: [GitHub Issues](https://github.com/wsrh8888/beaver-mobile/issues)
+- **Issues**: [GitHub Issues](https://github.com/beaver-im/beaver-uniapp/issues)
 - **Email**: [751135385@qq.com](mailto:751135385@qq.com)
-- **QQ Group**: [1013328597](https://qm.qq.com/q/82rbf7QBzO)
-
-## 🙏 Recognition
-
-Contributors will be recognized in:
-
-- Project README.md
-- Release notes
-- Contributor hall of fame
-- GitHub contributors page
+- **QQ 群**: [1013328597](https://qm.qq.com/q/82rbf7QBzO)
 
 ---
 
-Thank you for contributing to Beaver Mobile! 🦫
+感谢为 Beaver IM 做出贡献！🦫

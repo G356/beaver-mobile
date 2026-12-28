@@ -19,6 +19,8 @@
 
 import { marked } from 'marked'
 import { emojiMap } from '@/utils/emoji/emoji'
+import { contentHasMention } from '@/core/business/chat/mention'
+import type { IMentionRender } from '@/core/business/chat/mention'
 
 const EMOJI_TOKEN = /\[[^\]]+\]/g
 const URL_IN_TEXT = /(https?:\/\/[^\s<]+|beaver:\/\/[^\s<]+)/i
@@ -36,23 +38,67 @@ export function escapeHtml(text: string): string {
     .replace(/"/g, '&quot;')
 }
 
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+/**
+ * 在原始文本上按精确的 `@昵称` token 替换为高亮 span，非提及部分保持转义输出。
+ * token 后必须是空白或文本结尾（与发送端/桌面端一致）。
+ */
+function renderMentionsHtml(content: string, mention: IMentionRender, isSelf: boolean): string {
+  const names = [...mention.targets.keys()].sort((a, b) => b.length - a.length)
+  if (!names.length) return escapeHtml(content)
+  const pattern = new RegExp(`@(?:${names.map(escapeRegExp).join('|')})(?=\\s|$)`, 'g')
+  let result = ''
+  let lastIndex = 0
+  for (const match of content.matchAll(pattern)) {
+    const index = match.index ?? 0
+    result += escapeHtml(content.slice(lastIndex, index))
+    const target = mention.targets.get(match[0].slice(1))
+    const isMe = target === '__all__' || target === mention.selfId
+    let style = ''
+    if (isSelf) {
+      // 自己发的橙色气泡：半透明白底 + 白字，避免同色系看不清
+      style = 'color:#FFFFFF;background:rgba(255,255,255,0.24);border-radius:4px;padding:0 6px;font-weight:600;'
+    } else if (isMe) {
+      style = 'color:#FFFFFF;background:#FF7D45;border-radius:4px;padding:0 6px;font-weight:500;white-space:nowrap;'
+    } else {
+      style = 'color:#F0642D;background:#FFF0E8;border-radius:4px;padding:0 6px;font-weight:500;white-space:nowrap;'
+    }
+    result += `<span style="${style}">${escapeHtml(match[0])}</span>`
+    lastIndex = index + match[0].length
+  }
+  return result + escapeHtml(content.slice(lastIndex))
+}
+
 function contentHasEmojiToken(raw: string): boolean {
   const matches = raw.match(EMOJI_TOKEN)
   if (!matches) return false
   return matches.some(m => Boolean(emojiMap(m)))
 }
 
-/** 纯文本气泡：转义 + 表情 + 链接（对标 PC / Flutter TextMessage，不做 Markdown） */
-export function textNeedsRichText(content: string): boolean {
+/** 纯文本气泡：转义 + @提及 + 表情 + 链接（对标 PC / Flutter TextMessage，不做 Markdown） */
+export function textNeedsRichText(
+  content: string,
+  mention?: IMentionRender | null,
+): boolean {
   if (!content) return false
+  if (contentHasMention(content, mention?.targets)) return true
   if (contentHasEmojiToken(content)) return true
   return URL_IN_TEXT.test(content)
 }
 
-export function buildTextRichHtml(content: string, isSelf = false): string {
+export function buildTextRichHtml(
+  content: string,
+  isSelf = false,
+  mention?: IMentionRender | null,
+): string {
   if (!content) return ''
   const linkColor = isSelf ? '#1A73E8' : '#576B95'
-  let html = escapeHtml(content)
+  let html = mention && mention.targets.size
+    ? renderMentionsHtml(content, mention, isSelf)
+    : escapeHtml(content)
 
   html = html.replace(EMOJI_TOKEN, (match) => {
     const url = emojiMap(match)

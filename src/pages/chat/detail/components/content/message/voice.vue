@@ -19,7 +19,6 @@
 <script lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
-import { previewOnlineFileApi } from '@/api/file'
 import { useMessageMediaStore } from '@/pinia/messageMedia/messageMedia'
 
 let sharedAudio: UniApp.InnerAudioContext | null = null
@@ -37,7 +36,6 @@ function stopShared() {
 export default {
   name: 'ChatMessageVoice',
   props: {
-    fileName: { type: String, default: '' },
     fileUrl: { type: String, default: '' },
     duration: { type: Number, default: 0 },
     messageId: { type: String, default: '' },
@@ -48,15 +46,9 @@ export default {
     const mediaStore = useMessageMediaStore()
     const { playedMessageIds } = storeToRefs(mediaStore)
     const isPlaying = ref(false)
-    const playbackId = computed(() =>
-      props.messageId || props.fileName || props.fileUrl || '',
-    )
+    const playbackId = computed(() => props.messageId || props.fileUrl || '')
 
-    const audioSrc = computed(() => {
-      if (props.fileUrl?.startsWith('http')) return props.fileUrl
-      if (props.fileName) return previewOnlineFileApi(props.fileName)
-      return props.fileUrl
-    })
+    const audioSrc = computed(() => props.fileUrl || '')
 
     const durationSec = computed(() => {
       const d = Number(props.duration) || 0

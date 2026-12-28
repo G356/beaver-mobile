@@ -21,7 +21,7 @@
         </view>
         <view class="user-info">
           <text class="user-name">{{ friendInfo.nickname }}</text>
-          <text class="user-id">ID: {{ friendInfo.userId }}</text>
+          <text class="user-id">用户ID：{{ friendInfo.userId }}</text>
         </view>
       </view>
 

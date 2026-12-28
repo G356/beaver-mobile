@@ -1,5 +1,5 @@
 <template>
-  <BeaverLayout title="圈子设置" :show-back="true" @back="goBack">
+  <BeaverLayout title="圈子详情" :show-back="true" @back="goBack">
     <scroll-view v-if="detail" scroll-y class="scroll">
       <view class="hero">
         <BeaverImage
@@ -28,8 +28,8 @@
         <text class="section">成员</text>
         <view v-for="m in members" :key="m.userId" class="member">
           <BeaverImage
-            v-if="m.avatar"
-            :file-name="m.avatar"
+            v-if="memberAvatar(m)"
+            :file-name="memberAvatar(m)"
             mode="aspectFill"
             image-class="m-avatar"
           />
@@ -64,6 +64,7 @@ import {
 import type { ICircleMemberItem, IGetCircleDetailRes } from '@/types/api/circle'
 import { showToast } from '@/component/ui/toast/index'
 import { openCircleShare } from '@/utils/invite/shareNavigation'
+import { useFriendStore } from '@/pinia/friend/friend'
 
 export default {
   name: 'CircleSetting',
@@ -73,6 +74,10 @@ export default {
     const detail = ref<IGetCircleDetailRes | null>(null)
     const members = ref<ICircleMemberItem[]>([])
     const error = ref('')
+    const friendStore = useFriendStore()
+
+    const memberAvatar = (m: ICircleMemberItem) =>
+      m.avatar || friendStore.getFriendByUserId(m.userId)?.fileName || ''
 
     const isOwner = computed(() => detail.value?.role === 1)
     const canManage = computed(() => {
@@ -127,7 +132,7 @@ export default {
     const addMembers = () => {
       const disabled = JSON.stringify(members.value.map(m => m.userId))
       uni.navigateTo({
-        url: `/pages/common/selectFriend/selectFriend?title=${encodeURIComponent('添加圈成员')}&disabled=${encodeURIComponent(disabled)}`,
+        url: `/pages/common/selectFriend/selectFriend?title=${encodeURIComponent('添加圈子成员')}&disabled=${encodeURIComponent(disabled)}`,
         events: {
           selected: async (list: { userId: string }[]) => {
             const userIds = list.map(x => x.userId).filter(Boolean)
@@ -166,6 +171,7 @@ export default {
       error,
       isOwner,
       canManage,
+      memberAvatar,
       shareCircle,
       removeMember,
       addMembers,

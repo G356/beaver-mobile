@@ -54,6 +54,8 @@ function formatTime(iso: string) {
 
 export default {
   name: 'ChatForwardDetailPage',
+  // 路由 query 里的 title 会作为 attrs 透传到根节点 BeaverLayout，覆盖同名的 title prop
+  inheritAttrs: false,
   components: { BeaverLayout, BeaverImage, messageBody },
   setup() {
     const loading = ref(true)

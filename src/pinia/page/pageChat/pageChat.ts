@@ -17,12 +17,14 @@ import { defineStore } from 'pinia';
 import { messageManager } from '@/core/message';
 import { MessageType } from '@/types/store/message';
 import type { IPageChatState } from '@/types/store/page/pageChat';
+import type { IChatMentionPayload, IChatMentionTarget } from '@/types/ajax/chat';
 import { StorageUtil } from '@/utils/storage/storageUtil';
 import {
   clearChatDraft,
   getChatDraftPayload,
   setChatDraftPayload,
 } from '@/core/business/chat/chatDraft';
+import { extractMentionPayload, hasMentionToken } from '@/core/business/chat/mention';
 
 
 export const usePageChatStore = defineStore('usePageChatStore', {
@@ -39,6 +41,7 @@ export const usePageChatStore = defineStore('usePageChatStore', {
     userMessageSequence: 0,
     navBarHeight: 88,
     replyTarget: null,
+    mentionTargets: [],
     multiSelectMode: false,
     selectedMessageIds: [],
   }),
@@ -107,6 +110,7 @@ export const usePageChatStore = defineStore('usePageChatStore', {
       setChatDraftPayload(userId, this.conversationId, {
         text: this.inputText,
         replyTarget: this.replyTarget,
+        mentions: this.mentionTargets,
       });
     },
 
@@ -116,9 +120,22 @@ export const usePageChatStore = defineStore('usePageChatStore', {
       const draft = getChatDraftPayload(userId, conversationId);
       this.inputText = draft.text;
       this.replyTarget = draft.replyTarget || null;
+      this.mentionTargets = draft.mentions || [];
     },
 
     persistDraft() {
+      this.saveDraftToStorage();
+    },
+
+    /** 选中 @ 候选后登记目标（发送时再按文本里残留的 token 过滤） */
+    addMentionTarget(target: IChatMentionTarget) {
+      if (!target.name) return;
+      const exists = this.mentionTargets.some(
+        t => t.name === target.name && (t.userId || '') === (target.userId || '') && !!t.atAll === !!target.atAll,
+      );
+      if (!exists) {
+        this.mentionTargets = [...this.mentionTargets, target];
+      }
       this.saveDraftToStorage();
     },
 
@@ -129,6 +146,8 @@ export const usePageChatStore = defineStore('usePageChatStore', {
       switch (action) {
         case 'set':
           this.inputText = next;
+          // 手动删掉 @昵称 后同步丢弃对应目标
+          this.mentionTargets = this.mentionTargets.filter(t => hasMentionToken(next, t.name));
           this.saveDraftToStorage();
           break;
         case 'add':
@@ -137,6 +156,7 @@ export const usePageChatStore = defineStore('usePageChatStore', {
           break;
         case 'clear':
           this.inputText = '';
+          this.mentionTargets = [];
           if (!this.replyTarget) {
             const userId = StorageUtil.getString('userId') || '';
             if (userId && this.conversationId) clearChatDraft(userId, this.conversationId);
@@ -234,14 +254,14 @@ export const usePageChatStore = defineStore('usePageChatStore', {
       this.selectedMessageIds = []
     },
 
-    async sendMessage(content: any, type: MessageType) {
+    async sendMessage(content: any, type: MessageType, mention?: IChatMentionPayload | null) {
       if (!this.conversationId) {
         console.error('conversationId 未设置');
         return false;
       }
 
       try {
-        await messageManager.getInstance().sendMessage(this.conversationId, content, type);
+        await messageManager.getInstance().sendMessage(this.conversationId, content, type, mention || undefined);
         this.userMessageSequence++;
         if (type === MessageType.TEXT || type === MessageType.REPLY) {
           const userId = StorageUtil.getString('userId') || '';
@@ -267,6 +287,7 @@ export const usePageChatStore = defineStore('usePageChatStore', {
       if (!text) {
         return false;
       }
+      const mention = extractMentionPayload(text, this.mentionTargets);
 
       if (this.replyTarget) {
         const payload = {
@@ -277,7 +298,7 @@ export const usePageChatStore = defineStore('usePageChatStore', {
             textMsg: { content: text },
           },
         };
-        const ok = await this.sendMessage(payload, MessageType.REPLY);
+        const ok = await this.sendMessage(payload, MessageType.REPLY, mention);
         if (ok) {
           this.manageInputText('clear');
           this.clearReplyTarget();
@@ -285,7 +306,7 @@ export const usePageChatStore = defineStore('usePageChatStore', {
         return ok;
       }
 
-      return await this.sendMessage(text, MessageType.TEXT);
+      return await this.sendMessage(text, MessageType.TEXT, mention);
     },
 
     // 关闭所有面板
@@ -305,6 +326,7 @@ export const usePageChatStore = defineStore('usePageChatStore', {
       this.keyboardHeight = 0;
       this.userMessageSequence = 0;
       this.replyTarget = null;
+      this.mentionTargets = [];
       this.multiSelectMode = false;
       this.selectedMessageIds = [];
     }

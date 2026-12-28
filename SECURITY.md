@@ -2,18 +2,16 @@
 
 ## Supported Versions
 
-Use this section to tell people about which versions of your project are currently being supported with security updates.
+移动端请使用 Flutter 版本：[beaver-flutter](https://github.com/beaver-im/beaver-flutter)。以下为 Beaver IM UniApp 历史实现的安全支持范围。
 
 | Version | Supported          |
 | ------- | ------------------ |
-| 1.0.x   | :white_check_mark: |
-| 0.9.x   | :white_check_mark: |
-| 0.8.x   | :x:                |
-| < 0.8   | :x:                |
+| 3.1.x   | :white_check_mark: |
+| < 3.1   | :x:                |
 
 ## Reporting a Vulnerability
 
-We take security vulnerabilities seriously. If you discover a security vulnerability in Beaver Mobile, please follow these steps:
+We take security vulnerabilities seriously. If you discover a security vulnerability in Beaver UniApp, please follow these steps:
 
 ### 🚨 Immediate Actions
 
@@ -25,7 +23,7 @@ We take security vulnerabilities seriously. If you discover a security vulnerabi
 
 **Primary Contact:**
 - **Email**: [751135385@qq.com](mailto:751135385@qq.com)
-- **Subject**: `[SECURITY] Beaver Mobile Vulnerability Report`
+- **Subject**: `[SECURITY] Beaver UniApp Vulnerability Report`
 
 **Alternative Contact:**
 - **QQ Group**: [1013328597](https://qm.qq.com/q/82rbf7QBzO) (Private message to admin)
@@ -55,7 +53,7 @@ Please include the following information in your report:
 **Actual Behavior**: [What actually happens]
 
 **Environment**:
-- Version: [Beaver Mobile version]
+- Version: [Beaver UniApp version]
 - OS: [Operating system]
 - Device: [Mobile device type]
 - Other relevant details
@@ -163,31 +161,31 @@ Please include the following information in your report:
 ## 📚 Security Resources
 
 ### Documentation
-- [Security Architecture](https://wsrh8888.github.io/beaver-docs/security/)
-- [API Security Guide](https://wsrh8888.github.io/beaver-docs/api/security)
-- [Mobile Security Best Practices](https://wsrh8888.github.io/beaver-docs/security/mobile)
+- [Security Architecture](https://beaver-im.github.io/beaver-docs/security/)
+- [Mobile Security Best Practices](https://beaver-im.github.io/beaver-docs/security/mobile)
+- [Flutter Security Guide](https://beaver-im.github.io/beaver-docs/security/flutter)
 
 ### Tools
-- [Security Scanner](https://github.com/wsrh8888/beaver-security-tools)
-- [Vulnerability Database](https://github.com/wsrh8888/beaver-vulndb)
+- [Security Scanner](https://github.com/beaver-im/beaver-security-tools)
+- [Vulnerability Database](https://github.com/beaver-im/beaver-vulndb)
 
 ### Training
-- [Security Best Practices](https://wsrh8888.github.io/beaver-docs/security/best-practices)
-- [Developer Security Guide](https://wsrh8888.github.io/beaver-docs/security/developer-guide)
+- [Security Best Practices](https://beaver-im.github.io/beaver-docs/security/best-practices)
+- [Flutter Developer Security Guide](https://beaver-im.github.io/beaver-docs/security/flutter-developer-guide)
 
 ## 🏆 Security Acknowledgments
 
-We would like to thank the security researchers and community members who have helped improve Beaver Mobile's security:
+We would like to thank the security researchers and community members who have helped improve Beaver UniApp's security:
 
-- [Security Hall of Fame](https://github.com/wsrh8888/beaver-mobile/security/hall-of-fame)
-- [Bug Bounty Program](https://github.com/wsrh8888/beaver-mobile/security/bounty)
+- [Security Hall of Fame](https://github.com/beaver-im/beaver-uniapp/security/hall-of-fame)
+- [Bug Bounty Program](https://github.com/beaver-im/beaver-uniapp/security/bounty)
 
 ## 📞 Contact Information
 
 - **Security Team**: [751135385@qq.com](mailto:751135385@qq.com)
 - **Emergency Contact**: [QQ Group](https://qm.qq.com/q/82rbf7QBzO)
-- **PGP Key**: [Security PGP Key](https://github.com/wsrh8888/beaver-mobile/security/pgp-key)
+- **PGP Key**: [Security PGP Key](https://github.com/beaver-im/beaver-uniapp/security/pgp-key)
 
 ---
 
-**Thank you for helping keep Beaver Mobile secure! 🔒** 
+**Thank you for helping keep Beaver IM secure! 🔒**

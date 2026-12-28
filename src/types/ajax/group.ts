@@ -161,9 +161,17 @@ export interface IGroupMember {
    */
   fileName: string;
   /**
-   * @description: 成员角色：0普通成员 1管理员 2群主
+   * @description: 成员角色：1群主 2管理员 3普通成员
    */
   role: number;
+  /**
+   * @description: 成员状态（1 正常）
+   */
+  status?: number;
+  /**
+   * @description: 用户类型（1 普通用户 2 bot 3 robot）
+   */
+  userType?: number;
   /**
    * @description: 加入时间
    */

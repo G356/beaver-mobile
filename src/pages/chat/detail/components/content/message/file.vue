@@ -12,7 +12,6 @@
 
 <script lang="ts">
 import { computed } from 'vue'
-import { previewOnlineFileApi } from '@/api/file'
 
 export default {
   name: 'ChatMessageFile',
@@ -34,14 +33,8 @@ export default {
       return `${(s / 1024 / 1024).toFixed(1)} MB`
     })
 
-    const resolveUrl = () => {
-      if (props.fileUrl?.startsWith('http')) return props.fileUrl
-      if (props.fileName) return previewOnlineFileApi(props.fileName)
-      return ''
-    }
-
     const openFile = () => {
-      const url = resolveUrl()
+      const url = props.fileUrl
       if (!url) {
         uni.showToast({ title: '无法打开文件', icon: 'none' })
         return

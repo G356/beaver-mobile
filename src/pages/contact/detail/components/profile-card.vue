@@ -13,7 +13,7 @@
 				<image v-if="userInfo.gender === 'male'" src="@/static/img/detail/gender-male-icon.svg" mode="aspectFit" class="gender-icon" />
 			</view>
 			<view v-if="userInfo.remarkName" class="user-alias">备注: {{ userInfo.remarkName }}</view>
-			<view class="user-id">ID: {{ userInfo.userId }}</view>
+			<view class="user-id">用户ID：{{ userInfo.userId }}</view>
 			<view class="user-signature">{{ userInfo.signature || '这个人很懒，什么都没写~' }}</view>
 		</view>
 	</view>

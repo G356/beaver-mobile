@@ -52,6 +52,8 @@ export const groupMemberBusiness = {
         nickname: m.nickName || user?.nickName || '',
         fileName: m.avatar || user?.avatar || '',
         role: m.role,
+        status: m.status,
+        userType: user?.userType,
         joinTime: String(m.joinTime ?? ''),
       }
     })

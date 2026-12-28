@@ -18,15 +18,20 @@
  */
 
 import { db } from '@/core/database/services/base'
-import type { IConversationItem } from '@/types/api/chat'
+import type { IConversationByID, IConversationItem } from '@/types/api/chat'
 import type { IConversationInfoRes } from '@/types/ajax/chat'
 
 export const chatConversationService = {
   list(): IConversationItem[] {
     return db.getConversations()
   },
-  save(items: IConversationItem[]): void {
-    db.saveConversations(items)
+  save(items: IConversationByID[]): void {
+    db.saveConversations(
+      items.map(({ type, ...rest }) => ({
+        ...rest,
+        conversationType: type || 1,
+      })),
+    )
   },
   deleteLocal(conversationId: string): void {
     db.deleteConversationLocal(conversationId)

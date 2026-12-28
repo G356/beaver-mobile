@@ -99,8 +99,7 @@ export default {
             const uploadResult = await openAlbum('album', 1, CompressMode.CUSTOM, maxSize) as any
             
             await pageChatStore.sendMessage({
-              fileName: uploadResult?.fileName,
-              originalName: uploadResult?.originalName,
+              fileUrl: uploadResult?.fileUrl,
               width: uploadResult?.fileInfo?.imageFile?.width,
               height: uploadResult?.fileInfo?.imageFile?.height
             }, MessageType.IMAGE);
@@ -124,8 +123,7 @@ export default {
             const maxSize = 1 * 1024 * 1024; // 1MB
             const uploadResult = await openAlbum('camera', 1, CompressMode.CUSTOM, maxSize) as any;
             await pageChatStore.sendMessage({
-              fileName: uploadResult?.fileName,
-              originalName: uploadResult?.originalName || 'camera.jpg',
+              fileUrl: uploadResult?.fileUrl,
               width: uploadResult?.fileInfo?.imageFile?.width,
               height: uploadResult?.fileInfo?.imageFile?.height
             }, MessageType.IMAGE);

@@ -12,9 +12,10 @@ import { getAudio, preloadAudio } from './preload/audios';
  * 获取文件扩展名
  */
 function getFileExtension(fileName: string): string {
-  const lastDotIndex = fileName.lastIndexOf('.');
-  if (lastDotIndex === -1) return '';
-  return fileName.substring(lastDotIndex + 1).toLowerCase();
+  const pathPart = fileName.split(/[?#]/)[0];
+  const lastDotIndex = pathPart.lastIndexOf('.');
+  if (lastDotIndex === -1 || lastDotIndex < pathPart.lastIndexOf('/')) return '';
+  return pathPart.substring(lastDotIndex + 1).toLowerCase();
 }
 
 /**
@@ -31,8 +32,9 @@ function groupFilesByType(fileNames: string[]): {
   
   fileNames.forEach(fileName => {
     const ext = getFileExtension(fileName);
-    
-    if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'svg', 'ico'].includes(ext)) {
+    const isPreviewUrl = fileName.includes('/file_public/v1/preview');
+
+    if (isPreviewUrl || ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'svg', 'ico'].includes(ext)) {
       images.push(fileName);
     } else if (['mp4', 'avi', 'mov', 'wmv', 'flv', 'webm', 'mkv', '3gp', 'm4v'].includes(ext)) {
       videos.push(fileName);

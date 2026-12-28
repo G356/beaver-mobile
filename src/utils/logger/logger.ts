@@ -34,7 +34,7 @@ class Logger {
     return {
       level,
       module: this.module,
-      source: 'beaver-mobile',
+      source: 'beaver-uniapp',
       message: message, // 业务数据序列化为字符串
       timestamp: Date.now(),
     }

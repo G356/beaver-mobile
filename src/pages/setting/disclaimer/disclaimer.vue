@@ -25,13 +25,13 @@
 					<view class="card-title">项目链接</view>
 					
 					<!-- 移动端 -->
-					<view class="link-item" @click="openLink('https://github.com/wsrh8888/beaver-mobile')">
+					<view class="link-item" @click="openLink('https://github.com/beaver-im/beaver-flutter')">
 						<view class="link-icon">
 							<image src="@/static/img/disclaimer/mobile.svg" mode="aspectFit" class="icon-img"></image>
 						</view>
 						<view class="link-info">
 							<view class="link-name">移动端</view>
-							<view class="link-desc">uni-app 跨平台应用</view>
+							<view class="link-desc">Flutter 跨平台应用（推荐）</view>
 						</view>
 						<view class="link-arrow">
 							<image src="@/static/img/disclaimer/arrow-right.svg" mode="aspectFit" class="arrow-icon"></image>
@@ -39,7 +39,7 @@
 					</view>
 
 					<!-- 服务端 -->
-					<view class="link-item" @click="openLink('https://github.com/wsrh8888/beaver-server')">
+					<view class="link-item" @click="openLink('https://github.com/beaver-im/beaver-server')">
 						<view class="link-icon">
 							<image src="@/static/img/disclaimer/server.svg" mode="aspectFit" class="icon-img"></image>
 						</view>
@@ -53,7 +53,7 @@
 					</view>
 
 					<!-- PC端 -->
-					<view class="link-item" @click="openLink('https://github.com/wsrh8888/beaver-desktop')">
+					<view class="link-item" @click="openLink('https://github.com/beaver-im/beaver-desktop')">
 						<view class="link-icon">
 							<image src="@/static/img/disclaimer/desktop.svg" mode="aspectFit" class="icon-img"></image>
 						</view>
@@ -67,7 +67,7 @@
 					</view>
 
 					<!-- 文档 -->
-					<view class="link-item" @click="openLink('https://wsrh8888.github.io/beaver-docs/')">
+					<view class="link-item" @click="openLink('https://beaver-im.github.io/beaver-docs/')">
 						<view class="link-icon">
 							<image src="@/static/img/disclaimer/doc.svg" mode="aspectFit" class="icon-img"></image>
 						</view>
@@ -113,14 +113,14 @@
 				<view class="author-card">
 					<view class="author-info">
 						<view class="author-avatar">
-							<text class="author-initial">W</text>
+							<text class="author-initial">B</text>
 						</view>
 						<view class="author-details">
-							<view class="author-name">wsrh8888</view>
-							<view class="author-desc">全栈开发者</view>
+							<view class="author-name">beaver-im</view>
+							<view class="author-desc">开源组织</view>
 						</view>
 					</view>
-					<view class="github-link" @click="openLink('https://github.com/wsrh8888')">
+					<view class="github-link" @click="openLink('https://github.com/beaver-im')">
 						<image src="@/static/img/disclaimer/github.svg" mode="aspectFit" class="github-icon"></image>
 						<text class="github-text">GitHub主页</text>
 					</view>

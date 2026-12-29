@@ -81,11 +81,11 @@ export const useAppStore = defineStore('useAppStore', {
 
     async logout() {
       stopAuthPolling()
+      syncManager.reset()
       resetAllBusinessStores()
       messageManager.getInstance().cleanup()
       WsManager.disconnect()
-      datasyncService.clearUserData()
-      StorageUtil.clearExcept([])
+      // 本地库按 userId 分桶，登出只清当前会话凭证与内存态，保留该账号的离线缓存
       StorageUtil.remove('token')
       StorageUtil.remove('userId')
       this.$reset()
@@ -94,6 +94,7 @@ export const useAppStore = defineStore('useAppStore', {
     },
 
     async clearLocalData() {
+      syncManager.reset()
       datasyncService.clearUserData()
       resetAllBusinessStores()
       await syncManager.autoSync()

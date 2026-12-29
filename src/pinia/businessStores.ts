@@ -19,6 +19,7 @@
 
 import { refreshTabBarBadges } from '@/app/tabBar/tabBarBadge'
 import { useAiStore } from '@/pinia/ai/ai'
+import { useCircleStore } from '@/pinia/circle/circle'
 import { useConversationStore } from '@/pinia/conversation/conversation'
 import { useForwardStore } from '@/pinia/forward/forward'
 import { useFriendStore } from '@/pinia/friend/friend'
@@ -45,6 +46,7 @@ export async function loadBusinessStoresFromLocal(
   useUserStore().initFromLocal()
   useFriendStore().loadFromLocal()
   useConversationStore().loadFromLocal()
+  useCircleStore().loadFromLocal()
   const groupStore = useGroupStore()
   groupStore.loadFromLocal()
   if (preloadGroupAvatars) {
@@ -60,6 +62,7 @@ export function resetAllBusinessStores(): void {
   useUserStore().reset()
   useFriendStore().reset()
   useConversationStore().reset()
+  useCircleStore().reset()
   useMessageStore().reset()
   useGroupStore().reset()
   useGroupMemberStore().reset()

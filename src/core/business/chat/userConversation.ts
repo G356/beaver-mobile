@@ -18,7 +18,7 @@
  */
 
 import { muteChatApi, pinnedChatApi, updateReadSeqApi } from '@/api/chat'
-import { parsePrivatePeerId } from '@/core/business/chat/conversation'
+import { isP2PChatType, parsePrivatePeerId } from '@/core/business/chat/conversation'
 import { chatConversationService } from '@/core/database/services/chat/conversation'
 import { chatUserConversationService } from '@/core/database/services/chat/userConversation'
 import { friendService } from '@/core/database/services/friend/friend'
@@ -47,7 +47,7 @@ function buildSettingView(conversationId: string): IChatSettingView | null {
   let nickname = ui?.nickname || conv.title || ''
   let avatarFileName = ui?.fileName || conv.avatar || ''
 
-  if (conv.conversationType === 1 && peerUserId) {
+  if (isP2PChatType(conv.conversationType) && peerUserId) {
     const friend =
       friendService.listUi().find(f => f.userId === peerUserId)
       || friendService.listUi().find(f => f.conversationId === conversationId)

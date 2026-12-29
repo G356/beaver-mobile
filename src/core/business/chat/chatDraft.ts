@@ -18,6 +18,7 @@
  */
 
 import { StorageUtil } from '@/utils/storage/storageUtil'
+import type { IChatMentionTarget } from '@/types/ajax/chat'
 
 export interface IChatDraftReplyTarget {
   messageId: string
@@ -28,6 +29,7 @@ export interface IChatDraftReplyTarget {
 export interface IChatDraftPayload {
   text: string
   replyTarget?: IChatDraftReplyTarget | null
+  mentions?: IChatMentionTarget[]
 }
 
 function draftKey(userId: string, conversationId: string) {
@@ -39,20 +41,38 @@ function normalizeDraftText(value: unknown): string {
   return ''
 }
 
+function normalizeMentions(value: unknown): IChatMentionTarget[] {
+  if (!Array.isArray(value)) return []
+  const result: IChatMentionTarget[] = []
+  for (const item of value) {
+    if (!item || typeof item !== 'object') continue
+    const raw = item as Record<string, unknown>
+    const name = typeof raw.name === 'string' ? raw.name : ''
+    if (!name) continue
+    result.push({
+      name,
+      userId: typeof raw.userId === 'string' ? raw.userId : undefined,
+      atAll: raw.atAll === true ? true : undefined,
+    })
+  }
+  return result
+}
+
 function readRaw(userId: string, conversationId: string): IChatDraftPayload {
   if (!userId || !conversationId) {
-    return { text: '', replyTarget: null }
+    return { text: '', replyTarget: null, mentions: [] }
   }
   const key = draftKey(userId, conversationId)
 
   // writePayload 使用 setJson 存对象，必须用 getJson 读（getString 会变成 "[object Object]"）
   const stored = StorageUtil.getJson<IChatDraftPayload>(key)
   if (!stored) {
-    return { text: '', replyTarget: null }
+    return { text: '', replyTarget: null, mentions: [] }
   }
   return {
     text: normalizeDraftText(stored.text),
     replyTarget: stored.replyTarget || null,
+    mentions: normalizeMentions(stored.mentions),
   }
 }
 
@@ -65,9 +85,11 @@ function writePayload(userId: string, conversationId: string, payload: IChatDraf
     StorageUtil.remove(key)
     return
   }
+  const mentions = normalizeMentions(payload.mentions)
   StorageUtil.setJson(key, {
     text: payload.text,
     replyTarget: hasReply ? payload.replyTarget : null,
+    mentions,
   })
 }
 

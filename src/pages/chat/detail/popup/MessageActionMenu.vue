@@ -218,13 +218,13 @@ export default {
     };
 
     const handleSaveToEmoji = async () => {
-      const key = props.message.imageMsg?.fileName;
+      const key = props.message.imageMsg?.fileUrl;
       const err = await saveImageToFavoriteEmoji(key || '');
       uni.showToast({ title: err || '已存到表情', icon: err ? 'none' : 'success' });
     };
 
     const handleFavoriteEmoji = async () => {
-      const key = props.message.emojiMsg?.fileName;
+      const key = props.message.emojiMsg?.fileUrl;
       if (!key) return;
       const res = await addEmojiApi({ fileName: key, title: '收藏' });
       uni.showToast({

@@ -113,16 +113,16 @@ export const useMessageStore = defineStore('useMessageStore', {
       )
     },
 
-    extractImagefileNames(messages: IMessage[]): string[] {
+    extractImageUrls(messages: IMessage[]): string[] {
       return messages
-        .filter(msg => msg.msg.type === 2 && msg.msg.imageMsg?.fileName)
-        .map(msg => msg.msg.imageMsg!.fileName)
+        .filter(msg => msg.msg.type === 2 && msg.msg.imageMsg?.fileUrl)
+        .map(msg => msg.msg.imageMsg!.fileUrl)
         .filter(Boolean)
     },
 
     async preloadChatImages(conversationId: string, messages: IMessage[]) {
       try {
-        const names = this.extractImagefileNames(messages)
+        const names = this.extractImageUrls(messages)
         if (names.length) {
           await preloadFiles(names)
         }

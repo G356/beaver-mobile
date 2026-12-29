@@ -19,23 +19,20 @@
 <script lang="ts">
 import { computed } from 'vue'
 import BeaverImage from '@/component/ui/image/image.vue'
-import { previewOnlineFileApi } from '@/api/file'
 
 export default {
   name: 'ChatMessageVideo',
   components: { BeaverImage },
   props: {
-    fileName: { type: String, default: '' },
     fileUrl: { type: String, default: '' },
     thumbnailUrl: { type: String, default: '' },
-    thumbnailFileName: { type: String, default: '' },
     width: { type: Number, default: 0 },
     height: { type: Number, default: 0 },
     duration: { type: Number, default: 0 },
   },
   emits: ['longpress'],
   setup(props) {
-    const thumbKey = computed(() => props.thumbnailFileName || props.thumbnailUrl || '')
+    const thumbKey = computed(() => props.thumbnailUrl || '')
 
     const displaySize = computed(() => {
       const ow = props.width || 320
@@ -55,11 +52,7 @@ export default {
       return m > 0 ? `${m}:${s.toString().padStart(2, '0')}` : `0:${s.toString().padStart(2, '0')}`
     })
 
-    const resolveVideoUrl = () => {
-      if (props.fileUrl?.startsWith('http')) return props.fileUrl
-      if (props.fileName) return previewOnlineFileApi(props.fileName)
-      return ''
-    }
+    const resolveVideoUrl = () => props.fileUrl || ''
 
     const playVideo = () => {
       const url = resolveVideoUrl()

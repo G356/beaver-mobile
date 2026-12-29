@@ -22,9 +22,11 @@ import type { IConversationItem, IChatMessageItem, IUserConversationSettingItem 
 import type { IDsSyncCursor, IDsModuleSyncStatus } from '@/types/api/datasync'
 import type { IUserSyncItem } from '@/types/api/user'
 import type { IFriendInfo } from '@/types/ajax/friend'
-import { parsePrivatePeerId } from '@/core/business/chat/conversation'
+import { ChatType, isP2PChatType, parsePrivatePeerId } from '@/core/business/chat/conversation'
+import { parseCircleIdFromConversation } from '@/core/business/circle/circle'
 import type { IFriendSyncItem, IFriendVerifySyncItem } from '@/types/api/friend'
 import type { IGroupJoinRequestSyncItem, IGroupMemberSyncItem } from '@/types/api/group'
+import type { ICircleSyncItem } from '@/types/api/circle'
 import type {
   INotificationEventItem,
   INotificationInboxItem,
@@ -66,6 +68,9 @@ function keyGroupMembers(userId: string) {
 function keyGroupJoinRequests(userId: string) {
   return `ds_group_join_requests_${userId}`
 }
+function keyCircles(userId: string) {
+  return `ds_circles_${userId}`
+}
 function keyNotificationInboxes(userId: string) {
   return `ds_notification_inboxes_${userId}`
 }
@@ -87,6 +92,10 @@ function keyMessages(userId: string, conversationId: string) {
 function keyMessageMedias(userId: string) {
   return `ds_message_medias_${userId}`
 }
+
+/** 本地缓存归属账号标记：本地业务数据只允许属于当前登录账号；schema 变更时整批重建缓存 */
+const ACCOUNT_CACHE_OWNER_KEY = 'account_cache_owner'
+const ACCOUNT_CACHE_SCHEMA = 2
 
 export class DsStore {
   static requireUserId(): string {
@@ -271,6 +280,34 @@ export class DsStore {
     const userId = this.requireUserId()
     const next = this.getGroups().filter(g => String(g.groupId) !== groupId)
     StorageUtil.setJson(keyGroups(userId), next)
+  }
+
+  static getCircles(): ICircleSyncItem[] {
+    const userId = this.requireUserId()
+    return StorageUtil.getJson<ICircleSyncItem[]>(keyCircles(userId)) || []
+  }
+
+  static saveCircles(items: ICircleSyncItem[]): void {
+    if (!items.length) {
+      return
+    }
+    const userId = this.requireUserId()
+    const map = new Map(this.getCircles().map(c => [c.circleId, c]))
+    for (const item of items) {
+      const prev = map.get(item.circleId)
+      map.set(item.circleId, {
+        ...prev,
+        ...item,
+        version: Math.max(prev?.version ?? 0, item.version ?? 0),
+      })
+    }
+    StorageUtil.setJson(keyCircles(userId), Array.from(map.values()))
+  }
+
+  static removeCircleById(circleId: string): void {
+    const userId = this.requireUserId()
+    const next = this.getCircles().filter(c => c.circleId !== circleId)
+    StorageUtil.setJson(keyCircles(userId), next)
   }
 
   static getGroupMemberRecords(): IGroupMemberSyncItem[] {
@@ -484,7 +521,7 @@ export class DsStore {
       }
       let nickname = c.title || ''
       let fileName = c.avatar || ''
-      if (c.conversationType === 1) {
+      if (isP2PChatType(c.conversationType)) {
         const peerId = parsePrivatePeerId(c.conversationId, selfId)
         const friend =
           this.getFriends().find(f => f.conversationId === c.conversationId)
@@ -501,6 +538,13 @@ export class DsStore {
             fileName = peer.avatar || fileName
           }
         }
+      } else if (c.conversationType === ChatType.CIRCLE) {
+        const circleId = parseCircleIdFromConversation(c.conversationId)
+        const circle = circleId
+          ? this.getCircles().find(x => x.circleId === circleId)
+          : undefined
+        nickname = circle?.name || nickname || '圈子'
+        fileName = circle?.avatar || fileName
       } else {
         const groupId = c.conversationId.startsWith('group_')
           ? c.conversationId.slice('group_'.length)
@@ -550,29 +594,37 @@ export class DsStore {
     if (!userId) {
       return
     }
+    this.removeAccountKeys(
+      key => key.endsWith(`_${userId}`) || key.includes(`_${userId}_`),
+    )
+  }
+
+  /**
+   * 账号缓存归属校验：本地缓存只允许属于当前登录账号。
+   * 归属标记缺失（旧版本数据 / 首次登录）或与当前账号不一致时清空全部账号数据再重新绑定。
+   */
+  static ensureAccountCache(userId: string): void {
+    if (!userId) {
+      return
+    }
+    const expected = `${userId}:${ACCOUNT_CACHE_SCHEMA}`
+    if (StorageUtil.getString(ACCOUNT_CACHE_OWNER_KEY) === expected) {
+      return
+    }
+    this.clearAllUserData()
+    StorageUtil.setString(ACCOUNT_CACHE_OWNER_KEY, expected)
+  }
+
+  /** 清空所有账号的本地业务数据（保留凭证、设备标识、主题等设备级数据） */
+  static clearAllUserData(): void {
+    this.removeAccountKeys(() => true)
+  }
+
+  private static removeAccountKeys(match: (key: string) => boolean): void {
     try {
       const info = uni.getStorageInfoSync()
-      const prefixes = [
-        `ds_meta_${userId}`,
-        `ds_conversations_${userId}`,
-        `ds_user_conversations_${userId}`,
-        `ds_users_${userId}`,
-        `ds_friends_${userId}`,
-        `ds_friend_records_${userId}`,
-        `ds_friend_verifies_${userId}`,
-        `ds_groups_${userId}`,
-        `ds_group_members_${userId}`,
-        `ds_group_join_requests_${userId}`,
-        `ds_notification_inboxes_${userId}`,
-        `ds_notification_events_${userId}`,
-        `ds_cursors_${userId}`,
-        `ds_sync_status_${userId}`,
-        `ds_message_medias_${userId}`,
-        `ds_messages_${userId}_`,
-        `chat_draft_${userId}`,
-      ]
       for (const key of info.keys) {
-        if (prefixes.some(p => key === p || key.startsWith(p))) {
+        if ((key.startsWith('ds_') || key.startsWith('chat_draft_')) && match(key)) {
           uni.removeStorageSync(key)
         }
       }

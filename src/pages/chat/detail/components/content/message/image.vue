@@ -2,7 +2,7 @@
   <view class="content-img" @longpress="$emit('longpress', $event)">
     <view :style="{ width: imageSize.width + 'rpx', height: imageSize.height + 'rpx' }">
       <BeaverImage
-        :file-name="fileName"
+        :file-name="fileUrl"
         class="img-msg"
         mode="aspectFit"
         @click="$emit('preview')"
@@ -20,7 +20,7 @@ export default {
   name: 'ChatMessageImage',
   components: { BeaverImage },
   props: {
-    fileName: { type: String, default: '' },
+    fileUrl: { type: String, default: '' },
     width: { type: Number, default: 0 },
     height: { type: Number, default: 0 },
   },

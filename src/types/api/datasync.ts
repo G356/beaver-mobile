@@ -74,6 +74,20 @@ export interface IGetSyncGroupInfoRes {
   serverTimestamp: number
 }
 
+export interface ICircleInfoVersionItem {
+  circleId: string
+  version: number
+}
+
+export interface IGetSyncCircleInfoReq {
+  since?: number
+}
+
+export interface IGetSyncCircleInfoRes {
+  circleVersions: ICircleInfoVersionItem[]
+  serverTimestamp: number
+}
+
 export interface IGroupMembersVersionItem {
   groupId: string
   version: number

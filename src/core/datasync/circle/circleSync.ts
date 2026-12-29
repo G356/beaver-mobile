@@ -17,9 +17,40 @@
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
 
-/** 圈子资料同步（对标 Flutter `circle_sync.dart`；datasync API 待接入） */
+import { datasyncGetSyncCircleInfoApi } from '@/api/datasync'
+import { circleSyncApi } from '@/api/circle'
+import { datasyncService } from '@/core/database/services/datasync/datasync'
+import { circleService } from '@/core/database/services/circle/circle'
+import { StorageUtil } from '@/utils/storage/storageUtil'
+
+/** 圈子资料同步（对标 Flutter `circle_sync.dart`） */
 export const circleSync = {
   async checkAndSync(): Promise<void> {
-    // 占位：接入 datasyncGetSyncCircleInfoApi 后实现
+    const userId = StorageUtil.getString('userId')
+    if (!userId) {
+      return
+    }
+    const localCursor = datasyncService.get('circles')
+    const lastSyncVersion = localCursor?.version ?? 0
+    const res = await datasyncGetSyncCircleInfoApi({ since: lastSyncVersion })
+    if (res.code !== 0 || !res.result) {
+      return
+    }
+    const localCircles = circleService.list()
+    const need = res.result.circleVersions.filter((v) => {
+      const local = localCircles.find(c => c.circleId === v.circleId)
+      return (local?.version ?? 0) < v.version
+    })
+    if (need.length) {
+      const syncRes = await circleSyncApi({ version: lastSyncVersion })
+      if (syncRes.code === 0 && syncRes.result?.list?.length) {
+        circleService.save(syncRes.result.list)
+      }
+    }
+    const maxVersion = res.result.circleVersions.reduce(
+      (max, v) => Math.max(max, v.version),
+      lastSyncVersion,
+    )
+    datasyncService.upsert('circles', maxVersion, res.result.serverTimestamp)
   },
 }

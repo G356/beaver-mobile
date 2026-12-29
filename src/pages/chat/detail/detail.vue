@@ -11,6 +11,12 @@
 			@back="goBack"
 			mode="fixed"
 		>
+			<template #center>
+				<view class="header-title-wrap">
+					<text class="header-title-text">{{ displayTitle }}</text>
+					<ChatTypeBadge :chat-type="conversationInfo?.chatType || 0" />
+				</view>
+			</template>
 			<template #right>
 				<view v-if="multiSelectMode" class="header-cancel" @click="cancelMultiSelect">取消</view>
 				<view v-else class="header-button" @click="handleClickMore">
@@ -39,6 +45,7 @@ import {
 	watch,
 } from 'vue';
 import HeaderComponent from "@/component/ui/header/header.vue";
+import ChatTypeBadge from "@/component/ui/chatTypeBadge/chatTypeBadge.vue";
 import { useUserStore } from '@/pinia/user/user';
 import { useFriendStore } from '@/pinia/friend/friend';
 import { useGroupStore } from '@/pinia/group/group';
@@ -60,6 +67,7 @@ export default {
 	name: 'ChatPage',
 	components: {
 		HeaderComponent,
+		ChatTypeBadge,
 		MessageList: messageList,
 		InputBar: inputBar,
 		MultiSelectBar: multiSelectBar,
@@ -247,6 +255,24 @@ export default {
 	top: 0;
 	left: 0;
 	z-index: -1;
+}
+
+/* 头部标题 + 会话类型标识 */
+.header-title-wrap {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 12rpx;
+	max-width: 420rpx;
+
+	.header-title-text {
+		font-size: 34rpx;
+		font-weight: 600;
+		color: #2d3436;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
 }
 
 /* 头部按钮 */

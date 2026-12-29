@@ -152,8 +152,13 @@ class MessageManager {
     }
   }
 
-  async sendMessage(conversationId: string, content: unknown, type: MessageType): Promise<string> {
-    return this.chatSender.sendMessage(conversationId, content, type, this.pendingMessages);
+  async sendMessage(
+    conversationId: string,
+    content: unknown,
+    type: MessageType,
+    mention?: import('@/types/ajax/chat').IChatMentionPayload,
+  ): Promise<string> {
+    return this.chatSender.sendMessage(conversationId, content, type, this.pendingMessages, mention);
   }
 
   async resendMessage(messageId: string): Promise<void> {

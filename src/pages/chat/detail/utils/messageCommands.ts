@@ -87,10 +87,10 @@ export async function saveImageToFavoriteEmoji(fileName: string): Promise<string
 export function previewMessageMedia(message: IMsg) {
   const type = Number(message.type)
   let key = ''
-  if (type === MessageType.IMAGE && message.imageMsg?.fileName) {
-    key = message.imageMsg.fileName
-  } else if (type === MessageType.EMOJI && message.emojiMsg?.fileName) {
-    key = message.emojiMsg.fileName
+  if (type === MessageType.IMAGE && message.imageMsg?.fileUrl) {
+    key = message.imageMsg.fileUrl
+  } else if (type === MessageType.EMOJI && message.emojiMsg?.fileUrl) {
+    key = message.emojiMsg.fileUrl
   }
   if (!key) return
   uni.previewImage({

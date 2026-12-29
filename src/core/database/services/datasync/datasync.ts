@@ -33,4 +33,7 @@ export const datasyncService = {
   clearUserData(): void {
     db.clearUserData()
   },
+  ensureAccountCache(userId: string): void {
+    db.ensureAccountCache(userId)
+  },
 }

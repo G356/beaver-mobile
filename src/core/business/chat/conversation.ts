@@ -22,6 +22,25 @@ import { chatConversationService } from '@/core/database/services/chat/conversat
 import { useMessageStore } from '@/pinia/message/message'
 import { useConversationStore } from '@/pinia/conversation/conversation'
 
+/** 会话类型（与服务端 ChatConversationMeta.Type 一致，见 beaver-desktop ChatType） */
+export enum ChatType {
+  PRIVATE = 1,
+  GROUP = 2,
+  CIRCLE = 3,
+  DIGITAL = 4,
+  BOT = 5,
+}
+
+/** 两人会话形态（普通私聊 / 数字伙伴 / 机器人） */
+export const isP2PChatType = (chatType?: number): boolean =>
+  chatType === ChatType.PRIVATE ||
+  chatType === ChatType.DIGITAL ||
+  chatType === ChatType.BOT
+
+/** 多人会话形态（群聊 / 圈子） */
+export const isGroupChatType = (chatType?: number): boolean =>
+  chatType === ChatType.GROUP || chatType === ChatType.CIRCLE
+
 export const parsePrivatePeerId = (
   conversationId: string,
   currentUserId: string,

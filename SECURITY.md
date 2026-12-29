@@ -2,18 +2,16 @@
 
 ## Supported Versions
 
-Use this section to tell people about which versions of your project are currently being supported with security updates.
+移动端请使用 Flutter 版本：[beaver-flutter](https://github.com/beaver-im/beaver-flutter)。以下为 Beaver IM UniApp 历史实现的安全支持范围。
 
 | Version | Supported          |
 | ------- | ------------------ |
-| 1.0.x   | :white_check_mark: |
-| 0.9.x   | :white_check_mark: |
-| 0.8.x   | :x:                |
-| < 0.8   | :x:                |
+| 3.1.x   | :white_check_mark: |
+| < 3.1   | :x:                |
 
 ## Reporting a Vulnerability
 
-We take security vulnerabilities seriously. If you discover a security vulnerability in Beaver uni-app, please follow these steps:
+We take security vulnerabilities seriously. If you discover a security vulnerability in Beaver IM UniApp, please follow these steps:
 
 ### 🚨 Immediate Actions
 
@@ -25,7 +23,7 @@ We take security vulnerabilities seriously. If you discover a security vulnerabi
 
 **Primary Contact:**
 - **Email**: [751135385@qq.com](mailto:751135385@qq.com)
-- **Subject**: `[SECURITY] Beaver uni-app Vulnerability Report`
+- **Subject**: `[SECURITY] Beaver IM UniApp Vulnerability Report`
 
 **Alternative Contact:**
 - **QQ Group**: [1013328597](https://qm.qq.com/q/82rbf7QBzO) (Private message to admin)
@@ -55,7 +53,7 @@ Please include the following information in your report:
 **Actual Behavior**: [What actually happens]
 
 **Environment**:
-- Version: [Beaver uni-app version]
+- Version: [Beaver UniApp version]
 - OS: [Operating system]
 - Device: [Mobile device type]
 - Other relevant details
@@ -166,6 +164,7 @@ Please include the following information in your report:
 - [Security Architecture](https://beaver-im.github.io/beaver-docs/security/)
 - [API Security Guide](https://beaver-im.github.io/beaver-docs/api/security)
 - [Mobile Security Best Practices](https://beaver-im.github.io/beaver-docs/security/mobile)
+- [Flutter Security Guide](https://beaver-im.github.io/beaver-docs/security/flutter)
 
 ### Tools
 - [Security Scanner](https://github.com/beaver-im/beaver-security-tools)
@@ -174,10 +173,11 @@ Please include the following information in your report:
 ### Training
 - [Security Best Practices](https://beaver-im.github.io/beaver-docs/security/best-practices)
 - [Developer Security Guide](https://beaver-im.github.io/beaver-docs/security/developer-guide)
+- [Flutter Developer Security Guide](https://beaver-im.github.io/beaver-docs/security/flutter-developer-guide)
 
 ## 🏆 Security Acknowledgments
 
-We would like to thank the security researchers and community members who have helped improve Beaver uni-app's security:
+We would like to thank the security researchers and community members who have helped improve Beaver IM UniApp's security:
 
 - [Security Hall of Fame](https://github.com/beaver-im/beaver-uniapp/security/hall-of-fame)
 - [Bug Bounty Program](https://github.com/beaver-im/beaver-uniapp/security/bounty)
@@ -190,4 +190,4 @@ We would like to thank the security researchers and community members who have h
 
 ---
 
-**Thank you for helping keep Beaver uni-app secure! 🔒** 
+**Thank you for helping keep Beaver IM UniApp secure! 🔒**

@@ -1,6 +1,6 @@
 {
   "name": "beaver-uniapp",
-  "version": "0.0.0",
+  "version": "3.1.0",
   "scripts": {
     "build_dev": "node upload.js dev",
     "build_test": "node upload.js test",

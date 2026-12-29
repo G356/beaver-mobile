@@ -25,24 +25,49 @@ import { notificationDatasync } from '@/core/datasync/notification/notification'
 import { circleDatasync } from '@/core/datasync/circle/circle'
 import { emojiSync } from '@/core/datasync/emoji/sync'
 import { datasyncService } from '@/core/database/services/datasync/datasync'
+import { StorageUtil } from '@/utils/storage/storageUtil'
 
 export type DataSyncLifecycleStatus = 'syncing' | 'ready' | 'error'
 
 type StatusListener = (status: DataSyncLifecycleStatus) => void
 type SyncCompleteListener = () => void | Promise<void>
 
+const SYNC_STEPS = [
+  userDatasync.checkAndSync,
+  chatDatasync.checkAndSync,
+  friendDatasync.checkAndSync,
+  groupDatasync.checkAndSync,
+  notificationDatasync.checkAndSync,
+  circleDatasync.checkAndSync,
+  emojiSync.checkAndSync,
+]
+
 /**
  * 数据同步管理器：负责本地库落盘，不依赖任何 Pinia Store。
  * 同步返回后保证本地库已是最新；内存 Store 由组合根通过 onSyncComplete 统一重载。
+ * 账号切换 / 登出时必须调用 reset()：作废在途同步并重置节流，避免上一个账号的
+ * 同步结果或节流窗口影响下一个账号。
  */
 class DataSyncManager {
   private syncPromise: Promise<void> | null = null
   private lastSyncTime = 0
+  private generation = 0
   private statusListeners = new Set<StatusListener>()
   private syncCompleteListeners = new Set<SyncCompleteListener>()
 
   get syncing() {
     return this.syncPromise !== null
+  }
+
+  /** 账号会话边界：作废在途同步、重置节流，下一个账号的首次同步必然执行 */
+  reset(): void {
+    this.generation += 1
+    this.lastSyncTime = 0
+    this.syncPromise = null
+  }
+
+  private isCurrent(generation: number, accountId: string): boolean {
+    return this.generation === generation && StorageUtil.getString('userId') === accountId
   }
 
   onStatusChange(listener: StatusListener): () => void {
@@ -74,7 +99,7 @@ class DataSyncManager {
     }
     const isBackground = options?.isBackground ?? false
     const now = Date.now()
-    if (isBackground && now - this.lastSyncTime < 60_000) {
+    if (isBackground && this.lastSyncTime > 0 && now - this.lastSyncTime < 60_000) {
       await this.notifySyncComplete()
       return
     }
@@ -83,29 +108,41 @@ class DataSyncManager {
     try {
       await task
     } finally {
-      this.syncPromise = null
+      if (this.syncPromise === task) {
+        this.syncPromise = null
+      }
     }
   }
 
   private async runSync(isBackground: boolean): Promise<void> {
+    const generation = this.generation
+    const accountId = StorageUtil.getString('userId')
+    if (!accountId) {
+      return
+    }
     try {
       if (!isBackground) {
         this.emitStatus('syncing')
       }
       datasyncService.runCleanup()
-      await userDatasync.checkAndSync()
-      await chatDatasync.checkAndSync()
-      await friendDatasync.checkAndSync()
-      await groupDatasync.checkAndSync()
-      await notificationDatasync.checkAndSync()
-      await circleDatasync.checkAndSync()
-      await emojiSync.checkAndSync()
+      for (const step of SYNC_STEPS) {
+        if (!this.isCurrent(generation, accountId)) {
+          return
+        }
+        await step()
+      }
+      if (!this.isCurrent(generation, accountId)) {
+        return
+      }
       this.lastSyncTime = Date.now()
       await this.notifySyncComplete()
       if (!isBackground) {
         this.emitStatus('ready')
       }
     } catch (e) {
+      if (!this.isCurrent(generation, accountId)) {
+        return
+      }
       console.error('全量同步失败:', e)
       if (!isBackground) {
         this.emitStatus('error')

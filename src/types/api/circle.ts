@@ -78,6 +78,28 @@ export interface ICreateCircleReq {
 export interface ICreateCircleRes {
   circleId: string
   name: string
+  description?: string
+  avatar?: string
+  joinType?: number
+  creatorId?: string
+  createdAt?: string
+}
+
+export interface ICircleSyncReq {
+  version: number
+}
+
+export interface ICircleSyncItem {
+  circleId: string
+  name: string
+  avatar: string
+  memberCount: number
+  role: number
+  version: number
+}
+
+export interface ICircleSyncRes {
+  list: ICircleSyncItem[]
 }
 
 export interface IGetCircleDetailRes {

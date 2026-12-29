@@ -20,6 +20,7 @@
           :message="message"
           :message-id="messageId"
           :is-self="isMine"
+          :conversation-id="conversationId"
           @longpress="showMenu"
           @scroll-bottom="$emit('scroll-bottom')"
         />

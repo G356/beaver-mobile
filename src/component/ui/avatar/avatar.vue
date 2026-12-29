@@ -26,6 +26,7 @@ import { computed, ref, watch } from 'vue';
 import BeaverImage from '../image/image.vue';
 import { useFriendStore } from '@/pinia/friend/friend';
 import { useGroupStore } from '@/pinia/group/group';
+import { useCircleStore } from '@/pinia/circle/circle';
 import { useUserStore } from '@/pinia/user/user';
 import { userService } from '@/core/database/services/user/user';
 import { getChatType } from '@/core/business/chat/conversation';
@@ -74,6 +75,7 @@ export default {
   setup(props: any, { emit }) {
     const friendStore = useFriendStore();
     const groupStore = useGroupStore();
+    const circleStore = useCircleStore();
     const userStore = useUserStore();
     const imageBroken = ref(false);
 
@@ -107,6 +109,9 @@ export default {
         if (chatType === 'single') {
           const friendInfo = friendStore.getFriendByConversationId(props.conversationId);
           return friendInfo?.fileName || '';
+        }
+        if (props.conversationId.startsWith('circle_')) {
+          return circleStore.getCircleById(props.conversationId)?.avatar || '';
         }
         const groupInfo = groupStore.getGroupById(props.conversationId);
         return groupInfo?.avatar || '';

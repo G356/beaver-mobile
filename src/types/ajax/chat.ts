@@ -5,44 +5,41 @@ export interface ITextMsg {
 
 // 文件消息
 export interface IFileMsg {
-  fileName: string;
-  fileUrl?: string;
+  fileUrl: string;
+  fileName?: string;
   size?: number;
   mimeType?: string;
 }
 
 // 语音消息
 export interface IVoiceMsg {
-  fileName: string;
-  fileUrl?: string;
+  fileUrl: string;
   duration: number;
   size?: number;
 }
 
 // 视频消息
 export interface IVideoMsg {
-  fileName: string;
-  fileUrl?: string;
+  fileUrl: string;
   width: number;
   height: number;
   duration: number;
   thumbnailUrl?: string;
-  thumbnailFileName?: string;
   size?: number;
 }
 
 // 图片消息
 export interface IImageMsg {
-  fileName: string;
+  fileUrl: string;
   width: number;
   height: number;
 }
 
 // 表情消息
 export interface IEmojiMsg {
-  fileName: string;
-  emojiId: number;
-  packageId: number;
+  fileUrl: string;
+  emojiId: number | string;
+  packageId: number | string;
 }
 
 // 回复消息
@@ -94,6 +91,10 @@ export interface ICardMsg {
 // 消息
 export interface IMsg {
   type: number;
+  /** 群消息里 @ 到的用户 ID（服务端校验后落库） */
+  atUserIds?: string[];
+  /** 群消息里 @全体成员（仅群主/管理员可发，由服务端校验） */
+  atAll?: boolean;
   textMsg?: ITextMsg;
   imageMsg?: IImageMsg;
   videoMsg?: IVideoMsg;
@@ -109,6 +110,19 @@ export interface IMsg {
   cardMsg?: ICardMsg;
   linkMsg?: { title?: string; url?: string; description?: string; desc?: string };
   cloudDocMsg?: { title?: string; content?: string };
+}
+
+/** 输入框里已选中的 @ 目标；发送时按 @昵称 token 是否仍在文本中过滤 */
+export interface IChatMentionTarget {
+  name: string;
+  userId?: string;
+  atAll?: boolean;
+}
+
+/** 随消息发送的 @ 提及元数据（对齐桌面端 / 服务端 msg.atUserIds / msg.atAll） */
+export interface IChatMentionPayload {
+  atUserIds?: string[];
+  atAll?: boolean;
 }
 
 // 发送消息请求

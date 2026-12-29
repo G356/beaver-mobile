@@ -78,6 +78,11 @@ export interface IPageChatState {
     originMsg: Record<string, unknown>
   } | null;
 
+  /**
+   * @description: 输入框中已选中的 @ 目标（发送时按文本 token 过滤出 atUserIds / atAll）
+   */
+  mentionTargets: import('@/types/ajax/chat').IChatMentionTarget[];
+
   /** 多选模式（对标 Flutter ChatStatus.multiSelect） */
   multiSelectMode: boolean;
 

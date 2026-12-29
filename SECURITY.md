@@ -11,7 +11,7 @@
 
 ## Reporting a Vulnerability
 
-We take security vulnerabilities seriously. If you discover a security vulnerability in Beaver UniApp, please follow these steps:
+We take security vulnerabilities seriously. If you discover a security vulnerability in Beaver IM UniApp, please follow these steps:
 
 ### 🚨 Immediate Actions
 
@@ -23,7 +23,7 @@ We take security vulnerabilities seriously. If you discover a security vulnerabi
 
 **Primary Contact:**
 - **Email**: [751135385@qq.com](mailto:751135385@qq.com)
-- **Subject**: `[SECURITY] Beaver UniApp Vulnerability Report`
+- **Subject**: `[SECURITY] Beaver IM UniApp Vulnerability Report`
 
 **Alternative Contact:**
 - **QQ Group**: [1013328597](https://qm.qq.com/q/82rbf7QBzO) (Private message to admin)
@@ -162,6 +162,7 @@ Please include the following information in your report:
 
 ### Documentation
 - [Security Architecture](https://beaver-im.github.io/beaver-docs/security/)
+- [API Security Guide](https://beaver-im.github.io/beaver-docs/api/security)
 - [Mobile Security Best Practices](https://beaver-im.github.io/beaver-docs/security/mobile)
 - [Flutter Security Guide](https://beaver-im.github.io/beaver-docs/security/flutter)
 
@@ -171,11 +172,12 @@ Please include the following information in your report:
 
 ### Training
 - [Security Best Practices](https://beaver-im.github.io/beaver-docs/security/best-practices)
+- [Developer Security Guide](https://beaver-im.github.io/beaver-docs/security/developer-guide)
 - [Flutter Developer Security Guide](https://beaver-im.github.io/beaver-docs/security/flutter-developer-guide)
 
 ## 🏆 Security Acknowledgments
 
-We would like to thank the security researchers and community members who have helped improve Beaver UniApp's security:
+We would like to thank the security researchers and community members who have helped improve Beaver IM UniApp's security:
 
 - [Security Hall of Fame](https://github.com/beaver-im/beaver-uniapp/security/hall-of-fame)
 - [Bug Bounty Program](https://github.com/beaver-im/beaver-uniapp/security/bounty)
@@ -188,4 +190,4 @@ We would like to thank the security researchers and community members who have h
 
 ---
 
-**Thank you for helping keep Beaver IM secure! 🔒**
+**Thank you for helping keep Beaver IM UniApp secure! 🔒**

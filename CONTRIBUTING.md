@@ -1,4 +1,4 @@
-# 🤝 贡献指南（Beaver IM UniApp）
+# 🤝 贡献指南（Beaver IM UniApp · H5 / 微信小程序）
 
 移动端请使用 Flutter 版本：[beaver-flutter](https://github.com/beaver-im/beaver-flutter)。本仓库为 UniApp 历史实现，欢迎围绕现有页面与链路提交修正。
 
@@ -66,7 +66,8 @@
 ### 环境要求
 
 - Node.js >= 20.0.0
-- HBuilderX 或支持 UniApp 的 IDE
+- HBuilderX / 微信开发者工具（用于 H5 与微信小程序调试）
+- Git
 
 ### 本地启动
 
@@ -90,8 +91,11 @@ node upload.js dev|test|prod   # 写入 src/env.json（环境事实源）
 npm run dev:h5                 # 启动 H5 开发服务
 npm run dev:mp-weixin          # 启动微信小程序开发
 npm run build:h5               # 构建 H5
+npm run build:mp-weixin        # 构建微信小程序
 npm run type-check             # TypeScript 检查
 ```
+
+> 微信小程序构建/上传前，需在 `src/manifest.json` 中填写自己的 `mp-weixin.appid`。
 
 ## 📝 编码规范
 
@@ -161,4 +165,4 @@ src/
 
 ---
 
-感谢为 Beaver IM 做出贡献！🦫
+感谢为 Beaver IM UniApp 做出贡献！🦫

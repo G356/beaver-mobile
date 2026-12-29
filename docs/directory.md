@@ -11,7 +11,7 @@ uni 页面域对标 `beaver-flutter/lib/features/`；路由常量见 Flutter `li
 | `src/pages/` | 页面（按业务域分子目录，与 Flutter features 同名） |
 | `src/pages.json` | 路由与 tabBar |
 | `src/component/ui/` | 通用 UI（Layout、Dialog、Button、Image、Avatar、Toast） |
-| `src/component/` | 非 UI 全局组件（如 `call/incomingCallBanner`、`menus`） |
+| `src/component/index.ts` | 统一导出桶（`Beaver*` 与 `showToast`） |
 | `src/pinia/` | 全局状态 |
 | `src/api/` | HTTP 声明 |
 | `src/types/` | DTO（`api/`、`ajax/`、`store/`） |
@@ -45,9 +45,6 @@ uni 页面域对标 `beaver-flutter/lib/features/`；路由常量见 Flutter `li
 | `/notification/inbox` | `pages/notification/inbox` | |
 | `/moment/*` | `pages/moment/*` | |
 | `/group/*` | `pages/group/*` | |
-| `/calls` | `pages/calls/list` | 与 Flutter CallsPage 同为占位 |
-| `/call/incoming` | `pages/calls/incoming` | |
-| （通话房间） | `pages/calls/room` | 与 H5/小程序一致占位；开关见 `core/message/receivers/call/callPolicy.ts` |
 | `/discover` | `pages/discover/main` | 空列表，同 Flutter repository |
 | `/workbench` | `pages/workbench/home` | |
 | `/circle/*` | `pages/circle/*` | 创建为列表弹窗，无独立 create 路由 |
@@ -70,7 +67,7 @@ uni 页面域对标 `beaver-flutter/lib/features/`；路由常量见 Flutter `li
 | `friend/` | `friend` | `friend.dart` |
 | `notification/` | `inbox` | `inbox.dart` 等 |
 | 聚合导出 | `index.ts` | `index.dart` |
-| （暂无 uni 实现） | — | `circle/`、`emoji/`、`media/`、`user/`、`friend_verify`、`group_join_request`、`notification/event`、`read_cursor`（通话 WS 见 `core/message/receivers/call`） |
+| （暂无 uni 实现） | — | `circle/`、`emoji/`、`media/`、`user/`、`friend_verify`、`group_join_request`、`notification/event`、`read_cursor` |
 
 ## 改动落点速查
 

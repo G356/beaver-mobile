@@ -3,7 +3,7 @@
 [返回全书目录](../README.md) · [本章首页](README.md)
 
 最后核对依据：`beaver-flutter/lib/router/routes.dart`、`lib/features/**` 与当前 `beaver-uniapp/src/pages.json`。  
-状态说明：**已完成** = 主流程可用；**部分** = 有缺口或仅 H5；**未做** = 无页面或故意不做；**分叉** = 产品明确要求与 Flutter 不一致。
+状态说明：**已完成** = 主流程可用；**部分** = 有缺口；**未做** = 无页面或故意不做；**分叉** = 产品明确要求与 Flutter 不一致。
 
 ## 路由与模块
 
@@ -22,8 +22,7 @@
 | 实体分享 | 已完成 | `common/share` + 选会话 |
 | 设置全套 | 已完成 | 含设备管理、开源致谢等 |
 | 我的 / 资料 / 二维码 / 配置 | 已完成 | 二维码为展示分享，非扫码 |
-| 通话来电 / 房间 | 未做（两端一致关闭） | `core/message/receivers/call/callPolicy`；待小程序+H5 同时接入后再开 |
-| 通话记录 `/calls` | 已完成 | 与 Flutter CallsPage 同为**占位**；Flutter 另有 CallHistory 未挂路由 |
+| 通话来电 / 房间 / 通话记录 | 分叉 | 本仓（H5/小程序）已移除整套通话功能；原生 App 见 `beaver-flutter` |
 | AI Tab | 部分 | 对话/模型/电脑/空间/artifact 已接；侧栏自动化/余额等多为 Flutter `_soon`，uni 同步占位 |
 | 扫码 `/common/scan` | 分叉 | 用户要求移除，Flutter 仍有 |
 | OAuth 扫码确认 | 分叉 | 同上 |
@@ -35,7 +34,7 @@
 | 文本 / 图片 / 视频 / 文件 / 语音 / 表情 / 回复 | 已完成 |
 | 合并转发 | 已完成 | `FORWARD` + forwardDetail |
 | 链接 / Markdown(云文档) | 已完成 |
-| 名片 / 通话记录气泡 / 撤回 / 通知 | 已完成 | 名片预览对齐 preview_dialog |
+| 名片 / 撤回 / 通知 | 已完成 | 名片预览对齐 preview_dialog |
 | 群聊 @ 提及 | 分叉 | 对齐桌面端：输入 `@` 选成员/`@所有人`（仅群主/管理员），发送带 `atUserIds` / `atAll`，气泡按元数据高亮；Flutter 暂无 |
 | 未知类型 | 已完成 | unknown 占位 |
 
@@ -43,7 +42,7 @@
 
 | 能力 | 状态 | uni 落点 |
 |---|---|---|
-| 环境三件套 | 已完成 | `env.ts` + `upload.js` |
+| 环境三件套 | 已完成 | `env.json` + `upload.js` |
 | HTTP + 公参 | 已完成 | `utils/request`、`common/config/header` |
 | WS + 分发 | 已完成 | `ws-manager`、`core/message` |
 | 数据同步 | 部分 | `autoSync()` 返回即本地库与内存 Store 最新；单账号缓存归属校验、账号切换 generation 防串写、圈子同步已接入；其余继续对照 Flutter `06-data` 对齐 |
@@ -52,8 +51,7 @@
 
 ## 建议后续（未强制）
 
-1. App / 小程序端 LiveKit 与推送（若要做非 H5 通话）。
-2. AI 侧栏与 Flutter 同时放开时补齐自动化/余额等（避免单侧自由发挥）。
-3. 若恢复扫码，需同步 OAuth 与 manifest 模块，并与产品确认与 Flutter 分叉策略。
+1. AI 侧栏与 Flutter 同时放开时补齐自动化/余额等（避免单侧自由发挥）。
+2. 若恢复扫码，需同步 OAuth 与 manifest 模块，并与产品确认与 Flutter 分叉策略。
 
-验证：`npm run build:h5`；关键流程真机点检登录、会话、发送消息、通知、圈子、AI 发一条、H5 通话。
+验证：`npm run build:h5`、`npm run build:mp-weixin`；关键流程点检登录、会话、发送消息、通知、圈子、AI 发一条。

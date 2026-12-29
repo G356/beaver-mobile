@@ -2,7 +2,7 @@
 
 给人顺着读、给 AI 按任务查。与 Flutter 客户端**共用后端契约与业务模型**；协议、同步、WS 分层请以 [beaver-flutter/docs/README.md](../../beaver-flutter/docs/README.md) 为主手册。
 
-**定位**：uni-app 跨端壳（当前以 **H5** 验证为主）；`src/`、`pages.json`、`upload.js` 是 uni 侧事实源。
+**定位**：海狸 IM 的 **H5 + 微信小程序**客户端（原生 App 见 `beaver-flutter`，桌面端见 `beaver-desktop`）；`src/`、`pages.json`、`upload.js` 是 uni 侧事实源。
 
 ## 文档结构
 

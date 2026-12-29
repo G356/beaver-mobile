@@ -1,11 +1,19 @@
-# Beaver IM (UniApp)
+# 🦫 Beaver IM - Instant Messaging (H5 / Mini Program)
 
-# 移动端请使用flutter的版本。
-地址： https://github.com/wsrh8888/beaver-flutter
+> This repository targets **H5 and WeChat Mini Program**, built with Vue3 + UniApp.
+> For the native mobile app see [beaver-flutter](https://github.com/beaver-im/beaver-flutter); for desktop see [beaver-desktop](https://github.com/beaver-im/beaver-desktop).
 
-Legacy UniApp client for Beaver IM, built with Vue 3 and UniApp. For mobile, please use the Flutter version.
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![Vue](https://img.shields.io/badge/vue-3.x-brightgreen.svg)](https://vuejs.org/)
+[![UniApp](https://img.shields.io/badge/UniApp-3.x-orange.svg)](https://uniapp.dcloud.io/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue.svg)](https://www.typescriptlang.org/)
+[![QQ群](https://img.shields.io/badge/QQ群-1013328597-blue.svg)](https://qm.qq.com/q/82rbf7QBzO)
 
-Core Closed Loop: `beaver-flutter` paired with [beaver-server](https://github.com/beaver-im/beaver-server) forms a complete IM closed loop. `beaver-server-package/` and `beaver-desktop-package/` are independent, optional value-added services and capability packs—core IM works normally without them.
+> 🚀 **Modern Instant Messaging Application** - Built with Vue3 + UniApp for H5 and WeChat Mini Program, providing a complete social chat experience.
+
+Legacy UniApp client for Beaver IM. For mobile, please use the Flutter version.
+
+Core closed loop: `beaver-flutter` paired with [beaver-server](https://github.com/beaver-im/beaver-server) forms a complete IM closed loop. `beaver-server-package/` and `beaver-desktop-package/` are independent, optional value-added services and capability packs—core IM works normally without them.
 
 **Current version: [3.1.0](VERSION)** (source of truth: [`VERSION`](VERSION), kept in sync with `package.json`)
 
@@ -15,12 +23,13 @@ Core Closed Loop: `beaver-flutter` paired with [beaver-server](https://github.co
 
 ## Core Features
 
-- **Authentication**: Registration, login, password recovery
-- **Instant Messaging**: Private chat, group chat, text, images, emojis
-- **Social Features**: Friend management, QR code adding, moments, circles
-- **Multimedia**: Image sending, avatar upload
-- **Multi-device Sync**: Real-time sync with desktop
-- **Real-time Transport**: WebSocket long connection
+- 🔐 **Secure Authentication** - User registration, login, password recovery
+- 💬 **Instant Messaging** - Private chat, group chat with text, images, emojis
+- 👥 **Social Features** - Friend management, QR code adding, moments, circles
+- 🖼️ **Multimedia Support** - Image sending, avatar upload (Qiniu Cloud)
+- 📱 **Multi-platform Sync** - Real-time data sync with desktop and native mobile app
+- 🔄 **Real-time Communication** - WebSocket long connection ensures message real-time
+- 🎨 **Modern UI** - Clean and beautiful user interface
 
 ## Tech Stack
 
@@ -94,7 +103,29 @@ Core Closed Loop: `beaver-flutter` paired with [beaver-server](https://github.co
 - Node.js >= 20.0.0
 - HBuilderX or an IDE with UniApp support
 
-Import this repository in your UniApp IDE and run it.
+### Installation Steps
+
+```bash
+# Clone project
+git clone https://github.com/beaver-im/beaver-uniapp.git
+cd beaver-uniapp
+
+# Install dependencies
+npm install
+
+# Write environment config (dev | test | prod)
+node upload.js test
+
+# Run / build H5
+npm run dev:h5
+npm run build:h5
+
+# Run / build WeChat Mini Program
+npm run dev:mp-weixin
+npm run build:mp-weixin
+```
+
+> Before building/uploading the WeChat Mini Program, set your own `mp-weixin.appid` in `src/manifest.json`.
 
 ---
 
@@ -120,7 +151,7 @@ All repositories below live under the GitHub `beaver-im` organization. Core clie
 
 - **Documentation**: [Beaver IM Docs](https://beaver-im.github.io/beaver-docs/)
 - **Video Tutorial**: [Bilibili](https://www.bilibili.com/video/BV1HrrKYeEB4/)
-- **Android APK**: [Download](https://github.com/beaver-im/beaver-docs/releases/download/lastest/latest.apk)
+- **Android APK**: [Download](https://github.com/beaver-im/beaver-docs/releases/download/lastest/latest.apk) (native app: `beaver-flutter`)
 - **QQ Groups**:
   - [1013328597](https://qm.qq.com/q/82rbf7QBzO) - Group 1
   - [1044762885](https://qm.qq.com/q/82rbf7QBzO) - Group 2
@@ -128,13 +159,7 @@ All repositories below live under the GitHub `beaver-im` organization. Core clie
 
 ## Contributing
 
-Contributions via issues or pull requests are welcome.
-
-1. Fork this repository
-2. Create a feature branch (`git checkout -b feature/my-change`)
-3. Commit your changes (`git commit -m 'Describe your change'`)
-4. Push to the branch (`git push origin feature/my-change`)
-5. Open a Pull Request
+Contributions via issues or pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Support
 
@@ -149,7 +174,7 @@ If this project helps you, please give it a Star.
 
 ## License
 
-Released under the [MIT](LICENSE) license.
+This project is licensed under the [Apache-2.0](LICENSE) License.
 
 ## Star History
 
